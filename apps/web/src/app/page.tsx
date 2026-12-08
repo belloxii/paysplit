@@ -40,13 +40,13 @@ export default function Home() {
   }
   useEffect(() => { void loadData(); }, []);
 
-  const preview = useMemo(() => {
-    try { return previewAllocations(Math.round(income * 100), rules); }
-    catch (error) { return { error: error instanceof Error ? error.message : "Unable to calculate this plan." }; }
+  const previewResult = useMemo(() => {
+    try { return { ok: true as const, value: previewAllocations(Math.round(income * 100), rules) }; }
+    catch (error) { return { ok: false as const, error: error instanceof Error ? error.message : "Unable to calculate this plan." }; }
   }, [income, rules]);
-  const valid = !("error" in preview);
-  const assigned = valid ? preview.totalAllocated : 0;
-  const remaining = valid ? preview.remaining : 0;
+  const valid = previewResult.ok;
+  const assigned = valid ? previewResult.value.totalAllocated : 0;
+  const remaining = valid ? previewResult.value.remaining : 0;
 
   async function addRule(event: FormEvent) {
     event.preventDefault();
@@ -117,11 +117,11 @@ export default function Home() {
         <div className="columns">
           <article className="panel"><div className="panel-heading"><b>Allocation rules</b><span>{rules.length} RULES</span></div>
             {rules.map((rule, index) => {
-              const line = valid ? preview.allocations.find((item) => item.ruleId === rule.id) : undefined;
+              const line = previewResult.ok ? previewResult.value.allocations.find((item) => item.ruleId === rule.id) : undefined;
               return <div className="rule" key={rule.id}><span className="rule-icon">{icons[index % icons.length]}</span><span className="rule-name"><b>{rule.name}</b><small>{rule.detail || (rule.enabled ? "Active allocation" : "Disabled")}</small></span><span className="rule-value"><b>{money(line?.amount ?? 0)}</b><small>{rule.method === "fixed" ? "Fixed amount" : `${rule.value}% of income`}</small></span><button aria-label={`Remove ${rule.name}`} className="remove-rule" onClick={() => void removeRule(rule.id)}>×</button></div>;
             })}
             <div className="total"><span>Total assigned</span><b>{money(assigned)}</b></div>
-            {!valid && <p className="error" role="alert">{"error" in preview ? preview.error : "Your allocations exceed income."}</p>}
+            {!valid && <p className="error" role="alert">{!previewResult.ok ? previewResult.error : "Your allocations exceed income."}</p>}
           </article>
           <article className="panel planner"><b>Plan an income</b><p className="muted">Preview updates instantly. Amounts are in naira.</p>
             <label htmlFor="income">Monthly income (NGN)</label><div className="input-wrap"><span>₦</span><input id="income" type="number" min="1" value={income} onChange={event => setIncome(Math.max(0, Number(event.target.value)))} /></div>
