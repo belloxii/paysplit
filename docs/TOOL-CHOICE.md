@@ -9,8 +9,8 @@ This document records the tools, languages, frameworks, platforms and test envir
 | TypeScript | Frontend language | Static types improve safety for UI state, API contracts and refactoring. |
 | React | Frontend UI library | Reusable components suit dashboards, forms and allocation summaries. |
 | Vite | Frontend build tool/dev server | Lightweight SPA tooling with fast local feedback; the UI consumes a separate REST API. |
-| Java 21 LTS | Backend language/runtime | Mature, strongly typed ecosystem with long-term support. |
-| Spring Boot 3.5.x | Backend framework | Dependency injection, REST APIs, configuration, validation and production conventions. |
+| Java 21 LTS (or Java 25 LTS after verifying hosting/runtime support) | Backend language/runtime | Mature, strongly typed ecosystem with long-term support. |
+| Spring Boot 4.2.0 | Backend framework | Dependency injection, REST APIs, configuration, validation and production conventions. |
 | Spring Security | Security framework | Central authentication and authorization controls. |
 | Spring Data JPA / Hibernate | Persistence | Relational mapping and transaction-aware data access. |
 | PostgreSQL | Database | ACID transactions, constraints, indexes and relational integrity. |
