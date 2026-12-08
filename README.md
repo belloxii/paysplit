@@ -11,7 +11,7 @@ PaySplit is an income-allocation workspace. It helps a user define where incomin
 | Component | Repository | Stack |
 |---|---|---|
 | Frontend and project entry point | [belloxii/paysplit](https://github.com/belloxii/paysplit) | React, TypeScript, Vite |
-| Backend API | [belloxii/paysplit-api](https://github.com/belloxii/paysplit-api) | Java 21, Spring Boot 4.2, Spring Security, Spring Data JPA |
+| Backend API | **Planned:** `belloxii/paysplit-api` (not created yet) | Java 21, Spring Boot 4.2, Spring Security, Spring Data JPA |
 | Database | Configured by backend | PostgreSQL + Flyway |
 
 The backend repository is the planned separate API repository and will be linked here when created. This frontend repository is the single entry point for the Talent Nation submission.
