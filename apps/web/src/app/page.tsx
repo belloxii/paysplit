@@ -45,8 +45,8 @@ export default function Home() {
     catch (error) { return { ok: false as const, error: error instanceof Error ? error.message : "Unable to calculate this plan." }; }
   }, [income, rules]);
   const valid = previewResult.ok;
-  const assigned = valid ? previewResult.value.totalAllocated : 0;
-  const remaining = valid ? previewResult.value.remaining : 0;
+  const assigned = previewResult.ok ? previewResult.value.totalAllocated : 0;
+  const remaining = previewResult.ok ? previewResult.value.remaining : 0;
 
   async function addRule(event: FormEvent) {
     event.preventDefault();
