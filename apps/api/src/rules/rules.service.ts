@@ -1,7 +1,7 @@
-import { Injectable, NotFoundException, OnModuleInit } from "@nestjs/common";
-import { AllocationRule } from "@prisma/client";
-import { PrismaService } from "../prisma/prisma.service";
+import { BadRequestException, Injectable, NotFoundException, OnModuleInit } from "@nestjs/common";
+import { AllocationRule as DbAllocationRule } from "@prisma/client";
 import { previewAllocations } from "@paysplit/shared";
+import { PrismaService } from "../prisma/prisma.service";
 import { CreateRuleDto, UpdateRuleDto } from "./rules.dto";
 
 const starterRules = [
@@ -19,19 +19,20 @@ export class RulesService implements OnModuleInit {
       await this.prisma.allocationRule.createMany({ data: starterRules });
     }
   }
-  list() { return this.prisma.allocationRule.findMany({ orderBy: [{ priority: "asc" }, { createdAt: "asc" }] }); }
+  list() {
+    return this.prisma.allocationRule.findMany({ orderBy: [{ priority: "asc" }, { createdAt: "asc" }] });
+  }
   async create(dto: CreateRuleDto) {
-    const rule = await this.prisma.allocationRule.create({ data: { ...dto, priority: dto.priority ?? 0, enabled: dto.enabled ?? true, detail: dto.detail ?? "" } });
-    await this.validateCurrentPlan();
-    return rule;
+    this.assertRuleValue(dto.method, dto.value);
+    return this.prisma.allocationRule.create({
+      data: { ...dto, priority: dto.priority ?? 0, enabled: dto.enabled ?? true, detail: dto.detail ?? "" },
+    });
   }
   async update(id: string, dto: UpdateRuleDto) {
-    if (!await this.prisma.allocationRule.findUnique({ where: { id } })) throw new NotFoundException("Allocation rule not found.");
-    const updated = await this.prisma.allocationRule.update({ where: { id }, data: dto });
-    try { await this.validateCurrentPlan(); } catch (error) {
-      throw error;
-    }
-    return updated;
+    const current = await this.prisma.allocationRule.findUnique({ where: { id } });
+    if (!current) throw new NotFoundException("Allocation rule not found.");
+    this.assertRuleValue(dto.method ?? current.method, dto.value ?? current.value);
+    return this.prisma.allocationRule.update({ where: { id }, data: dto });
   }
   async remove(id: string) {
     if (!await this.prisma.allocationRule.findUnique({ where: { id } })) throw new NotFoundException("Allocation rule not found.");
@@ -39,11 +40,22 @@ export class RulesService implements OnModuleInit {
   }
   async preview(income: number) {
     const rules = await this.list();
-    return previewAllocations(income, rules.map((r: AllocationRule) => ({
-      id: r.id, name: r.name, method: r.method as "fixed" | "percentage", value: r.value, priority: r.priority, enabled: r.enabled,
-    })));
+    try {
+      return previewAllocations(income, rules.map((rule: DbAllocationRule) => ({
+        id: rule.id,
+        name: rule.name,
+        method: rule.method as "fixed" | "percentage",
+        value: rule.value,
+        priority: rule.priority,
+        enabled: rule.enabled,
+      })));
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error ? error.message : "Unable to calculate this allocation.");
+    }
   }
-  private async validateCurrentPlan() {
-    // The user supplies an income for each preview; rule CRUD intentionally does not assume one.
+  private assertRuleValue(method: string, value: number) {
+    if (method === "percentage" && value > 100) {
+      throw new BadRequestException("Percentage allocations cannot exceed 100%.");
+    }
   }
 }
