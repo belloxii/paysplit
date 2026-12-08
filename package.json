@@ -9,7 +9,10 @@
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "db:generate": "pnpm --filter @paysplit/api prisma:generate",
+    "db:migrate": "pnpm --filter @paysplit/api prisma:migrate",
+    "db:seed": "pnpm --filter @paysplit/api prisma:seed"
   },
   "devDependencies": { "typescript": "^5.7.3" }
 }
