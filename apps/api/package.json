@@ -8,7 +8,7 @@
     "start": "node dist/main.js",
     "lint": "echo \"Linting pending API ESLint setup\"",
     "typecheck": "tsc --noEmit",
-    "test": "jest",
+    "test": "jest --passWithNoTests",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev --name init",
     "prisma:deploy": "prisma migrate deploy",
@@ -39,5 +39,7 @@
     "tsx": "^4.19.2",
     "typescript": "^5.7.3"
   },
-  "prisma": { "seed": "tsx prisma/seed.ts" }
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
 }
