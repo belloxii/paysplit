@@ -1,54 +1,59 @@
 # PaySplit
 
-PaySplit is a salary and income allocation platform. Users define rules that divide an incoming deposit across savings goals, bills, and people they support.
+PaySplit is an income allocation workspace. Users define rules that divide a planned deposit across savings goals, bills, and people they support.
 
-> **Project status:** Initial scaffold in progress. Payment flows will begin in sandbox mode; the MVP will not claim to move real money without a licensed banking/payment partner.
+> **Current status:** Phase 2 foundation. The dashboard is connected to a NestJS API and PostgreSQL/Prisma persistence. Deposit recording is simulated only; no real money is moved.
 
 ## Product goals
 
 - Configure fixed-amount and percentage allocation rules.
 - Validate allocations before execution and show the remaining balance.
-- Preview and record each allocation against an incoming deposit.
-- Keep an auditable, idempotent transaction history.
-- Integrate a payment provider in test mode before considering live funds movement.
+- Preview and record each simulated deposit with an auditable allocation breakdown.
+- Keep money values in integer minor units (kobo) across the API and database.
+- Integrate payment-provider test flows only after the core allocation and ledger foundations are verified.
 
-## Planned stack
+## Stack
 
-- **Web:** Next.js, React, TypeScript, Tailwind CSS
-- **API:** NestJS, TypeScript
-- **Data:** PostgreSQL, Prisma
-- **Payments:** Paystack test environment (subject to supported product capabilities)
-- **Testing:** Jest and Playwright
+- **Web:** Next.js 15, React 19, TypeScript
+- **API:** NestJS 10, TypeScript, class-validator
+- **Data:** PostgreSQL, Prisma 6
+- **Shared logic:** TypeScript allocation engine
+- **Tests:** Node test runner for shared allocation rules; Jest configured for API tests
 
 ## Repository structure
 
 ```
 apps/
-  api/       NestJS REST API
+  api/       NestJS REST API, Prisma schema and migrations
   web/       Next.js application
 packages/
-  shared/    Shared types and validation
-docs/        Product and technical documentation
+  shared/    Shared allocation types, calculation engine and tests
+docs/        Product and phase documentation
 ```
 
 ## Local development
 
-Prerequisites: Node.js 20+, pnpm 9+, and PostgreSQL.
+Requirements: Node.js 20+, pnpm 9+, and PostgreSQL.
 
-Install dependencies:
+1. Create a PostgreSQL database named `paysplit`.
+2. Copy `apps/api/.env.example` to `apps/api/.env` and set your PostgreSQL connection string.
+3. Optionally copy `apps/web/.env.example` to `apps/web/.env.local` if the API is not at `http://localhost:4000/api`.
+4. Install dependencies with `pnpm install`.
+5. Apply the schema with `pnpm db:migrate`.
+6. Start both applications with `pnpm dev`.
 
-```bash
-pnpm install
-```
+See [Phase 2 setup and API contract](docs/PHASE-2.md).
 
-Copy the environment examples, configure the database, then run the applications:
+## API endpoints
 
-```bash
-pnpm dev
-```
+- `GET /api/health`
+- `GET /api/rules`, `POST /api/rules`, `PATCH /api/rules/:id`, `DELETE /api/rules/:id`
+- `POST /api/rules/preview`
+- `GET /api/deposits`
+- `POST /api/deposits/simulate`
 
-Setup instructions will be expanded as each application is implemented.
+API money values are integer kobo. The UI accepts naira and converts before sending requests.
 
 ## Safety and scope
 
-PaySplit initially models deposits and allocation execution in a controlled environment. It does not intercept salary payments, access bank accounts, or guarantee transfers. Any real-money capability requires appropriate provider support, authorization, compliance review, and production credentials.
+This repository currently contains a single-workspace demo foundation, not a production multi-user financial product. It does not intercept salary payments, connect to bank accounts, or initiate transfers. Authentication, authorization, tenant isolation, provider integrations, webhooks, reconciliation, compliance review, and production security controls must be implemented before any real-money capability is considered.
