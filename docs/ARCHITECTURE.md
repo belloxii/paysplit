@@ -2,7 +2,7 @@
 
 ## Repositories
 - Frontend and submission entry point: https://github.com/belloxii/paysplit (React, TypeScript and Vite).
-- Backend: https://github.com/belloxii/paysplit-api (planned separate Spring Boot REST API repository; create it before pushing the backend implementation).
+- Backend: separate repository planned as belloxii/paysplit-api (not created yet); it will host the Spring Boot REST API.
 
 ## Runtime architecture
 
