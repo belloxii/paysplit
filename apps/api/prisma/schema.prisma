@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AllocationRule {
+  id        String   @id @default(cuid())
+  name      String
+  detail    String   @default("")
+  method    String
+  value     Int
+  priority  Int      @default(0)
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lines     DepositAllocation[]
+}
+
+model Deposit {
+  id          String   @id @default(cuid())
+  reference   String   @unique
+  income      Int
+  currency    String   @default("NGN")
+  status      String   @default("SIMULATED")
+  total       Int
+  remaining   Int
+  createdAt   DateTime @default(now())
+  allocations DepositAllocation[]
+}
+
+model DepositAllocation {
+  id        String         @id @default(cuid())
+  depositId String
+  ruleId    String?
+  name      String
+  amount    Int
+  deposit   Deposit        @relation(fields: [depositId], references: [id], onDelete: Cascade)
+  rule      AllocationRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+}
