@@ -291,3 +291,20 @@ export function createTransfer(input: { beneficiaryId: string; walletAccountId: 
 export function getTransfers() {
   return request<Transfer[]>("/transfers");
 }
+
+export interface ManualAllocation {
+  id: string;
+  amountMinor: number;
+  totalAllocatedMinor: number;
+  remainingMinor: number;
+  status: string;
+  createdAt: string;
+  entries: Array<{ id: string; destinationName: string; amountMinor: number; status: string }>;
+}
+export function executeManualAllocation(amountMinor: number, idempotencyKey: string) {
+  return request<ManualAllocation>("/wallets/allocations", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ amountMinor }),
+  });
+}
