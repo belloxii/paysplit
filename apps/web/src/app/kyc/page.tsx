@@ -37,8 +37,11 @@ export default function KycPage() {
     void loadSession();
   }, [loadSession, router]);
 
+  const sessionId = session?.id;
+  const sessionStatus = session?.status;
+
   useEffect(() => {
-    if (!session || terminal(session.status)) return;
+    if (!sessionId || !sessionStatus || terminal(sessionStatus)) return;
     const timer = window.setInterval(async () => {
       try {
         const latest = await getCurrentKycSession();
@@ -46,10 +49,10 @@ export default function KycPage() {
       } catch { /* Keep the current status visible; a later poll can recover. */ }
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [session?.id, session?.status]);
+  }, [sessionId, sessionStatus]);
 
   const onWidgetResponse = useCallback((event: string) => {
-    if (event === "success") setWidgetMessage("The verification flow was submitted. Waiting for Dojah's signed server notification.");
+    if (event === "success") setWidgetMessage("The verification flow was submitted. Waiting for Dojah&apos;s signed server notification.");
     else if (event === "error") setWidgetMessage("The verification widget reported an error. You can retry the flow.");
     else if (event === "close") setWidgetMessage("The verification window was closed. Your server-side status will remain unchanged until Dojah confirms an outcome.");
   }, []);
