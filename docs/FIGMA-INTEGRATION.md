@@ -44,3 +44,13 @@ The frontend now includes a Dojah EasyOnboard screen at `/kyc`. It requests a us
 The backend requires `DOJAH_WIDGET_ID`, `DOJAH_APP_ID`, `DOJAH_PUBLIC_KEY` and the per-subscription `DOJAH_WEBHOOK_SECRET`. Configure the Dojah Sandbox flow with the NIN/BVN and liveness checks required by the brief, then subscribe the `kyc_widget` webhook to the API's `/api/v1/webhooks/dojah/kyc` route. See the backend repository's `docs/PROVIDER-INTEGRATIONS.md` for setup details.
 
 No NIN/BVN values or raw webhook payloads are stored by this integration. The session table stores the internal reference and final decision state.
+
+## Wallets, beneficiaries and transfers
+
+The frontend now exposes saved beneficiaries through Flutterwave bank-directory lookup and account-name resolution. Beneficiary creation is blocked until the backend has an APPROVED Dojah KYC session; account numbers are masked in the UI.
+
+Verified Flutterwave deposits post to the internal wallet ledger. The dashboard reads actual available and savings bucket balances from the wallet API. Simulated deposits remain visible in history but do not credit a wallet.
+
+The `/transfers` screen lets a verified user initiate a whole-naira payout from a wallet bucket to a saved beneficiary. The backend reserves funds before requesting a Flutterwave transfer and reconciles the result through a signed webhook and server-side provider verification. A pending-review result must not be resubmitted with a new idempotency key; it requires reconciliation.
+
+The current transfer screen is a sandbox workflow. It does not imply live payouts are enabled or tested.
