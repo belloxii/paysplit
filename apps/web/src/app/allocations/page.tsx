@@ -98,7 +98,7 @@ export default function AllocationsPage() {
           <div><label htmlFor="rule-value">{type === "FIXED" ? "Amount in naira" : "Percentage"}</label><input id="rule-value" type="number" min="0.01" step="0.01" required value={value} onChange={e => setValue(e.target.value)} /></div>
           <button className="primary" disabled={busy}>{busy ? "Saving…" : "Save rule"}</button>
         </form>
-        <p className="helper-text">This current API stores a destination label, not a verified bank beneficiary or wallet. No transfer is initiated by saving a rule.</p>
+        <p className="helper-text">Each rule maps to a named internal savings bucket when a verified deposit or manual split is posted. Saving a rule does not initiate a bank transfer.</p>
       </section>
     </div>
     <section className="card" style={{ marginTop: 16 }}>
