@@ -90,12 +90,12 @@ export default function AdminPage() {
           <button className="primary" type="submit">Search</button>
         </form>
         {loading ? <p className="hint">Loading platform data…</p> : users?.content.length ? <div className="tablewrap"><table>
-          <thead><tr><th>User</th><th>Registered</th><th>KYC</th><th>Collection account</th><th> </th></tr></thead>
+          <thead><tr><th>User</th><th>Registered</th><th>KYC</th><th>Temporary funding account</th><th> </th></tr></thead>
           <tbody>{users.content.map(user=><tr key={user.id}>
             <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
             <td>{date(user.createdAt)}</td>
             <td><span className="badge pending">{user.kycStatus.replace(/_/g," ")}</span></td>
-            <td>{user.collectionAccountProvisioned ? "Provisioned" : "Not provisioned"}</td>
+            <td>{user.temporaryFundingAccountRecordExists ? "Record exists" : "No record"}</td>
             <td><button className="secondary" onClick={()=>void openUser(user)}>Inspect</button></td>
           </tr>)}</tbody>
         </table></div> : <div className="empty">No users match this search.</div>}
@@ -110,7 +110,7 @@ export default function AdminPage() {
         <div className="sectiontitle"><div><h3>{selected.user.fullName}</h3><p className="hint">{selected.user.email} · {selected.user.id}</p></div><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
         <div className="stats" style={{marginTop:14}}>
           <div><small className="hint">KYC status</small><b>{selected.user.kycStatus.replace(/_/g," ")}</b></div>
-          <div><small className="hint">Collection account</small><b>{selected.user.collectionAccountProvisioned?"Provisioned":"Not provisioned"}</b></div>
+          <div><small className="hint">Collection account</small><b>{selected.user.temporaryFundingAccountRecordExists?"Provisioned":"Not provisioned"}</b></div>
           <div><small className="hint">Registered</small><b>{date(selected.user.createdAt)}</b></div>
         </div>
         <h4 style={{marginTop:22}}>Wallet balances</h4>
