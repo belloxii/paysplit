@@ -281,6 +281,35 @@ export function getWallets() {
   return request<WalletAccount[]>("/wallets");
 }
 
+export interface SavingsWallet {
+  id: string;
+  name: string;
+  category: "GENERAL" | "EMERGENCY" | "RENT" | "EDUCATION" | "HEALTH" | "TRAVEL" | "FAMILY" | "OTHER";
+  currency: string;
+  balanceMinor: number;
+  targetMinor: number | null;
+  description: string | null;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function getSavingsWallets() {
+  return request<SavingsWallet[]>("/savings-wallets");
+}
+
+export function createSavingsWallet(input: { name: string; category: SavingsWallet["category"]; targetMinor: number | null; description: string | null }) {
+  return request<SavingsWallet>("/savings-wallets", { method: "POST", body: JSON.stringify(input) });
+}
+
+export function updateSavingsWallet(id: string, input: { name: string; category: SavingsWallet["category"]; targetMinor: number | null; description: string | null }) {
+  return request<SavingsWallet>(`/savings-wallets/${id}`, { method: "PUT", body: JSON.stringify(input) });
+}
+
+export function archiveSavingsWallet(id: string) {
+  return request<void>(`/savings-wallets/${id}`, { method: "DELETE" });
+}
+
 export interface Transfer {
   id: string;
   beneficiaryId: string;
