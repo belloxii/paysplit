@@ -180,3 +180,21 @@ export function verifyFlutterwavePayment(txRef: string, transactionId: number) {
   const params = new URLSearchParams({ txRef, transactionId: String(transactionId) });
   return request<PaymentIntent>(`/payments/flutterwave/verify?${params.toString()}`);
 }
+
+export interface KycSession {
+  id: string;
+  referenceId: string;
+  status: "IN_PROGRESS" | "PENDING" | "APPROVED" | "NEEDS_REVIEW" | "FAILED" | "ABANDONED";
+  createdAt: string;
+  widgetId: string;
+  appId: string;
+  publicKey: string;
+}
+
+export function startKycSession() {
+  return request<KycSession>("/kyc/sessions", { method: "POST" });
+}
+
+export function getCurrentKycSession() {
+  return request<KycSession>("/kyc/sessions/current");
+}
