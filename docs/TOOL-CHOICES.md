@@ -52,7 +52,7 @@ Render and Neon can scale to zero on their free tiers, so a cold start is expect
 
 **Selected provider:** [Flutterwave](https://flutterwave.com/) using Flutterwave Standard Checkout (hosted checkout).
 
-**Implementation status:** Selected for the project; integration is not yet connected in the current code. The current application still records clearly labelled simulated deposits. The next milestone is to implement server-created checkout sessions, transaction verification, webhook signature validation, and only then create a PaySplit deposit and run its allocation calculation.
+**Implementation status:** Implemented on the `feat/flutterwave-standard-checkout` branch. The backend creates persisted pending checkout records, generates unique references, requests hosted checkout links, verifies transactions server-side, validates webhook `verif-hash`, and converts only verified successful payments into FLUTTERWAVE deposit/allocation records. The frontend provides the checkout action and a return page that invokes backend verification. CI and sandbox end-to-end testing are still pending; credentials and a public webhook endpoint must be configured before the flow can be exercised.
 
 **Why Flutterwave:** It provides a hosted checkout flow suitable for NGN test payments. The backend can create a unique transaction reference and checkout link without exposing the secret key to the browser. The user completes payment on Flutterwave's hosted page and returns to PaySplit.
 
