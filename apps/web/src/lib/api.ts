@@ -1,0 +1,159 @@
+import { getAccessToken } from "./auth";
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api/v1";
+
+export type AllocationRuleType = "FIXED" | "PERCENTAGE";
+
+export interface AllocationRule {
+  id: string;
+  name: string;
+  type: AllocationRuleType;
+  value: number;
+  currency: string;
+  priority: number;
+  enabled: boolean;
+  destinationType: string;
+  destinationReference: string | null;
+  createdAt: string;
+}
+
+export interface AllocationLine {
+  ruleId: string;
+  name: string;
+  amountMinor: number;
+}
+
+export interface AllocationPreview {
+  depositAmountMinor: number;
+  totalAllocatedMinor: number;
+  remainingMinor: number;
+  allocations: AllocationLine[];
+}
+
+export interface Deposit {
+  id: string;
+  amountMinor: number;
+  currency: string;
+  source: string;
+  status: string;
+  receivedAt: string;
+  totalAllocatedMinor: number;
+  remainingMinor: number;
+  allocations: {
+    ruleId: string | null;
+    destinationName: string;
+    amountMinor: number;
+    currency: string;
+    status: string;
+  }[];
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresIn: number;
+}
+
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function request<T>(
+  path: string,
+  options: RequestInit = {},
+  authenticated = true,
+): Promise<T> {
+  const headers = new Headers(options.headers);
+  headers.set("Content-Type", "application/json");
+
+  if (authenticated) {
+    const token = getAccessToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    let message = "Something went wrong. Please try again.";
+    try {
+      const body = await response.json();
+      message = body.detail ?? body.message ?? body.error ?? message;
+    } catch {
+      // Keep the generic message when the server does not return JSON.
+    }
+    throw new ApiError(message, response.status);
+  }
+
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+
+export function registerAccount(input: {
+  fullName: string;
+  email: string;
+  password: string;
+}) {
+  return request<AuthResponse>(
+    "/auth/register",
+    { method: "POST", body: JSON.stringify(input) },
+    false,
+  );
+}
+
+export function loginAccount(input: { email: string; password: string }) {
+  return request<AuthResponse>(
+    "/auth/login",
+    { method: "POST", body: JSON.stringify(input) },
+    false,
+  );
+}
+
+export function getRules() {
+  return request<AllocationRule[]>("/rules");
+}
+
+export function createRule(input: {
+  name: string;
+  type: AllocationRuleType;
+  value: number;
+  priority: number;
+  enabled: boolean;
+  destinationType: string;
+  destinationReference: string | null;
+}) {
+  return request<AllocationRule>("/rules", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteRule(id: string) {
+  return request<void>(`/rules/${id}`, { method: "DELETE" });
+}
+
+export function previewAllocation(depositAmountMinor: number) {
+  return request<AllocationPreview>("/allocations/preview", {
+    method: "POST",
+    body: JSON.stringify({ depositAmountMinor }),
+  });
+}
+
+export function getDeposits() {
+  return request<Deposit[]>("/deposits");
+}
+
+export function simulateDeposit(depositAmountMinor: number, idempotencyKey: string) {
+  return request<Deposit>("/deposits/simulate", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ amountMinor: depositAmountMinor, currency: "NGN" }),
+  });
+}
