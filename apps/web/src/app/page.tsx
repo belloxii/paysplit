@@ -215,9 +215,10 @@ export default function Home() {
       <aside className="sidebar">
         <Link className="brand" href="/"><span className="brand-icon">P</span> paysplit</Link>
         <p className="side-label">WORKSPACE</p>
-        <Link className="nav-link active" href="/">▦ &nbsp; Overview</Link>
-        <a className="nav-link" href="#allocations">⇄ &nbsp; Allocations</a>
-        <a className="nav-link" href="#activity">◷ &nbsp; Activity</a>
+        <Link className="nav-link active" href="/dashboard">▦ &nbsp; Overview</Link>
+        <Link className="nav-link" href="/allocations">⇄ &nbsp; Allocations</Link>
+        <Link className="nav-link" href="/deposits">↓ &nbsp; Deposits</Link>
+        <Link className="nav-link" href="/transactions">◷ &nbsp; Activity</Link>
         <div className="side-bottom">
           <div className="tip"><b>Make payday count.</b><p>Your money, with a plan for every naira.</p></div>
           <div className="user">
