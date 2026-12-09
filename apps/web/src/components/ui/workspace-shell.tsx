@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, CreditCard, LayoutDashboard, LogOut, Menu, Settings, Split, Users, X } from "lucide-react";
+import { ArrowLeftRight, CreditCard, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Split, Users, X } from "lucide-react";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 
 const links = [
   ["/dashboard", "Dashboard", LayoutDashboard],
   ["/allocations", "Allocations", Split],
   ["/recipients", "Recipients", Users],
+  ["/kyc", "Verify identity", ShieldCheck],
   ["/deposits", "Deposits", CreditCard],
   ["/transactions", "Transactions", ArrowLeftRight],
   ["/settings", "Settings", Settings],
