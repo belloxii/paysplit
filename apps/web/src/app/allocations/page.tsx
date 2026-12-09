@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ApiError, AllocationRule, AllocationRuleType, Beneficiary, ManualAllocation, WalletAccount, createRule, deleteRule, executeManualAllocation, getBeneficiaries, getRules, getWallets } from "../../lib/api";
+import { ApiError, AllocationRule, AllocationRuleType, Beneficiary, ManualAllocation, SavingsWallet, WalletAccount, createRule, deleteRule, executeManualAllocation, getBeneficiaries, getRules, getSavingsWallets, getWallets } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -14,6 +14,7 @@ export default function AllocationsPage() {
   const router = useRouter();
   const [rules, setRules] = useState<AllocationRule[]>([]);
   const [wallets, setWallets] = useState<WalletAccount[]>([]);
+  const [savingsWallets, setSavingsWallets] = useState<SavingsWallet[]>([]);
   const [beneficiaries, setBeneficiaries] = useState<Beneficiary[]>([]);
   const [manualAmount, setManualAmount] = useState("");
   const [manualBusy, setManualBusy] = useState(false);
@@ -25,18 +26,19 @@ export default function AllocationsPage() {
   const [value, setValue] = useState("");
   const [destinationType, setDestinationType] = useState<"WALLET" | "BENEFICIARY">("WALLET");
   const [beneficiaryId, setBeneficiaryId] = useState("");
+  const [walletId, setWalletId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   async function refresh() {
-    const [ruleData, walletData, beneficiaryData] = await Promise.all([getRules(), getWallets(), getBeneficiaries()]);
-    setRules(ruleData); setWallets(walletData); setBeneficiaries(beneficiaryData);
+    const [ruleData, walletData, beneficiaryData, savingsData] = await Promise.all([getRules(), getWallets(), getBeneficiaries(), getSavingsWallets()]);
+    setRules(ruleData); setWallets(walletData); setBeneficiaries(beneficiaryData); setSavingsWallets(savingsData);
   }
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
     let active = true;
-    Promise.all([getRules(), getWallets(), getBeneficiaries()]).then(([ruleData, walletData, beneficiaryData]) => { if (active) { setRules(ruleData); setWallets(walletData); setBeneficiaries(beneficiaryData); } })
+    Promise.all([getRules(), getWallets(), getBeneficiaries(), getSavingsWallets()]).then(([ruleData, walletData, beneficiaryData, savingsData]) => { if (active) { setRules(ruleData); setWallets(walletData); setBeneficiaries(beneficiaryData); setSavingsWallets(savingsData); } })
       .catch(cause => {
         if (!active) return;
         if (cause instanceof ApiError && cause.status === 401) { clearAccessToken(); router.replace("/login"); }
@@ -56,6 +58,10 @@ export default function AllocationsPage() {
       setError("Choose a saved bank beneficiary for this payout rule.");
       return;
     }
+    if (destinationType === "WALLET" && !walletId) {
+      setError("Create or select a savings wallet for this allocation rule.");
+      return;
+    }
     const selectedBeneficiary = beneficiaries.find(item => item.id === beneficiaryId);
     setBusy(true);
     try {
@@ -66,9 +72,9 @@ export default function AllocationsPage() {
         priority: rules.length,
         enabled: true,
         destinationType,
-        destinationReference: destinationType === "BENEFICIARY" ? beneficiaryId : null,
+        destinationReference: destinationType === "BENEFICIARY" ? beneficiaryId : walletId,
       });
-      await refresh(); setName(""); setValue(""); setBeneficiaryId("");
+      await refresh(); setName(""); setValue(""); setBeneficiaryId(""); setWalletId("");
       setNotice("Rule saved. Beneficiary payouts run automatically after a verified salary deposit and approved KYC.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save this rule."); }
     finally { setBusy(false); }
@@ -106,12 +112,13 @@ export default function AllocationsPage() {
     {(error || notice) && <p className={error ? "error" : "feedback success-feedback"} role="status">{error || notice}</p>}
     <div className="twocol" style={{ marginTop: 24 }}>
       <section className="card"><div className="panel-heading"><b>Your rules</b><span>{rules.length} RULES</span></div>
-        {loading ? <p className="muted">Loading rules…</p> : rules.length === 0 ? <div className="empty"><span>＋</span><div><b>No allocation rules yet</b><p>Create your first rule using the form.</p></div></div> : rules.map(rule => <div className="rule" key={rule.id}><span className="rule-icon">{rule.type === "FIXED" ? "₦" : "%"}</span><span className="rule-name"><b>{rule.name}</b><small>{rule.type === "FIXED" ? "Fixed amount" : "Percentage of income"} · {rule.destinationType === "BENEFICIARY" ? "Bank payout" : "Savings wallet"} · {rule.enabled ? "Active" : "Paused"}</small></span><span className="rule-value"><b>{valueLabel(rule)}</b><small>Priority {rule.priority + 1}</small></span><button className="remove-rule" disabled={busy} onClick={() => void remove(rule)} aria-label={`Delete ${rule.name}`}>×</button></div>)}
+        {loading ? <p className="muted">Loading rules…</p> : rules.length === 0 ? <div className="empty"><span>＋</span><div><b>No allocation rules yet</b><p>Create your first rule using the form.</p></div></div> : rules.map(rule => <div className="rule" key={rule.id}><span className="rule-icon">{rule.type === "FIXED" ? "₦" : "%"}</span><span className="rule-name"><b>{rule.name}</b><small>{rule.type === "FIXED" ? "Fixed amount" : "Percentage of income"} · {rule.destinationType === "BENEFICIARY" ? "Bank payout" : (savingsWallets.find(wallet => wallet.id === rule.destinationReference)?.name ?? "Savings wallet")} · {rule.enabled ? "Active" : "Paused"}</small></span><span className="rule-value"><b>{valueLabel(rule)}</b><small>Priority {rule.priority + 1}</small></span><button className="remove-rule" disabled={busy} onClick={() => void remove(rule)} aria-label={`Delete ${rule.name}`}>×</button></div>)}
       </section>
       <section className="card"><div className="panel-heading"><b>Add a rule</b><span>CONFIGURATION</span></div>
         <form className="rule-form" style={{ gridTemplateColumns: "1fr" }} onSubmit={submit}>
           <div><label htmlFor="rule-name">Rule name</label><input id="rule-name" required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Emergency savings or family support" /></div>
-          <div><label htmlFor="rule-destination">Destination</label><select id="rule-destination" value={destinationType} onChange={e => { setDestinationType(e.target.value as "WALLET" | "BENEFICIARY"); setBeneficiaryId(""); }}><option value="WALLET">Savings wallet</option><option value="BENEFICIARY">Bank beneficiary payout</option></select></div>
+          <div><label htmlFor="rule-destination">Destination</label><select id="rule-destination" value={destinationType} onChange={e => { setDestinationType(e.target.value as "WALLET" | "BENEFICIARY"); setBeneficiaryId(""); setWalletId(""); }}><option value="WALLET">Savings wallet</option><option value="BENEFICIARY">Bank beneficiary payout</option></select></div>
+          {destinationType === "WALLET" && <div><label htmlFor="rule-wallet">Savings wallet</label><select id="rule-wallet" required value={walletId} onChange={e => { setWalletId(e.target.value); const selected = savingsWallets.find(item => item.id === e.target.value); if (selected && !name.trim()) setName(selected.name); }}><option value="">Choose a savings wallet</option>{savingsWallets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.category}</option>)}</select>{savingsWallets.length === 0 && <small className="helper-text">Create a savings wallet before adding a savings allocation rule. <a href="/wallets">Manage wallets</a>.</small>}</div>}
           {destinationType === "BENEFICIARY" && <div><label htmlFor="rule-beneficiary">Saved beneficiary</label><select id="rule-beneficiary" required value={beneficiaryId} onChange={e => { setBeneficiaryId(e.target.value); const selected = beneficiaries.find(item => item.id === e.target.value); if (selected && !name.trim()) setName(selected.accountName); }}><option value="">Choose a beneficiary</option>{beneficiaries.map(item => <option key={item.id} value={item.id}>{item.accountName} · {item.bankName} · {item.maskedAccountNumber}</option>)}</select>{beneficiaries.length === 0 && <small className="helper-text">Add a bank beneficiary before creating a payout rule.</small>}</div>}
           <div><label htmlFor="rule-type">Rule type</label><select id="rule-type" value={type} onChange={e => setType(e.target.value as AllocationRuleType)}><option value="FIXED">Fixed amount (NGN)</option><option value="PERCENTAGE">Percentage of income</option></select></div>
           <div><label htmlFor="rule-value">{type === "FIXED" ? "Amount in naira" : "Percentage"}</label><input id="rule-value" type="number" min={destinationType === "BENEFICIARY" && type === "FIXED" ? "1" : "0.01"} step={destinationType === "BENEFICIARY" && type === "FIXED" ? "1" : "0.01"} required value={value} onChange={e => setValue(e.target.value)} /></div>
