@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   AllocationPreview,
@@ -61,7 +62,6 @@ export default function Home() {
 
   const assigned = preview?.totalAllocatedMinor ?? 0;
   const remaining = preview?.remainingMinor ?? incomeMinor;
-  const valid = Boolean(preview) && remaining >= 0;
   const percentageAssigned = incomeMinor > 0
     ? Math.min(100, (assigned / incomeMinor) * 100)
     : 0;
@@ -79,11 +79,8 @@ export default function Home() {
         if (!active) return;
         setRules(loadedRules);
         setDeposits(loadedDeposits);
-        const amount = Number(income);
-        if (Number.isFinite(amount) && amount > 0) {
-          const result = await previewAllocation(Math.round(amount * 100));
-          if (active) setPreview(result);
-        }
+        const result = await previewAllocation(60_000_000);
+        if (active) setPreview(result);
       } catch (cause) {
         if (!active) return;
         if (cause instanceof ApiError && cause.status === 401) {
@@ -299,8 +296,8 @@ export default function Home() {
               <b>Try a different income</b>
               <p className="muted">Preview your rules before recording a demo deposit.</p>
               <label htmlFor="income">Income amount (NGN)</label>
-              <div className="input-wrap"><span>₦</span><input id="income" type="number" min="1" step="0.01" value={income} onChange={event => setIncome(event.target.value)} /></div>
-              <div className="quick">{[300000, 500000, 600000, 1000000].map(value => <button key={value} onClick={() => setIncome(String(value))}>{value === 1000000 ? "₦1m" : `₦${value / 1000}k`}</button>)}</div>
+              <div className="input-wrap"><span>₦</span><input id="income" type="number" min="1" step="0.01" value={income} onChange={event => { setIncome(event.target.value); setPreview(null); }} /></div>
+              <div className="quick">{[300000, 500000, 600000, 1000000].map(value => <button key={value} onClick={() => { setIncome(String(value)); setPreview(null); }}>{value === 1000000 ? "₦1m" : `₦${value / 1000}k`}</button>)}</div>
               <button className="secondary full" disabled={busy || !incomeMinor} onClick={() => void refreshPreview()}>{busy ? "Please wait…" : "Preview allocations"}</button>
               <div className="notice"><b>✦ &nbsp; Simulation only.</b><p>PaySplit records a demo deposit and its planned allocations. It does not initiate bank transfers or move real money.</p></div>
               <button className="primary full" disabled={busy || !incomeMinor || !preview} onClick={() => void handleSimulateDeposit()}>{busy ? "Processing…" : "＋ Record demo deposit"}</button>
