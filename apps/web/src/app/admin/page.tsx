@@ -110,7 +110,7 @@ export default function AdminPage() {
         <div className="sectiontitle"><div><h3>{selected.user.fullName}</h3><p className="hint">{selected.user.email} · {selected.user.id}</p></div><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
         <div className="stats" style={{marginTop:14}}>
           <div><small className="hint">KYC status</small><b>{selected.user.kycStatus.replace(/_/g," ")}</b></div>
-          <div><small className="hint">Collection account</small><b>{selected.user.temporaryFundingAccountRecordExists?"Provisioned":"Not provisioned"}</b></div>
+          <div><small className="hint">Temporary funding account record</small><b>{selected.user.temporaryFundingAccountRecordExists?"Record exists":"No record"}</b></div>
           <div><small className="hint">Registered</small><b>{date(selected.user.createdAt)}</b></div>
         </div>
         <h4 style={{marginTop:22}}>Wallet balances</h4>
