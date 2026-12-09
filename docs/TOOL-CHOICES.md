@@ -42,7 +42,9 @@ If a payment provider's test environment does not support a required transfer op
 - **Database hosting:** managed PostgreSQL to be selected after checking free-tier persistence, connection limits, backups and expiry policies.
 - **Local development:** developer machine with Docker Compose for local infrastructure.
 
-The backend source repository is [belloxii/paysplit-api](https://github.com/belloxii/paysplit-api). The final provider names, URLs, sandbox configuration and deployment settings will be added after they are actually configured and tested. This avoids claiming that an unconfigured platform or sandbox was used.
+The backend source repository is [belloxii/paysplit-api](https://github.com/belloxii/paysplit-api). The frontend currently keeps the short-lived bearer access token in `sessionStorage` for this prototype. This limits persistence to the browser session but does not provide the XSS protection of an HttpOnly cookie. A production deployment should move token handling to a secure, HttpOnly, SameSite cookie or a dedicated backend-for-frontend session, and apply a strict Content Security Policy.
+
+The final provider names, URLs, sandbox configuration and deployment settings will be added after they are actually configured and tested. This avoids claiming that an unconfigured platform or sandbox was used.
 
 ## Financial engineering decisions
 
