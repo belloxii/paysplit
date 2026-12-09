@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, Deposit, VirtualAccount, createFlutterwaveCheckout, createVirtualAccount, getDeposits, getVirtualAccounts, simulateDeposit } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
@@ -11,9 +11,9 @@ export default function DepositsPage(){
  const router=useRouter();
  const [deposits,setDeposits]=useState<Deposit[]>([]),[accounts,setAccounts]=useState<VirtualAccount[]>([]);
  const [amount,setAmount]=useState("50000"),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- async function refresh(){const [d,a]=await Promise.all([getDeposits(),getVirtualAccounts()]);setDeposits(d);setAccounts(a)}
+ const refresh=useCallback(async()=>{const [d,a]=await Promise.all([getDeposits(),getVirtualAccounts()]);setDeposits(d);setAccounts(a)},[]);
  useEffect(()=>{if(!getAccessToken()){router.replace("/login");return}let active=true;Promise.all([getDeposits(),getVirtualAccounts()]).then(([d,a])=>{if(active){setDeposits(d);setAccounts(a)}}).catch(e=>{if(!active)return;if(e instanceof ApiError&&e.status===401){clearAccessToken();router.replace("/login")}else setError(e instanceof Error?e.message:"Unable to load payment records.")}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[router]);
- useEffect(()=>{if(!accounts.some(a=>a.status==="PENDING"))return;const timer=window.setInterval(()=>{void refresh().catch(()=>{})},7000);return()=>window.clearInterval(timer)},[accounts]);
+ useEffect(()=>{if(!accounts.some(a=>a.status==="PENDING"))return;const timer=window.setInterval(()=>{void refresh().catch(()=>{})},7000);return()=>window.clearInterval(timer)},[accounts,refresh]);
  const amountMinor=Math.round(Number(amount)*100);
  function validate(){if(!Number.isFinite(amountMinor)||amountMinor<100)return "Enter a valid amount of at least ₦1.00.";return ""}
  async function checkout(){setError("");setNotice("");const invalid=validate();if(invalid){setError(invalid);return}setBusy(true);try{const intent=await createFlutterwaveCheckout(amountMinor,crypto.randomUUID());if(!intent.checkoutUrl)throw new Error("Flutterwave did not return a checkout link.");window.location.assign(intent.checkoutUrl)}catch(e){setError(e instanceof Error?e.message:"Unable to start Flutterwave checkout.")}finally{setBusy(false)}}
