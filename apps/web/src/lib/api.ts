@@ -223,3 +223,36 @@ export function createVirtualAccount(amountMinor: number, idempotencyKey: string
 export function getVirtualAccounts() {
   return request<VirtualAccount[]>("/virtual-accounts");
 }
+
+export interface Bank { code: string; name: string }
+export interface Beneficiary {
+  id: string;
+  providerId: string;
+  bankCode: string;
+  bankName: string;
+  accountName: string;
+  maskedAccountNumber: string;
+  createdAt: string;
+}
+export interface ResolvedBeneficiary {
+  bankCode: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+}
+export function getBanks() {
+  return request<Bank[]>("/beneficiaries/banks");
+}
+export function resolveBeneficiary(bankCode: string, accountNumber: string) {
+  return request<ResolvedBeneficiary>("/beneficiaries/resolve", {
+    method: "POST", body: JSON.stringify({ bankCode, accountNumber }),
+  });
+}
+export function createBeneficiary(bankCode: string, accountNumber: string) {
+  return request<Beneficiary>("/beneficiaries", {
+    method: "POST", body: JSON.stringify({ bankCode, accountNumber }),
+  });
+}
+export function getBeneficiaries() {
+  return request<Beneficiary[]>("/beneficiaries");
+}
