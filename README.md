@@ -15,6 +15,12 @@ This repository is the public project entry point and contains the React fronten
 - **Frontend:** This repository — [belloxii/paysplit](https://github.com/belloxii/paysplit)
 - **Backend:** [belloxii/paysplit-api](https://github.com/belloxii/paysplit-api) — Java and Spring Boot REST API.
 
+## Assessment requirements
+
+The [Talent Nation Full Stack Engineer role brief](docs/TALENT-NATION-ROLE-BRIEF.md) is included in the docs folder. It should be read alongside the [Project Scope](docs/PROJECT_SCOPE.md), [Product Requirements](docs/PRD.md), and [Architecture](docs/ARCHITECTURE.md).
+
+The role brief requires real sandbox integrations for authentication, Nigerian KYC (NIN/BVN plus liveness), and payments; a user-specific collection account; savings and beneficiary destinations; safe automated/manual splits; balances and transaction history; notifications; a deployed product; a 3–5 minute demo; and the required [tool-choice writeup](docs/TOOL-CHOICES.md). These are target requirements, not a claim that every item is already implemented.
+
 ## Product scope
 
 - Create and manage income allocation rules.
@@ -51,7 +57,10 @@ paysplit/
 │   └── web/             # Next.js frontend
 ├── docs/
 │   ├── ARCHITECTURE.md
+│   ├── PRD.md
 │   ├── PRODUCT.md
+│   ├── PROJECT_SCOPE.md
+│   ├── TALENT-NATION-ROLE-BRIEF.md
 │   └── TOOL-CHOICES.md
 └── README.md
 ```
@@ -65,7 +74,7 @@ Requirements:
 - Node.js 20 or later
 - pnpm 9 or later
 
-From the repository root:
+From this repository root:
 
 ```bash
 pnpm install
@@ -107,4 +116,4 @@ Register an account, add allocation rules, preview an income amount, and record 
 - Keep an auditable record of state changes.
 - Do not represent a simulated allocation as a completed bank transfer.
 
-Any live-money functionality depends on a supported, appropriately authorised payment provider, account permissions, compliance requirements, and production credentials. The demo will clearly label sandbox and simulated operations. Flutterwave test mode will be used first; live keys will not be enabled for the assessment.
+Any live-money functionality depends on a supported, appropriately authorised payment provider, account permissions, compliance requirements, and production credentials. The assessment must use provider sandboxes/test mode; no real money should move.
