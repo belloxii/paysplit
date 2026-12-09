@@ -157,3 +157,26 @@ export function simulateDeposit(depositAmountMinor: number, idempotencyKey: stri
     body: JSON.stringify({ amountMinor: depositAmountMinor, currency: "NGN" }),
   });
 }
+
+export interface PaymentIntent {
+  id: string;
+  txRef: string;
+  amountMinor: number;
+  currency: string;
+  status: string;
+  checkoutUrl: string | null;
+  createdAt: string;
+}
+
+export function createFlutterwaveCheckout(amountMinor: number, idempotencyKey: string) {
+  return request<PaymentIntent>("/payments/flutterwave/checkout", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ amountMinor }),
+  });
+}
+
+export function verifyFlutterwavePayment(txRef: string, transactionId: number) {
+  const params = new URLSearchParams({ txRef, transactionId: String(transactionId) });
+  return request<PaymentIntent>(`/payments/flutterwave/verify?${params.toString()}`);
+}
