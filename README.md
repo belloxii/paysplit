@@ -6,7 +6,7 @@
 
 Users define fixed-amount and percentage rules, preview the result before processing, and review a clear record of each allocation.
 
-> **Project status:** Under active development for the Talent Nation practical project. The first release uses simulated deposits and provider sandbox integrations. It does not intercept salary payments, hold customer funds, or claim to make real transfers.
+> **Project status:** Under active development for the Talent Nation practical project. The current demo uses simulated deposits; no external payment-provider sandbox is connected yet. It does not intercept salary payments, hold customer funds, or claim to make real transfers.
 
 ## Project repositories
 
@@ -35,8 +35,8 @@ This repository is the public project entry point and contains the React fronten
 | Database | PostgreSQL |
 | Database migrations | Flyway |
 | Security | Spring Security |
-| Backend tests | JUnit 5, Mockito |
-| Frontend tests | Playwright |
+| Backend tests | JUnit 5 |
+| Frontend checks | ESLint, TypeScript and Next.js production build |
 | Local environment | Docker, Docker Compose |
 | Version control and CI | GitHub, GitHub Actions |
 
@@ -76,7 +76,26 @@ Set `NEXT_PUBLIC_API_BASE_URL` in `apps/web/.env.local` to the running API base 
 
 The frontend will be available at the local URL printed by Next.js (normally `http://localhost:3000`).
 
-Backend setup instructions will be maintained in the backend repository README. The complete end-to-end setup will be documented here once the API and database environment are ready.
+Run the backend and frontend in separate terminals:
+
+**Terminal 1 — backend repository**
+
+```bash
+cd paysplit-api
+docker compose up -d postgres
+mvn spring-boot:run
+```
+
+**Terminal 2 — frontend repository**
+
+```bash
+cd paysplit
+pnpm install
+cp apps/web/.env.example apps/web/.env.local
+pnpm --filter @paysplit/web dev
+```
+
+Register an account, add allocation rules, preview an income amount, and record a simulated deposit. The API repository README contains its environment and endpoint reference.
 
 ## Financial correctness and safety
 
