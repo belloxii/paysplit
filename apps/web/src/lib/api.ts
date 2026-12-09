@@ -256,3 +256,15 @@ export function createBeneficiary(bankCode: string, accountNumber: string) {
 export function getBeneficiaries() {
   return request<Beneficiary[]>("/beneficiaries");
 }
+
+export interface WalletAccount {
+  id: string;
+  name: string;
+  type: string;
+  currency: string;
+  balanceMinor: number;
+  createdAt: string;
+}
+export function getWallets() {
+  return request<WalletAccount[]>("/wallets");
+}
