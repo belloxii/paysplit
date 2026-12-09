@@ -1,15 +1,14 @@
 {
   "name": "paysplit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "packageManager": "pnpm@9.15.0",
   "engines": { "node": ">=20.0.0" },
   "scripts": {
-    "dev": "pnpm --parallel --filter @paysplit/web --filter @paysplit/api dev",
-    "build": "pnpm -r build",
-    "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "dev": "pnpm --filter @paysplit/web dev",
+    "build": "pnpm --filter @paysplit/web build",
+    "lint": "pnpm --filter @paysplit/web lint",
+    "typecheck": "pnpm --filter @paysplit/web typecheck"
   },
   "devDependencies": { "typescript": "^5.7.3" }
 }
