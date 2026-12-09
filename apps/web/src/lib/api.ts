@@ -334,7 +334,7 @@ export interface SalaryCycle {
   processedAt: string;
 }
 export function getSalarySchedule() {
-  return request<SalarySchedule | null>("/salary-schedule");
+  return request<SalarySchedule | null>("/salary-schedule").then(value => value ?? null);
 }
 export function saveSalarySchedule(input: { frequency: SalaryFrequency; nextPayDate: string; expectedAmountMinor: number | null; active: boolean; notes: string | null }) {
   return request<SalarySchedule>("/salary-schedule", { method: "PUT", body: JSON.stringify(input) });
