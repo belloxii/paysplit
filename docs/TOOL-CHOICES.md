@@ -25,15 +25,15 @@ This document records the tools, platforms, sandboxes, languages and frameworks 
 | pnpm | Frontend package management | Provides efficient dependency installation and lockfile-based reproducibility. |
 | Docker and Docker Compose | Local infrastructure | Makes it easier to run PostgreSQL and supporting services consistently across machines. |
 | JUnit 5 | Backend tests | Standard Java testing framework for domain and service behaviour. |
-| Mockito | Backend test doubles | Allows service logic to be tested without requiring every external dependency. |
-| Playwright | Browser end-to-end tests | Tests important user journeys in a real browser. |
 | GitHub Actions | Continuous integration | Automates build and test checks when code is pushed or a pull request is opened. |
 
 ## Payment sandbox and provider boundary
 
-The MVP will not claim to intercept a salary payment or move real funds. Deposit intake and allocation execution will first be demonstrable with simulated events. Provider-specific code will sit behind a backend adapter so that a supported provider's test environment can be evaluated without coupling the allocation domain to one provider.
+No external payment-provider sandbox is connected in the current build. Deposit intake and allocation execution are demonstrated with simulated events; this is clearly labelled in the interface and API responses.
 
-If a payment provider's test environment does not support a required transfer operation, the demo will use a clearly labelled simulated transfer result rather than pretending that a real transfer occurred. Provider credentials and webhook secrets will be stored only in backend environment variables.
+Paystack test mode is a candidate for a later integration because its documentation describes separate test/live keys and test transfers. It is not yet implemented or used in this submission. Before adding it, the project must verify account eligibility, recipient creation, transfer status handling and webhook verification. See [Paystack test/live authentication](https://paystack.com/docs/api/authentication/) and [transfer setup](https://paystack.com/docs/v2/disbursements/get-started).
+
+Any future provider adapter will keep secret keys on the backend, enforce idempotent references, verify webhook signatures and distinguish pending, successful, failed and reversed states. Live transfers will remain disabled until the product has the required provider permissions and compliance controls.
 
 ## Platforms and deployment
 
@@ -44,7 +44,7 @@ If a payment provider's test environment does not support a required transfer op
 
 The backend source repository is [belloxii/paysplit-api](https://github.com/belloxii/paysplit-api). The frontend currently keeps the short-lived bearer access token in `sessionStorage` for this prototype. This limits persistence to the browser session but does not provide the XSS protection of an HttpOnly cookie. A production deployment should move token handling to a secure, HttpOnly, SameSite cookie or a dedicated backend-for-frontend session, and apply a strict Content Security Policy.
 
-The final provider names, URLs, sandbox configuration and deployment settings will be added after they are actually configured and tested. This avoids claiming that an unconfigured platform or sandbox was used.
+The selected deployment targets are documented above, but actual public deployment URLs will be added only after deployment and health checks succeed. Playwright browser automation and a payment-provider sandbox remain planned work, not tools used by the current build. This avoids claiming that an unconfigured platform or sandbox was used.
 
 ## Financial engineering decisions
 
