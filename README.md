@@ -11,7 +11,7 @@ Users define fixed-amount and percentage rules, preview the result before proces
 This repository is the public project entry point and contains the React frontend and project documentation.
 
 - **Frontend:** This repository — [belloxii/paysplit](https://github.com/belloxii/paysplit)
-- **Backend:** Spring Boot API repository — link will be added when the repository is created.
+- **Backend:** [belloxii/paysplit-api](https://github.com/belloxii/paysplit-api) — Java and Spring Boot REST API.
 
 ## Product scope
 
