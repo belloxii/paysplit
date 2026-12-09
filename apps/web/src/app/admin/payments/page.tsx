@@ -119,7 +119,7 @@ export default function AdminPaymentsPage() {
 
       <section className="card" style={{marginTop:18}}>
         <h3>Reconciliation controls</h3>
-        <p className="hint">Reconcile calls Flutterwave's server-side transaction verification endpoint using a provider transaction ID already stored against the payment intent. It does not accept an ID from the browser.</p>
+        <p className="hint">Reconcile calls the Flutterwave server-side transaction verification endpoint using a provider transaction ID already stored against the payment intent. It does not accept an ID from the browser.</p>
         <p className="hint">A successful provider result is recorded through the existing idempotent deposit workflow. Repeating the check cannot credit the same payment twice.</p>
         <p className="hint">This console cannot create payments, mark payments successful by hand, edit wallet balances, issue refunds or initiate payouts.</p>
       </section>
