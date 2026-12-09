@@ -10,6 +10,7 @@ import {
   AllocationRuleType,
   ApiError,
   createRule,
+  createFlutterwaveCheckout,
   deleteRule,
   getDeposits,
   getRules,
@@ -172,6 +173,23 @@ export default function Home() {
     }
   }
 
+  async function handleFlutterwavePayment() {
+    setError("");
+    setSuccess("");
+    if (!incomeMinor) {
+      setError("Enter an income amount greater than zero.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const checkout = await createFlutterwaveCheckout(incomeMinor);
+      window.location.assign(checkout.checkoutUrl);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to start Flutterwave checkout.");
+      setBusy(false);
+    }
+  }
+
   async function handleSimulateDeposit() {
     setError("");
     setSuccess("");
@@ -301,7 +319,8 @@ export default function Home() {
               <div className="quick">{[300000, 500000, 600000, 1000000].map(value => <button key={value} onClick={() => { setIncome(String(value)); setPreview(null); }}>{value === 1000000 ? "₦1m" : `₦${value / 1000}k`}</button>)}</div>
               <button className="secondary full" disabled={busy || !incomeMinor} onClick={() => void refreshPreview()}>{busy ? "Please wait…" : "Preview allocations"}</button>
               <div className="notice"><b>✦ &nbsp; Simulation only.</b><p>PaySplit records a demo deposit and its planned allocations. It does not initiate bank transfers or move real money.</p></div>
-              <button className="primary full" disabled={busy || !incomeMinor || !preview} onClick={() => void handleSimulateDeposit()}>{busy ? "Processing…" : "＋ Record demo deposit"}</button>
+              <button className="primary full" disabled={busy || !incomeMinor} onClick={() => void handleFlutterwavePayment()}>{busy ? "Connecting…" : "Pay with Flutterwave"}</button>
+              <button className="secondary full" disabled={busy || !incomeMinor || !preview} onClick={() => void handleSimulateDeposit()}>{busy ? "Processing…" : "＋ Record demo deposit"}</button>
             </article>
           </div>
 
