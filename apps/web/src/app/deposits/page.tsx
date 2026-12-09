@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ApiError, Deposit, getDeposits, simulateDeposit } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
+import { PageHeading } from "../../components/ui/page-heading";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 }).format(minor / 100);
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
@@ -43,14 +44,14 @@ export default function DepositsPage() {
   }
 
   return <WorkspaceShell>
-    <div className="welcome"><div><p className="eyebrow">INCOME ACTIVITY</p><h1>Deposits & <em>pay-ins.</em></h1><p className="muted">Review recorded income events and allocation outcomes.</p></div></div>
+    <PageHeading eyebrow="ADD MONEY" title="Deposits" description="Review recorded deposits or create a clearly labelled simulation while provider checkout is being integrated."/>
     {(error || notice) && <p className={error ? "error" : "feedback success-feedback"} role="status">{error || notice}</p>}
-    <div className="columns" style={{ marginTop: 24 }}>
-      <section className="panel"><div className="panel-heading"><b>Record a test deposit</b><span>SIMULATION ONLY</span></div>
+    <div className="twocol" style={{ marginTop: 24 }}>
+      <section className="card"><div className="panel-heading"><b>Record a test deposit</b><span>SIMULATION ONLY</span></div>
         <form onSubmit={submit}><label htmlFor="deposit-amount">Amount (NGN)</label><div className="input-wrap"><span>₦</span><input id="deposit-amount" type="number" min="1" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} /></div><button className="primary full" disabled={busy}>{busy ? "Recording…" : "Record simulated deposit"}</button></form>
         <div className="notice"><b>Sandbox status</b><p>The current API stores a simulated deposit and allocation record. Flutterwave checkout, verification and webhook processing have not yet been connected.</p></div>
       </section>
-      <section className="panel"><div className="panel-heading"><b>Recent deposits</b><span>{deposits.length} RECORDS</span></div>
+      <section className="card"><div className="panel-heading"><b>Recent deposits</b><span>{deposits.length} RECORDS</span></div>
         {loading ? <p className="muted">Loading deposits…</p> : deposits.length === 0 ? <div className="empty"><span>↓</span><div><b>No deposits recorded</b><p>Recorded test deposits will appear here.</p></div></div> : deposits.slice(0, 8).map(item => <div className="rule" key={item.id}><span className="rule-icon">↓</span><span className="rule-name"><b>{money(item.amountMinor)}</b><small>{date(item.receivedAt)} · {item.source}</small></span><span className="rule-value"><b>{item.status}</b><small>{money(item.totalAllocatedMinor)} allocated</small></span></div>)}
       </section>
     </div>
