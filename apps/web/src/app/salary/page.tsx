@@ -27,6 +27,7 @@ export default function SalaryPage() {
   const [notes, setNotes] = useState("");
   const [active, setActive] = useState(true);
   const [runAmount, setRunAmount] = useState("");
+  const [runKey, setRunKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [running, setRunning] = useState(false);
@@ -99,8 +100,10 @@ export default function SalaryPage() {
     if (hasBeneficiaryRules) { setError("Manual runs only execute savings rules. Beneficiary payouts require a verified deposit and approved KYC."); return; }
     setRunning(true);
     try {
-      const result = await runSalaryCycleNow(amountMinor, crypto.randomUUID());
-      setCycles(current => [result, ...current]); setRunAmount("");
+      const idempotencyKey = runKey ?? crypto.randomUUID();
+      setRunKey(idempotencyKey);
+      const result = await runSalaryCycleNow(amountMinor, idempotencyKey);
+      setCycles(current => [result, ...current]); setRunAmount(""); setRunKey(null);
       await refresh(); setNotice("Manual salary cycle completed and recorded.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to run this salary cycle."); }
     finally { setRunning(false); }
@@ -126,7 +129,7 @@ export default function SalaryPage() {
         <div className="panel-heading"><b>Run a cycle now</b><span>AVAILABLE FUNDS</span></div>
         <div className="amountpreview">Verified Available balance<strong>{money(available)}</strong></div>
         <form onSubmit={runNow} className="rule-form" style={{ gridTemplateColumns: "1fr" }}>
-          <div><label htmlFor="salary-run-amount">Amount to allocate (NGN)</label><input id="salary-run-amount" type="number" min="0.01" step="0.01" value={runAmount} onChange={e => setRunAmount(e.target.value)} placeholder="Amount to split" /></div>
+          <div><label htmlFor="salary-run-amount">Amount to allocate (NGN)</label><input id="salary-run-amount" type="number" min="0.01" step="0.01" value={runAmount} onChange={e => { setRunAmount(e.target.value); setRunKey(null); }} placeholder="Amount to split" /></div>
           <button className="primary" disabled={running || loading || !schedule?.active || !hasSavingsRules || hasBeneficiaryRules || available <= 0}>{running ? "Running…" : "Run salary cycle now"}</button>
         </form>
         {!schedule?.active && <p className="helper-text">Save and activate a salary schedule before running a cycle.</p>}
