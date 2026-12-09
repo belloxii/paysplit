@@ -2,19 +2,23 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { ArrowLeftRight, CreditCard, LayoutDashboard, LogOut, Menu, Settings, Split, Users, X } from "lucide-react";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 
-const items = [
-  ["/dashboard", "Dashboard"],
-  ["/allocations", "Allocations"],
-  ["/deposits", "Deposits"],
-  ["/transactions", "Transactions"],
+const links = [
+  ["/dashboard", "Dashboard", LayoutDashboard],
+  ["/allocations", "Allocations", Split],
+  ["/recipients", "Recipients", Users],
+  ["/deposits", "Deposits", CreditCard],
+  ["/transactions", "Transactions", ArrowLeftRight],
+  ["/settings", "Settings", Settings],
 ] as const;
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!getAccessToken()) router.replace("/login");
@@ -25,27 +29,22 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     router.replace("/login");
   }
 
-  return (
-    <main className="app-shell">
-      <aside className="sidebar">
-        <Link className="brand" href="/dashboard"><span className="brand-icon">P</span> paysplit</Link>
-        <p className="side-label">WORKSPACE</p>
-        {items.map(([href, label]) => (
-          <Link key={href} className={pathname === href ? "nav-link active" : "nav-link"} href={href}>
-            {label}
-          </Link>
-        ))}
-        <div className="side-bottom">
-          <div className="tip"><b>Make payday count.</b><p>Your money, with a plan for every naira.</p></div>
-          <div className="user"><span className="avatar">PS</span><span><b>Personal workspace</b><small>Private account</small></span>
-            <button className="logout" onClick={signOut} aria-label="Sign out">↗</button>
-          </div>
-        </div>
-      </aside>
-      <section className="main">
-        <header className="topbar"><span>Workspace <i>/</i> {items.find(([href]) => href === pathname)?.[1] ?? "Dashboard"}</span><span className="demo">● SANDBOX / SIMULATION</span></header>
-        <div className="content">{children}</div>
-      </section>
-    </main>
-  );
+  const title = links.find(([href]) => href === pathname)?.[1] ?? "Dashboard";
+  return <div className="shell">
+    <aside className={open ? "sidebar open" : "sidebar"}>
+      <Link className="brand" href="/dashboard"><span className="brandicon"><Split size={19}/></span>PaySplit</Link>
+      <small className="navlabel">WORKSPACE</small>
+      {links.map(([href, label, Icon]) => <Link key={href} onClick={() => setOpen(false)} className={pathname === href ? "navlink active" : "navlink"} href={href}><Icon size={17}/>{label}</Link>)}
+      <div className="sidebottom">
+        <div className="helpcard"><b>Make payday count.</b><p>Your money, with a plan for every naira.</p><span className="hint">Sandbox environment</span></div>
+        <button className="navlink" onClick={signOut}><LogOut size={17}/>Sign out</button>
+        <div className="profile"><span className="avatar">PS</span><span><b>PaySplit account</b><small>Authenticated workspace</small></span></div>
+      </div>
+    </aside>
+    <section className="main">
+      <header className="topbar"><div className="topleft"><button className="iconbtn mobilemenu" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X/> : <Menu/>}</button><span>Workspace / <b>{title}</b></span></div><span className="badge pending">SANDBOX · TEST DATA</span></header>
+      <main className="content">{children}</main>
+    </section>
+    <nav className="bottomnav">{links.slice(0,4).map(([href,label,Icon]) => <Link key={href} href={href} className={pathname === href ? "active" : ""}><Icon size={18}/><small>{label}</small></Link>)}</nav>
+  </div>;
 }
