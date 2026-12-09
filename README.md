@@ -6,7 +6,7 @@
 
 Users define fixed-amount and percentage rules, preview the result before processing, and review a clear record of each allocation.
 
-> **Project status:** Under active development for the Talent Nation practical project. Flutterwave Standard Checkout is the selected payment gateway. The current code still uses simulated deposits; the Flutterwave integration is the next implementation milestone and is not yet connected. It does not intercept salary payments, hold customer funds, or claim to make real transfers.
+> **Project status:** Under active development for the Talent Nation practical project. Flutterwave Standard Checkout is the selected payment gateway. The feature branch now includes Flutterwave Standard Checkout session creation, server-side verification, webhook validation, verified deposit recording, and a frontend return page. Automated frontend CI has passed; backend CI and sandbox end-to-end testing are still being completed. It does not intercept salary payments, hold customer funds, or claim to make real transfers.
 
 ## Project repositories
 
@@ -20,7 +20,7 @@ This repository is the public project entry point and contains the React fronten
 - Create and manage income allocation rules.
 - Support fixed-amount and percentage allocations.
 - Preview allocations and the remaining balance before processing.
-- Accept test-mode payments through Flutterwave Checkout (integration in progress).
+- Start incoming payments through Flutterwave Standard Checkout (Test Mode first).
 - Record verified incoming payments and their allocation outcomes.
 - View transaction and allocation history.
 - Prevent duplicate processing through idempotency controls.
@@ -56,7 +56,7 @@ paysplit/
 └── README.md
 ```
 
-The backend is maintained in a separate repository and will be linked above.
+The backend is maintained in a separate repository and linked above.
 
 ## Local development
 
@@ -96,7 +96,7 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm --filter @paysplit/web dev
 ```
 
-Register an account, add allocation rules, preview an income amount, and record a simulated deposit. The API repository README contains its environment and endpoint reference.
+Register an account, add allocation rules, and preview an income amount. To test Flutterwave, configure the backend-only `FLW_SECRET_KEY`, `FLW_WEBHOOK_HASH`, and `FLW_REDIRECT_URL` values in the API environment. Set the Flutterwave dashboard webhook URL to `https://YOUR_API_HOST/api/v1/payments/webhook`. A publicly reachable API is required for webhook delivery; localhost requires a temporary secure tunnel. The API repository README documents the payment endpoints and verification flow. The demo-deposit action remains a separate simulation.
 
 ## Financial correctness and safety
 
@@ -107,4 +107,4 @@ Register an account, add allocation rules, preview an income amount, and record 
 - Keep an auditable record of state changes.
 - Do not represent a simulated allocation as a completed bank transfer.
 
-Any live-money functionality depends on a supported, appropriately authorised payment provider, account permissions, compliance requirements, and production credentials. The demo will clearly label sandbox and simulated operations. Flutterwave test mode will be used first; live keys will not be enabled for the assessment.
+Any live-money functionality depends on a supported, appropriately authorised payment provider, account permissions, compliance requirements, and production credentials. The demo will clearly label sandbox and simulated operations. Flutterwave Test Mode must be used for assessment testing. The hosted checkout receives the incoming payment into the merchant's Flutterwave account; PaySplit's allocation engine records a plan and does not initiate bank transfers or split an existing salary across multiple accounts.
