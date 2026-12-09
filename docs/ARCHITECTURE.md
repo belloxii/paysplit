@@ -45,7 +45,7 @@ A payment-provider adapter will isolate provider-specific operations. The first 
 - PostgreSQL and Flyway migrations.
 - JUnit 5 and Mockito tests.
 
-The backend repository URL will be added to the frontend README after it has been created.
+The backend source is maintained at [belloxii/paysplit-api](https://github.com/belloxii/paysplit-api).
 
 ## Initial domain model
 
