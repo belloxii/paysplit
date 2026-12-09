@@ -6,7 +6,7 @@
 
 Users define fixed-amount and percentage rules, preview the result before processing, and review a clear record of each allocation.
 
-> **Project status:** Under active development for the Talent Nation practical project. The current demo uses simulated deposits; no external payment-provider sandbox is connected yet. It does not intercept salary payments, hold customer funds, or claim to make real transfers.
+> **Project status:** Under active development for the Talent Nation practical project. Flutterwave Standard Checkout is the selected payment gateway. The current code still uses simulated deposits; the Flutterwave integration is the next implementation milestone and is not yet connected. It does not intercept salary payments, hold customer funds, or claim to make real transfers.
 
 ## Project repositories
 
@@ -20,7 +20,8 @@ This repository is the public project entry point and contains the React fronten
 - Create and manage income allocation rules.
 - Support fixed-amount and percentage allocations.
 - Preview allocations and the remaining balance before processing.
-- Record simulated income deposits and allocation outcomes.
+- Accept test-mode payments through Flutterwave Checkout (integration in progress).
+- Record verified incoming payments and their allocation outcomes.
 - View transaction and allocation history.
 - Prevent duplicate processing through idempotency controls.
 - Keep a clear distinction between simulated activity and real payment execution.
@@ -106,4 +107,4 @@ Register an account, add allocation rules, preview an income amount, and record 
 - Keep an auditable record of state changes.
 - Do not represent a simulated allocation as a completed bank transfer.
 
-Any live-money functionality depends on a supported, appropriately authorised payment provider, account permissions, compliance requirements, and production credentials. The demo will clearly label sandbox and simulated operations.
+Any live-money functionality depends on a supported, appropriately authorised payment provider, account permissions, compliance requirements, and production credentials. The demo will clearly label sandbox and simulated operations. Flutterwave test mode will be used first; live keys will not be enabled for the assessment.
