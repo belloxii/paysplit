@@ -310,6 +310,46 @@ export function archiveSavingsWallet(id: string) {
   return request<void>(`/savings-wallets/${id}`, { method: "DELETE" });
 }
 
+export type SalaryFrequency = "MONTHLY" | "BIWEEKLY" | "WEEKLY";
+export interface SalarySchedule {
+  id: string;
+  frequency: SalaryFrequency;
+  nextPayDate: string;
+  expectedAmountMinor: number | null;
+  active: boolean;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface SalaryCycle {
+  id: string;
+  cycleDate: string;
+  executionType: "VERIFIED_DEPOSIT" | "MANUAL";
+  amountMinor: number;
+  allocatedMinor: number;
+  remainingMinor: number;
+  status: string;
+  depositId: string | null;
+  manualAllocationRunId: string | null;
+  processedAt: string;
+}
+export function getSalarySchedule() {
+  return request<SalarySchedule | null>("/salary-schedule").then(value => value ?? null);
+}
+export function saveSalarySchedule(input: { frequency: SalaryFrequency; nextPayDate: string; expectedAmountMinor: number | null; active: boolean; notes: string | null }) {
+  return request<SalarySchedule>("/salary-schedule", { method: "PUT", body: JSON.stringify(input) });
+}
+export function getSalaryCycles() {
+  return request<SalaryCycle[]>("/salary-cycles");
+}
+export function runSalaryCycleNow(amountMinor: number, idempotencyKey: string) {
+  return request<SalaryCycle>("/salary-cycles/run-now", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ amountMinor }),
+  });
+}
+
 export interface Transfer {
   id: string;
   beneficiaryId: string;

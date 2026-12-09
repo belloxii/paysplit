@@ -55,7 +55,7 @@ The Figma repository is the visual source of truth. The main project repository 
 | CI | GitHub Actions |
 | Packaging | Docker |
 
-See [Architecture](docs/ARCHITECTURE.md), [Project Scope](docs/PROJECT_SCOPE.md), [Role Brief](docs/TALENT-NATION-ROLE-BRIEF.md), [Figma integration notes](docs/FIGMA-INTEGRATION.md), and the required [Tool-choice writeup](docs/TOOL-CHOICES.md).
+See [Architecture](docs/ARCHITECTURE.md), [Phase 3 salary-cycle implementation](docs/PHASE-3.md), [Project Scope](docs/PROJECT_SCOPE.md), [Role Brief](docs/TALENT-NATION-ROLE-BRIEF.md), [Figma integration notes](docs/FIGMA-INTEGRATION.md), and the required [Tool-choice writeup](docs/TOOL-CHOICES.md).
 
 ## Local development
 
