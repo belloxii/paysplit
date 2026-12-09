@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, ArrowUpRight, Bell, CalendarClock, CreditCard, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Split, Users, WalletCards, X } from "lucide-react";
+import { ArrowLeftRight, ArrowUpRight, Bell, CalendarClock, CreditCard, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Split, Users, WalletCards, X, Gauge } from "lucide-react";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 
 const links = [
@@ -18,22 +18,15 @@ const links = [
   ["/notifications", "Notifications", Bell],
   ["/transactions", "Transactions", ArrowLeftRight],
   ["/settings", "Settings", Settings],
+  ["/admin", "Admin console", Gauge],
 ] as const;
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!getAccessToken()) router.replace("/login");
-  }, [router]);
-
-  function signOut() {
-    clearAccessToken();
-    router.replace("/login");
-  }
-
+  useEffect(() => { if (!getAccessToken()) router.replace("/login"); }, [router]);
+  function signOut() { clearAccessToken(); router.replace("/login"); }
   const title = links.find(([href]) => href === pathname)?.[1] ?? "Dashboard";
   return <div className="shell">
     <aside className={open ? "sidebar open" : "sidebar"}>
