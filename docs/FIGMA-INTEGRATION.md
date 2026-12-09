@@ -54,3 +54,9 @@ Verified Flutterwave deposits post to the internal wallet ledger. The dashboard 
 The `/transfers` screen lets a verified user initiate a whole-naira payout from a wallet bucket to a saved beneficiary. The backend reserves funds before requesting a Flutterwave transfer and reconciles the result through a signed webhook and server-side provider verification. A pending-review result must not be resubmitted with a new idempotency key; it requires reconciliation.
 
 The current transfer screen is a sandbox workflow. It does not imply live payouts are enabled or tested.
+
+## Manual allocation, statements and notifications
+
+The Allocations screen can execute a manual split from the verified Available wallet using the same enabled rules; only allocated amounts move into savings buckets and the remainder stays available. Verified incoming deposits are allocated automatically by the backend.
+
+The Transactions screen combines deposit and payout activity and provides a date-bounded 30-day CSV wallet statement download. The Notifications screen displays user-scoped in-app updates for verified deposits, KYC decisions and payout outcomes. Email and SMS delivery are not connected.
