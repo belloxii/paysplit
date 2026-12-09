@@ -346,3 +346,7 @@ export async function downloadWalletStatement(from: string, to: string) {
   anchor.remove();
   URL.revokeObjectURL(objectUrl);
 }
+
+export function getDeposit(id: string) {
+  return request<Deposit>(`/deposits/${encodeURIComponent(id)}`);
+}
