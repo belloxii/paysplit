@@ -12,7 +12,9 @@
   "dependencies": {
     "next": "^15.1.6",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "lucide-react": "^0.468.0",
+    "dojah-kyc-sdk-react": "0.0.6"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

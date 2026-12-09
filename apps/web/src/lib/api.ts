@@ -22,6 +22,15 @@ export interface AllocationLine {
   ruleId: string;
   name: string;
   amountMinor: number;
+  destinationType: string;
+  destinationReference: string | null;
+}
+
+export interface AllocationSkippedRule {
+  ruleId: string;
+  name: string;
+  requestedAmountMinor: number;
+  reason: string;
 }
 
 export interface AllocationPreview {
@@ -29,6 +38,7 @@ export interface AllocationPreview {
   totalAllocatedMinor: number;
   remainingMinor: number;
   allocations: AllocationLine[];
+  skippedRules: AllocationSkippedRule[];
 }
 
 export interface Deposit {
@@ -46,6 +56,8 @@ export interface Deposit {
     amountMinor: number;
     currency: string;
     status: string;
+    destinationType: string;
+    destinationReference: string | null;
   }[];
 }
 
@@ -156,4 +168,197 @@ export function simulateDeposit(depositAmountMinor: number, idempotencyKey: stri
     headers: { "Idempotency-Key": idempotencyKey },
     body: JSON.stringify({ amountMinor: depositAmountMinor, currency: "NGN" }),
   });
+}
+
+export interface PaymentIntent {
+  id: string;
+  txRef: string;
+  amountMinor: number;
+  currency: string;
+  status: string;
+  checkoutUrl: string | null;
+  createdAt: string;
+}
+
+export function createFlutterwaveCheckout(amountMinor: number, idempotencyKey: string) {
+  return request<PaymentIntent>("/payments/flutterwave/checkout", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ amountMinor }),
+  });
+}
+
+export function verifyFlutterwavePayment(txRef: string, transactionId: number) {
+  const params = new URLSearchParams({ txRef, transactionId: String(transactionId) });
+  return request<PaymentIntent>(`/payments/flutterwave/verify?${params.toString()}`);
+}
+
+export interface KycSession {
+  id: string;
+  referenceId: string;
+  status: "IN_PROGRESS" | "PENDING" | "APPROVED" | "NEEDS_REVIEW" | "FAILED" | "ABANDONED";
+  createdAt: string;
+  widgetId: string;
+  appId: string;
+  publicKey: string;
+}
+
+export function startKycSession() {
+  return request<KycSession>("/kyc/sessions", { method: "POST" });
+}
+
+export function getCurrentKycSession() {
+  return request<KycSession>("/kyc/sessions/current");
+}
+
+export interface VirtualAccount {
+  id: string;
+  txRef: string;
+  amountMinor: number;
+  currency: string;
+  accountNumber: string;
+  bankName: string;
+  status: string;
+  expiryDate: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
+export function createVirtualAccount(amountMinor: number, idempotencyKey: string) {
+  return request<VirtualAccount>("/virtual-accounts", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ amountMinor }),
+  });
+}
+
+export function getVirtualAccounts() {
+  return request<VirtualAccount[]>("/virtual-accounts");
+}
+
+export interface Bank { code: string; name: string }
+export interface Beneficiary {
+  id: string;
+  providerId: string;
+  bankCode: string;
+  bankName: string;
+  accountName: string;
+  maskedAccountNumber: string;
+  createdAt: string;
+}
+export interface ResolvedBeneficiary {
+  bankCode: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+}
+export function getBanks() {
+  return request<Bank[]>("/beneficiaries/banks");
+}
+export function resolveBeneficiary(bankCode: string, accountNumber: string) {
+  return request<ResolvedBeneficiary>("/beneficiaries/resolve", {
+    method: "POST", body: JSON.stringify({ bankCode, accountNumber }),
+  });
+}
+export function createBeneficiary(bankCode: string, accountNumber: string) {
+  return request<Beneficiary>("/beneficiaries", {
+    method: "POST", body: JSON.stringify({ bankCode, accountNumber }),
+  });
+}
+export function getBeneficiaries() {
+  return request<Beneficiary[]>("/beneficiaries");
+}
+
+export interface WalletAccount {
+  id: string;
+  name: string;
+  type: string;
+  currency: string;
+  balanceMinor: number;
+  createdAt: string;
+}
+export function getWallets() {
+  return request<WalletAccount[]>("/wallets");
+}
+
+export interface Transfer {
+  id: string;
+  beneficiaryId: string;
+  walletAccountId: string;
+  amountMinor: number;
+  currency: string;
+  reference: string;
+  status: string;
+  providerTransferId: string | null;
+  narration: string;
+  createdAt: string;
+}
+export function createTransfer(input: { beneficiaryId: string; walletAccountId: string; amountMinor: number; narration: string }, idempotencyKey: string) {
+  return request<Transfer>("/transfers", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify(input),
+  });
+}
+export function getTransfers() {
+  return request<Transfer[]>("/transfers");
+}
+
+export interface ManualAllocation {
+  id: string;
+  amountMinor: number;
+  totalAllocatedMinor: number;
+  remainingMinor: number;
+  status: string;
+  createdAt: string;
+  entries: Array<{ id: string; destinationName: string; amountMinor: number; status: string }>;
+}
+export function executeManualAllocation(amountMinor: number, idempotencyKey: string) {
+  return request<ManualAllocation>("/wallets/allocations", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ amountMinor }),
+  });
+}
+
+export interface AppNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  readAt: string | null;
+  createdAt: string;
+}
+export function getNotifications() {
+  return request<AppNotification[]>("/notifications");
+}
+export function markNotificationRead(id: string) {
+  return request<AppNotification>(`/notifications/${id}/read`, { method: "POST" });
+}
+
+export async function downloadWalletStatement(from: string, to: string) {
+  const token = getAccessToken();
+  if (!token) throw new ApiError("Your session has expired. Please sign in again.", 401);
+  const params = new URLSearchParams({ from, to });
+  const response = await fetch(`${API_BASE_URL}/wallets/statement?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    let message = "Unable to download your statement.";
+    try { const body = await response.json(); message = body.message ?? body.error ?? message; } catch { /* keep default */ }
+    throw new ApiError(message, response.status);
+  }
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = `paysplit-statement-${from}-to-${to}.csv`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(objectUrl);
+}
+
+export function getDeposit(id: string) {
+  return request<Deposit>(`/deposits/${encodeURIComponent(id)}`);
 }

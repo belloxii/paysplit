@@ -1,91 +1,120 @@
 # PaySplit tool-choice writeup
 
-This writeup distinguishes technologies already used and verified in CI from deployment targets selected but not yet deployed, and integrations planned for a later milestone.
+This writeup records the tools actually selected and implemented for the assessment, why they fit the project, and what remains dependent on external credentials or deployment. It distinguishes code implementation from a successful live sandbox round trip.
 
-## Languages and frameworks used
+## Languages, frameworks and libraries
 
 | Choice | Role | Why it was selected |
 |---|---|---|
-| TypeScript | Frontend language | Adds static type checking to JavaScript and catches interface/data-shape errors during development. |
-| React | Frontend UI library | Supports reusable components and an interactive allocation dashboard. |
-| Next.js | React application framework | Provides App Router, production build tooling and a straightforward deployment path for the web application. |
-| Java 21 | Backend language/runtime | A long-term-support Java release with a mature ecosystem and strong tooling. |
-| Spring Boot 3.5.7 | Backend framework | Provides dependency injection, configuration, REST API support and a structured application foundation. |
-| Spring Security | Backend security | Provides authentication and authorisation for protected user resources. |
-| Spring Data JPA and Hibernate | Persistence layer | Provides relational entity mapping and transaction-aware persistence. |
-| PostgreSQL 16 | Database | Provides relational constraints and ACID transactions for user, rule, deposit and allocation data. |
-| Flyway | Schema migrations | Keeps database changes versioned, reviewable and repeatable across environments. |
+| TypeScript | Frontend language | Static typing helps keep the frontend API contracts aligned with the Java backend. |
+| React 19 | Frontend UI library | Reusable components and interactive account, allocation and payment screens. |
+| Next.js 15 App Router | Frontend framework | Routing, client/server component support, production builds and a straightforward Vercel deployment path. |
+| Figma export | Visual source of truth | The original `belloxii/paysplit-figma` repository provides the requested visual design. Its mock API and demo auth are not used as production data/authentication. |
+| Java 21 | Backend language/runtime | LTS runtime with a mature ecosystem and strong transaction/security tooling. |
+| Spring Boot 3.5.7 | Backend framework | Dependency injection, REST controllers, configuration, validation and transaction management. |
+| Spring Security | Authentication/authorisation | Protects user-scoped APIs and permits only the signed provider webhook ingress routes. |
+| Spring Data JPA / Hibernate | Persistence | Relational entity mapping, transaction-aware updates and optimistic locking for wallet balances. |
+| PostgreSQL 16 | Database | ACID transactions, uniqueness constraints and durable financial/ledger records. |
+| Flyway | Schema migrations | Versioned, repeatable schema changes across local, CI and deployment environments. |
+| Flutterwave v3 API | Collections and payouts | Hosted NGN checkout, dynamic NGN virtual accounts, bank account resolution, beneficiaries, transaction verification and bank transfers. |
+| Dojah EasyOnboard | Identity verification | Hosted NIN/BVN and liveness workflow; signed webhook results are the authoritative decision source. |
 
-## Development and quality tools used
+## Development and quality tools
 
 | Tool | Role | Why it was selected |
 |---|---|---|
-| Git and GitHub | Version control and public source | Provides independent repositories, change history and the public source links required for review. |
-| Maven | Java build and dependency management | Provides a standard, reproducible Spring Boot build lifecycle. |
-| pnpm | Frontend package management | Efficiently installs frontend dependencies and supports the workspace layout. |
-| Docker and Docker Compose | Local infrastructure and packaging | Runs PostgreSQL consistently and packages the Spring Boot API for deployment. |
-| JUnit 5 | Backend tests | Tests allocation calculations and end-to-end API workflows. |
-| GitHub Actions | Continuous integration | Runs frontend lint/typecheck/build and backend PostgreSQL-backed tests plus Docker image build on pushes. |
+| Git and GitHub | Source control and review | Public source repositories, branch protection through reviewable PRs, commit history and CI. |
+| pnpm workspaces | Frontend package management | Efficient dependency installation and workspace management. |
+| Maven | Backend build | Reproducible Java dependency management, tests and packaging. |
+| Docker | Backend packaging | Repeatable container image for deployment. |
+| JUnit 5 / Spring Boot Test | Backend verification | PostgreSQL-backed API tests for auth, allocation, idempotency and financial workflow persistence. |
+| GitHub Actions | Continuous integration | Runs frontend lint/typecheck/build and backend Maven verification plus Docker image build. |
 
-The current CI checks have verified the frontend lint, TypeScript check and production build. Backend CI applies all three Flyway migrations against PostgreSQL 16, validates the JPA schema, tests authentication/rule/preview/deposit flows and builds the Docker image. The backend suite currently runs 10 tests with zero failures.
+## Financial and security design decisions
 
-## Platforms selected for deployment (not yet deployed)
+- All NGN values are stored as integer minor units (kobo); percentage rules use basis points.
+- The server creates provider transaction references. Browser redirects are never treated as proof of payment.
+- Flutterwave webhook signatures are checked before the backend independently verifies the provider transaction.
+- Payment, deposit, allocation and wallet-ledger updates share a database transaction. Provider retries are protected by unique transaction references and idempotency keys.
+- Verified deposits credit the user's Available wallet. Allocation rules move funds into separate savings buckets using double-sided ledger entries.
+- Simulated deposits are clearly labelled and never credit a wallet.
+- Bank account numbers are encrypted at rest using AES-256-GCM. A separate HMAC-SHA256 key is used for duplicate detection. Account numbers are masked in API responses.
+- KYC is gated by Dojah's signed server-to-server webhook. A widget callback or a Dojah `Completed` state alone cannot approve a user; the top-level result and individual verification steps must pass.
+- Payouts reserve wallet funds before the provider request. A signed transfer webhook is independently verified with Flutterwave. Failed transfers are refunded with an idempotent ledger credit; ambiguous provider responses remain reserved for reconciliation.
+- Provider secret keys and webhook secrets remain backend-only. Frontend configuration contains only public Dojah widget values and the API base URL.
+- The browser currently uses the existing bearer-token session adapter. A production hardening step is migration to secure HttpOnly cookies/BFF sessions, strict CSP, refresh-token rotation and additional session controls.
 
-| Platform | Intended use | Reason for selection | Free-tier limitation |
+## Provider integration status
+
+### Flutterwave
+
+Implemented in the backend and frontend:
+
+- Hosted checkout creation and authenticated transaction verification.
+- Signed `verif-hash` webhook ingress with provider-side verification.
+- Dynamic NGN virtual accounts for whole-naira deposits; the account is temporary and expires after the provider's default one-hour period.
+- Verified deposit recording and wallet ledger posting.
+- Nigerian bank directory, account-name resolution and beneficiary creation.
+- Encrypted beneficiary account-number storage.
+- Wallet-backed payout initiation, idempotent references, transfer status verification and failed-transfer refunds.
+
+Configuration required on the backend:
+
+- `FLW_BASE_URL` (sandbox base URL for test mode)
+- `FLW_SECRET_KEY`
+- `FLW_WEBHOOK_SECRET_HASH`
+- `FLW_REDIRECT_URL`
+
+Flutterwave's v3 API is used for this implementation. Test mode must be used until the entire collection and payout lifecycle has passed sandbox round-trip testing. No live credentials belong in source control or frontend variables.
+
+### Dojah
+
+Implemented:
+
+- Dojah EasyOnboard widget screen and backend-created user-scoped session references.
+- Server-side HMAC-SHA256 verification of the raw request body in `x-dojah-signature`.
+- KYC decision logic that checks the top-level result and each returned step; incomplete, failed and review states remain distinct.
+- No raw NIN/BVN payload is persisted in PaySplit's KYC session table.
+
+Configuration required:
+
+- `DOJAH_WIDGET_ID`
+- `DOJAH_APP_ID`
+- `DOJAH_PUBLIC_KEY`
+- `DOJAH_WEBHOOK_SECRET` (the per-subscription secret from Developers → Webhooks, not the API secret)
+
+The published Dojah Sandbox EasyOnboard flow must be configured with the NIN/BVN and liveness checks required by the role brief, and its `kyc_widget` webhook must point to `/api/v1/webhooks/dojah/kyc`.
+
+### Beneficiary data protection
+
+Generate two separate base64-encoded 32-byte values and configure them only on the backend:
+
+- `BENEFICIARY_DATA_ENCRYPTION_KEY`
+- `BENEFICIARY_DATA_HASH_KEY`
+
+For example, generate each independently with `openssl rand -base64 32`. Keep secure backups and a key-rotation plan; loss of the encryption key means encrypted account numbers cannot be recovered.
+
+## Deployment platforms selected (not yet deployed)
+
+| Platform | Intended use | Reason | Free-tier limitation |
 |---|---|---|---|
-| [Vercel Hobby](https://vercel.com/docs/plans/hobby) | Next.js frontend | Native Next.js support, Git-based deployments and HTTPS | Hobby is for personal, non-commercial use, suitable for this assessment demo but not a commercial PaySplit launch. |
-| [Render Free Docker Web Service](https://render.com/hosting/java) | Spring Boot API | Supports the backend Dockerfile and provides a public HTTPS endpoint | Free Java instances have 512 MB RAM and spin down after 15 minutes idle; the first request can take about a minute to wake. |
-| [Neon Free](https://neon.com/docs/introduction/plans) | Managed PostgreSQL | Managed PostgreSQL suitable for a small assessment demo | Free projects have 1 GB storage and 100 compute-hours per month; compute scales to zero after inactivity. |
+| [Vercel Hobby](https://vercel.com/docs/plans/hobby) | Next.js frontend | Native Next.js deployments and HTTPS | Hobby is intended for personal/non-commercial use. |
+| [Render](https://render.com/docs) | Spring Boot API | Docker deployment with environment-variable configuration | Free instances may spin down and have limited memory. |
+| [Neon](https://neon.com/docs/introduction/plans) | Managed PostgreSQL | Managed PostgreSQL with a free assessment-sized tier | Free compute/storage quotas and scale-to-zero behaviour. |
 
-The backend repository includes a `render.yaml` blueprint and a Dockerfile configured for Render's small free instance. The actual deployments and public URLs are still pending.
+The actual public deployments and provider sandbox credentials are not configured in this branch. Email/SMS notification delivery is not connected; the current notification channel is in-app only. Before deployment, configure:
+1. Neon database connection values.
+2. Render backend secrets and the exact Vercel origin in `CORS_ALLOWED_ORIGINS`.
+3. Vercel `NEXT_PUBLIC_API_BASE_URL` with the deployed API origin plus `/api/v1`.
+4. Flutterwave sandbox keys, webhook hash and redirect URL.
+5. Dojah sandbox widget values and the KYC webhook subscription.
+6. Separate beneficiary encryption/hash keys.
 
-### Deployment sequence
+## Remaining work before final submission
 
-1. Create a Neon PostgreSQL project. Configure the backend with a JDBC URL using `sslmode=require`, plus the Neon username and password.
-2. Deploy `belloxii/paysplit-api` to Render using its `render.yaml` blueprint. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` and `CORS_ALLOWED_ORIGINS` as Render environment variables. Generate a unique signing key with `openssl rand -base64 48`; never commit it.
-3. Deploy `belloxii/paysplit` to Vercel with the project root set to `apps/web`.
-4. Set Vercel's `NEXT_PUBLIC_API_BASE_URL` to the deployed API URL plus `/api/v1`. Set the API's `CORS_ALLOWED_ORIGINS` to the exact Vercel frontend origin.
-
-Render and Neon can scale to zero on their free tiers, so a cold start is expected after inactivity. These are assessment/demo environments, not production hosting.
-
-## Payment gateway: Flutterwave
-
-**Selected provider:** [Flutterwave](https://flutterwave.com/) using Flutterwave Standard Checkout (hosted checkout).
-
-**Implementation status:** Selected for the project; integration is not yet connected in the current code. The current application still records clearly labelled simulated deposits. The next milestone is to implement server-created checkout sessions, transaction verification, webhook signature validation, and only then create a PaySplit deposit and run its allocation calculation.
-
-**Why Flutterwave:** It provides a hosted checkout flow suitable for NGN test payments. The backend can create a unique transaction reference and checkout link without exposing the secret key to the browser. The user completes payment on Flutterwave's hosted page and returns to PaySplit.
-
-**Security and correctness requirements:**
-
-- Start in Flutterwave Test Mode. Test mode does not move real money; test and live keys are distinct.
-- Store `FLW_SECRET_KEY` and `FLW_WEBHOOK_HASH` only as backend environment variables. Never expose them in Next.js public environment variables or commit them to Git.
-- The Spring Boot API creates the checkout session and generates a unique `tx_ref`; do not trust an amount or reference supplied back by the browser.
-- On return, the backend verifies the transaction directly with Flutterwave and checks `status`, `tx_ref`, amount and currency against the pending payment record before crediting it.
-- Validate webhook `verif-hash` against the configured webhook secret and independently verify the transaction with Flutterwave before processing it.
-- Process a successful payment and its allocation records in one database transaction. Enforce unique transaction references and idempotency so redirects and webhook retries cannot create duplicate deposits.
-- Never treat a browser redirect alone as proof of payment. Pending, failed and cancelled payments must not be allocated.
-- Flutterwave Checkout collects a payment into the merchant's Flutterwave account. It does not automatically split a user's existing salary across their personal bank accounts. PaySplit's allocation engine records a plan; it does not claim to make downstream bank transfers.
-
-Official references: [Flutterwave Quickstart](https://developer.flutterwave.com/docs/quickstart), [Authentication and API keys](https://developer.flutterwave.com/docs/authentication), [Standard Checkout](https://developer.flutterwave.com/docs/collections-inflow/flutterwave-standard), [Transaction Verification](https://developer.flutterwave.com/docs/transaction-verification), [Webhooks](https://developer.flutterwave.com/docs/webhooks), and [Testing](https://developer.flutterwave.com/docs/testing).
-
-Live payments and any payout/transfer feature remain out of scope until KYC, provider permissions, compliance requirements and production security controls are satisfied.
-
-## Financial engineering decisions
-
-- Store monetary values as integer minor units (kobo for NGN), never binary floating-point values.
-- Store percentage rules as basis points (10,000 = 100%).
-- Calculate percentage allocations against gross income and round down to the nearest kobo.
-- Keep allocation calculation deterministic and test boundary cases.
-- Use database transactions for deposit and allocation records.
-- Enforce idempotency for repeated deposit events and reject a reused key with a different payload.
-- Keep append-only audit events for account registration, rule changes and simulated deposits.
-- Enforce per-user authorisation on every private resource.
-- Keep the short-lived bearer token in browser sessionStorage for this prototype. This is not the production security target; a production version should use secure HttpOnly cookies or a backend-for-frontend session and a strict Content Security Policy.
-
-## Planned work before final submission
-
-- Deploy the frontend, API and database, then add their real URLs here.
-- Connect a payment-provider test sandbox if account eligibility and time permit; otherwise retain the clearly labelled simulated flow and explain the limitation.
-- Add browser-level Playwright tests if time permits.
-- Capture product screenshots and record a 3–5 minute end-to-end demonstration.
+- Confirm the latest frontend lint/typecheck/build and backend Maven/Docker CI runs are green.
+- Configure Flutterwave and Dojah sandbox credentials and complete end-to-end round-trip tests.
+- Test webhook retries, delayed/pending payments, failed transfers, duplicate idempotency keys, insufficient wallet funds and reconciliation.
+- Deploy frontend, backend and database; record the real public URLs.
+- Add browser-level end-to-end tests and capture the requested 3–5 minute demonstration.
+- Review production hardening, compliance, provider terms, data retention, key rotation and operational support before enabling live funds.
