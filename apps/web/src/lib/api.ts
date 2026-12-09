@@ -431,3 +431,44 @@ export async function downloadWalletStatement(from: string, to: string) {
 export function getDeposit(id: string) {
   return request<Deposit>(`/deposits/${encodeURIComponent(id)}`);
 }
+
+export interface AdminOverview {
+  totalUsers: number;
+  approvedUsers: number;
+  unverifiedUsers: number;
+  successfulDeposits: number;
+  verifiedSalaryTotalMinor: number;
+  pendingTransfers: number;
+  failedTransfers: number;
+}
+export interface AdminUserSummary {
+  id: string;
+  fullName: string;
+  email: string;
+  createdAt: string;
+  kycStatus: string;
+  collectionAccountProvisioned: boolean;
+}
+export interface AdminUserPage {
+  content: AdminUserSummary[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+export interface AdminUserDetail {
+  user: AdminUserSummary;
+  recentDeposits: Array<{ id: string; amountMinor: number; currency: string; source: string; status: string; receivedAt: string }>;
+  recentTransfers: Array<{ id: string; amountMinor: number; currency: string; status: string; reference: string; createdAt: string }>;
+  wallets: Array<{ id: string; name: string; type: string; currency: string; balanceMinor: number }>;
+}
+export function getAdminOverview() {
+  return request<AdminOverview>("/admin/overview");
+}
+export function getAdminUsers(query = "", page = 0, size = 20) {
+  const params = new URLSearchParams({ query, page: String(page), size: String(size) });
+  return request<AdminUserPage>(`/admin/users?${params.toString()}`);
+}
+export function getAdminUser(id: string) {
+  return request<AdminUserDetail>(`/admin/users/${encodeURIComponent(id)}`);
+}
