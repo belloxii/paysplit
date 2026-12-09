@@ -102,7 +102,7 @@ For example, generate each independently with `openssl rand -base64 32`. Keep se
 | [Render](https://render.com/docs) | Spring Boot API | Docker deployment with environment-variable configuration | Free instances may spin down and have limited memory. |
 | [Neon](https://neon.com/docs/introduction/plans) | Managed PostgreSQL | Managed PostgreSQL with a free assessment-sized tier | Free compute/storage quotas and scale-to-zero behaviour. |
 
-The actual public deployments and provider sandbox credentials are not configured in this branch. Before deployment, configure:
+The actual public deployments and provider sandbox credentials are not configured in this branch. Email/SMS notification delivery is not connected; the current notification channel is in-app only. Before deployment, configure:
 1. Neon database connection values.
 2. Render backend secrets and the exact Vercel origin in `CORS_ALLOWED_ORIGINS`.
 3. Vercel `NEXT_PUBLIC_API_BASE_URL` with the deployed API origin plus `/api/v1`.
