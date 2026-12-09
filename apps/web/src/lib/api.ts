@@ -472,3 +472,48 @@ export function getAdminUsers(query = "", page = 0, size = 20) {
 export function getAdminUser(id: string) {
   return request<AdminUserDetail>(`/admin/users/${encodeURIComponent(id)}`);
 }
+
+
+export interface AdminPaymentOperation {
+  id: string;
+  userId: string;
+  txRef: string;
+  amountMinor: number;
+  currency: string;
+  status: string;
+  providerTransactionId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  reconciliationStatus: string;
+  linkedDepositId: string | null;
+  linkedDepositAmountMinor: number | null;
+  linkedDepositStatus: string | null;
+}
+export interface AdminPaymentPage {
+  content: AdminPaymentOperation[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+export interface AdminPaymentReconciliation {
+  totalPaymentIntents: number;
+  successfulIntents: number;
+  successfulFlutterwaveDeposits: number;
+  successfulIntentsMissingDeposit: number;
+  initiatedIntents: number;
+  failedIntents: number;
+}
+export function getAdminPayments(status = "", page = 0, size = 20) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  if (status) params.set("status", status);
+  return request<AdminPaymentPage>(`/admin/payments?${params.toString()}`);
+}
+export function getAdminPaymentReconciliation() {
+  return request<AdminPaymentReconciliation>("/admin/payments/reconciliation");
+}
+export function reconcileAdminPayment(intentId: string) {
+  return request<AdminPaymentOperation>(`/admin/payments/${encodeURIComponent(intentId)}/reconcile`, {
+    method: "POST",
+  });
+}

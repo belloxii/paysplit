@@ -19,6 +19,7 @@ const links = [
   ["/transactions", "Transactions", ArrowLeftRight],
   ["/settings", "Settings", Settings],
   ["/admin", "Admin console", Gauge],
+  ["/admin/payments", "Payment operations", CreditCard],
 ] as const;
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
@@ -27,7 +28,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { if (!getAccessToken()) router.replace("/login"); }, [router]);
   function signOut() { clearAccessToken(); router.replace("/login"); }
-  const title = links.find(([href]) => href === pathname)?.[1] ?? "Dashboard";
+  const title = links.find(([href]) => href === pathname)?.[1] ?? (pathname === "/admin/payments" ? "Payment operations" : "Dashboard");
   return <div className="shell">
     <aside className={open ? "sidebar open" : "sidebar"}>
       <Link className="brand" href="/dashboard"><span className="brandicon"><Split size={19}/></span>PaySplit</Link>
