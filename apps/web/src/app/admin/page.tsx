@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { Search, Users, ShieldCheck, CreditCard, ArrowDownToLine, AlertTriangle, RefreshCw } from "lucide-react";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -41,7 +42,20 @@ export default function AdminPage() {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { void load("", 0); }, []);
+  useEffect(() => {
+    let active = true;
+    Promise.all([getAdminOverview(), getAdminUsers("", 0, 20)])
+      .then(([summary, directory]) => {
+        if (active) { setOverview(summary); setUsers(directory); }
+      })
+      .catch(reason => {
+        if (!active) return;
+        if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
+        else setError(reason instanceof Error ? reason.message : "Unable to load admin data.");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setAppliedQuery(query.trim()); setPage(0);
@@ -80,7 +94,7 @@ export default function AdminPage() {
           <tbody>{users.content.map(user=><tr key={user.id}>
             <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
             <td>{date(user.createdAt)}</td>
-            <td><span className="badge pending">{user.kycStatus.replaceAll("_"," ")}</span></td>
+            <td><span className="badge pending">{user.kycStatus.replace(/_/g," ")}</span></td>
             <td>{user.collectionAccountProvisioned ? "Provisioned" : "Not provisioned"}</td>
             <td><button className="secondary" onClick={()=>void openUser(user)}>Inspect</button></td>
           </tr>)}</tbody>
@@ -95,7 +109,7 @@ export default function AdminPage() {
       {selected && <section className="card" style={{marginTop:18}}>
         <div className="sectiontitle"><div><h3>{selected.user.fullName}</h3><p className="hint">{selected.user.email} · {selected.user.id}</p></div><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
         <div className="stats" style={{marginTop:14}}>
-          <div><small className="hint">KYC status</small><b>{selected.user.kycStatus.replaceAll("_"," ")}</b></div>
+          <div><small className="hint">KYC status</small><b>{selected.user.kycStatus.replace(/_/g," ")}</b></div>
           <div><small className="hint">Collection account</small><b>{selected.user.collectionAccountProvisioned?"Provisioned":"Not provisioned"}</b></div>
           <div><small className="hint">Registered</small><b>{date(selected.user.createdAt)}</b></div>
         </div>
