@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, ArrowUpRight, CreditCard, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Split, Users, X } from "lucide-react";
+import { ArrowLeftRight, ArrowUpRight, Bell, CreditCard, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Split, Users, X } from "lucide-react";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 
 const links = [
@@ -13,6 +13,7 @@ const links = [
   ["/kyc", "Verify identity", ShieldCheck],
   ["/deposits", "Deposits", CreditCard],
   ["/transfers", "Transfers", ArrowUpRight],
+  ["/notifications", "Notifications", Bell],
   ["/transactions", "Transactions", ArrowLeftRight],
   ["/settings", "Settings", Settings],
 ] as const;
