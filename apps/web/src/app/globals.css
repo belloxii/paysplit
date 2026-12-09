@@ -44,3 +44,7 @@
 
 .card input,.card select{width:100%;border:1px solid #dce5de;border-radius:8px;padding:12px 13px;font:13px 'DM Sans',sans-serif;color:var(--ink);background:white;outline:none;margin:6px 0 12px}
 .card input:focus,.card select:focus{border-color:#6c9d7e;box-shadow:0 0 0 3px #e9f3eb}
+
+.notification{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 0;border-bottom:1px solid #e9eef1}
+.notification:last-child{border-bottom:0}.notification.read{opacity:.66}.notificationbody{flex:1}
+.notificationbody b{font:700 13px Manrope;color:#172536}.notificationbody p{font-size:12px;color:#596a77;margin:6px 0}.notificationbody small{font-size:10px;color:#8996a0}
