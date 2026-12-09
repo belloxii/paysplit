@@ -66,8 +66,11 @@ From the repository root:
 
 ```bash
 pnpm install
+cp apps/web/.env.example apps/web/.env.local
 pnpm --filter @paysplit/web dev
 ```
+
+Set `NEXT_PUBLIC_API_BASE_URL` in `apps/web/.env.local` to the running API base URL. The local default is `http://localhost:8080/api/v1`.
 
 The frontend will be available at the local URL printed by Next.js (normally `http://localhost:3000`).
 
