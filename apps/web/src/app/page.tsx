@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   AllocationPreview,
   AllocationRule,
@@ -212,9 +213,9 @@ export default function Home() {
   return (
     <main className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="/"><span className="brand-icon">P</span> paysplit</a>
+        <Link className="brand" href="/"><span className="brand-icon">P</span> paysplit</Link>
         <p className="side-label">WORKSPACE</p>
-        <a className="nav-link active" href="/">▦ &nbsp; Overview</a>
+        <Link className="nav-link active" href="/">▦ &nbsp; Overview</Link>
         <a className="nav-link" href="#allocations">⇄ &nbsp; Allocations</a>
         <a className="nav-link" href="#activity">◷ &nbsp; Activity</a>
         <div className="side-bottom">
