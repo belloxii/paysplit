@@ -1,54 +1,85 @@
 # PaySplit
 
-PaySplit is a salary and income allocation platform. Users define rules that divide an incoming deposit across savings goals, bills, and people they support.
+**PaySplit** is an income-allocation application that helps people plan how incoming income should be divided across savings, bills, and support for other people.
 
-> **Project status:** Initial scaffold in progress. Payment flows will begin in sandbox mode; the MVP will not claim to move real money without a licensed banking/payment partner.
+Users define fixed-amount and percentage rules, preview the result before processing, and review a clear record of each allocation.
 
-## Product goals
+> **Project status:** Under active development for the Talent Nation practical project. The first release uses simulated deposits and provider sandbox integrations. It does not intercept salary payments, hold customer funds, or claim to make real transfers.
 
-- Configure fixed-amount and percentage allocation rules.
-- Validate allocations before execution and show the remaining balance.
-- Preview and record each allocation against an incoming deposit.
-- Keep an auditable, idempotent transaction history.
-- Integrate a payment provider in test mode before considering live funds movement.
+## Project repositories
 
-## Planned stack
+This repository is the public project entry point and contains the React frontend and project documentation.
 
-- **Web:** Next.js, React, TypeScript, Tailwind CSS
-- **API:** NestJS, TypeScript
-- **Data:** PostgreSQL, Prisma
-- **Payments:** Paystack test environment (subject to supported product capabilities)
-- **Testing:** Jest and Playwright
+- **Frontend:** This repository — [belloxii/paysplit](https://github.com/belloxii/paysplit)
+- **Backend:** Spring Boot API repository — link will be added when the repository is created.
 
-## Repository structure
+## Product scope
 
+- Create and manage income allocation rules.
+- Support fixed-amount and percentage allocations.
+- Preview allocations and the remaining balance before processing.
+- Record simulated income deposits and allocation outcomes.
+- View transaction and allocation history.
+- Prevent duplicate processing through idempotency controls.
+- Keep a clear distinction between simulated activity and real payment execution.
+
+## Technology
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Next.js, TypeScript |
+| Backend | Java 21, Spring Boot |
+| Persistence | Spring Data JPA, Hibernate |
+| Database | PostgreSQL |
+| Database migrations | Flyway |
+| Security | Spring Security |
+| Backend tests | JUnit 5, Mockito |
+| Frontend tests | Playwright |
+| Local environment | Docker, Docker Compose |
+| Version control and CI | GitHub, GitHub Actions |
+
+See [Architecture](docs/ARCHITECTURE.md) and the required [Tool-choice writeup](docs/TOOL-CHOICES.md).
+
+## Repository layout
+
+```text
+paysplit/
+├── apps/
+│   └── web/             # Next.js frontend
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── PRODUCT.md
+│   └── TOOL-CHOICES.md
+└── README.md
 ```
-apps/
-  api/       NestJS REST API
-  web/       Next.js application
-packages/
-  shared/    Shared types and validation
-docs/        Product and technical documentation
-```
+
+The backend is maintained in a separate repository and will be linked above.
 
 ## Local development
 
-Prerequisites: Node.js 20+, pnpm 9+, and PostgreSQL.
+Requirements:
 
-Install dependencies:
+- Node.js 20 or later
+- pnpm 9 or later
+
+From the repository root:
 
 ```bash
 pnpm install
+pnpm --filter @paysplit/web dev
 ```
 
-Copy the environment examples, configure the database, then run the applications:
+The frontend will be available at the local URL printed by Next.js (normally `http://localhost:3000`).
 
-```bash
-pnpm dev
-```
+Backend setup instructions will be maintained in the backend repository README. The complete end-to-end setup will be documented here once the API and database environment are ready.
 
-Setup instructions will be expanded as each application is implemented.
+## Financial correctness and safety
 
-## Safety and scope
+- Store money as integer minor units (kobo for NGN), not binary floating-point values.
+- Validate allocation totals and reject invalid or over-allocated plans.
+- Process each deposit and its allocation records within a database transaction.
+- Use idempotency keys to prevent duplicate processing.
+- Keep an auditable record of state changes.
+- Do not represent a simulated allocation as a completed bank transfer.
 
-PaySplit initially models deposits and allocation execution in a controlled environment. It does not intercept salary payments, access bank accounts, or guarantee transfers. Any real-money capability requires appropriate provider support, authorization, compliance review, and production credentials.
+Any live-money functionality depends on a supported, appropriately authorised payment provider, account permissions, compliance requirements, and production credentials. The demo will clearly label sandbox and simulated operations.
