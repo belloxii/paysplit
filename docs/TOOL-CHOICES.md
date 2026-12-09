@@ -48,13 +48,28 @@ The backend repository includes a `render.yaml` blueprint and a Dockerfile confi
 
 Render and Neon can scale to zero on their free tiers, so a cold start is expected after inactivity. These are assessment/demo environments, not production hosting.
 
-## Payment sandbox and provider boundary
+## Payment gateway: Flutterwave
 
-No external payment-provider sandbox is connected in the current build. Deposit intake and allocation execution are demonstrated with simulated events; this is clearly labelled in the interface and API responses.
+**Selected provider:** [Flutterwave](https://flutterwave.com/) using Flutterwave Standard Checkout (hosted checkout).
 
-Paystack test mode is a candidate for a later integration because its documentation describes separate test/live keys and test transfers. It is not yet implemented or used in this submission. Before adding it, the project must verify account eligibility, recipient creation, transfer status handling and webhook verification. See [Paystack test/live authentication](https://paystack.com/docs/api/authentication/) and [transfer setup](https://paystack.com/docs/v2/disbursements/get-started).
+**Implementation status:** Selected for the project; integration is not yet connected in the current code. The current application still records clearly labelled simulated deposits. The next milestone is to implement server-created checkout sessions, transaction verification, webhook signature validation, and only then create a PaySplit deposit and run its allocation calculation.
 
-Any future provider adapter will keep secret keys on the backend, enforce idempotent references, verify webhook signatures and distinguish pending, successful, failed and reversed states. Live transfers will remain disabled until the product has the required provider permissions and compliance controls.
+**Why Flutterwave:** It provides a hosted checkout flow suitable for NGN test payments. The backend can create a unique transaction reference and checkout link without exposing the secret key to the browser. The user completes payment on Flutterwave's hosted page and returns to PaySplit.
+
+**Security and correctness requirements:**
+
+- Start in Flutterwave Test Mode. Test mode does not move real money; test and live keys are distinct.
+- Store `FLW_SECRET_KEY` and `FLW_WEBHOOK_HASH` only as backend environment variables. Never expose them in Next.js public environment variables or commit them to Git.
+- The Spring Boot API creates the checkout session and generates a unique `tx_ref`; do not trust an amount or reference supplied back by the browser.
+- On return, the backend verifies the transaction directly with Flutterwave and checks `status`, `tx_ref`, amount and currency against the pending payment record before crediting it.
+- Validate webhook `verif-hash` against the configured webhook secret and independently verify the transaction with Flutterwave before processing it.
+- Process a successful payment and its allocation records in one database transaction. Enforce unique transaction references and idempotency so redirects and webhook retries cannot create duplicate deposits.
+- Never treat a browser redirect alone as proof of payment. Pending, failed and cancelled payments must not be allocated.
+- Flutterwave Checkout collects a payment into the merchant's Flutterwave account. It does not automatically split a user's existing salary across their personal bank accounts. PaySplit's allocation engine records a plan; it does not claim to make downstream bank transfers.
+
+Official references: [Flutterwave Quickstart](https://developer.flutterwave.com/docs/quickstart), [Authentication and API keys](https://developer.flutterwave.com/docs/authentication), [Standard Checkout](https://developer.flutterwave.com/docs/collections-inflow/flutterwave-standard), [Transaction Verification](https://developer.flutterwave.com/docs/transaction-verification), [Webhooks](https://developer.flutterwave.com/docs/webhooks), and [Testing](https://developer.flutterwave.com/docs/testing).
+
+Live payments and any payout/transfer feature remain out of scope until KYC, provider permissions, compliance requirements and production security controls are satisfied.
 
 ## Financial engineering decisions
 
