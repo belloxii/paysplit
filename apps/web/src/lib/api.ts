@@ -447,7 +447,7 @@ export interface AdminUserSummary {
   email: string;
   createdAt: string;
   kycStatus: string;
-  collectionAccountProvisioned: boolean;
+  temporaryFundingAccountRecordExists: boolean;
 }
 export interface AdminUserPage {
   content: AdminUserSummary[];
