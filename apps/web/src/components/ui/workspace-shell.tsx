@@ -46,6 +46,6 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       <header className="topbar"><div className="topleft"><button className="iconbtn mobilemenu" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X/> : <Menu/>}</button><span>Workspace / <b>{title}</b></span></div><span className="badge pending">SANDBOX · TEST DATA</span></header>
       <main className="content">{children}</main>
     </section>
-    <nav className="bottomnav">{links.slice(0,4).map(([href,label,Icon]) => <Link key={href} href={href} className={pathname === href ? "active" : ""}><Icon size={18}/><small>{label}</small></Link>)}</nav>
+    <nav className="bottomnav">{links.filter(([href]) => ["/dashboard", "/allocations", "/deposits", "/transactions"].includes(href)).map(([href,label,Icon]) => <Link key={href} href={href} className={pathname === href ? "active" : ""}><Icon size={18}/><small>{label}</small></Link>)}</nav>
   </div>;
 }
