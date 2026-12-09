@@ -22,6 +22,15 @@ export interface AllocationLine {
   ruleId: string;
   name: string;
   amountMinor: number;
+  destinationType: string;
+  destinationReference: string | null;
+}
+
+export interface AllocationSkippedRule {
+  ruleId: string;
+  name: string;
+  requestedAmountMinor: number;
+  reason: string;
 }
 
 export interface AllocationPreview {
@@ -29,6 +38,7 @@ export interface AllocationPreview {
   totalAllocatedMinor: number;
   remainingMinor: number;
   allocations: AllocationLine[];
+  skippedRules: AllocationSkippedRule[];
 }
 
 export interface Deposit {
@@ -46,6 +56,8 @@ export interface Deposit {
     amountMinor: number;
     currency: string;
     status: string;
+    destinationType: string;
+    destinationReference: string | null;
   }[];
 }
 
