@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ApiError, AllocationRule, AllocationRuleType, createRule, deleteRule, getRules } from "../../lib/api";
+import { ApiError, AllocationRule, AllocationRuleType, ManualAllocation, WalletAccount, createRule, deleteRule, executeManualAllocation, getRules, getWallets } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -13,6 +13,10 @@ const valueLabel = (rule: AllocationRule) => rule.type === "FIXED" ? money(rule.
 export default function AllocationsPage() {
   const router = useRouter();
   const [rules, setRules] = useState<AllocationRule[]>([]);
+  const [wallets, setWallets] = useState<WalletAccount[]>([]);
+  const [manualAmount, setManualAmount] = useState("");
+  const [manualBusy, setManualBusy] = useState(false);
+  const [manualResult, setManualResult] = useState<ManualAllocation | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
@@ -22,13 +26,14 @@ export default function AllocationsPage() {
   const [notice, setNotice] = useState("");
 
   async function refresh() {
-    setRules(await getRules());
+    const [ruleData, walletData] = await Promise.all([getRules(), getWallets()]);
+    setRules(ruleData); setWallets(walletData);
   }
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
     let active = true;
-    getRules().then(data => { if (active) setRules(data); })
+    Promise.all([getRules(), getWallets()]).then(([ruleData, walletData]) => { if (active) { setRules(ruleData); setWallets(walletData); } })
       .catch(cause => {
         if (!active) return;
         if (cause instanceof ApiError && cause.status === 401) { clearAccessToken(); router.replace("/login"); }
@@ -50,6 +55,26 @@ export default function AllocationsPage() {
       await refresh(); setName(""); setValue(""); setNotice("Rule saved to your allocation plan.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save this rule."); }
     finally { setBusy(false); }
+  }
+
+
+  async function runManual(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(""); setNotice(""); setManualResult(null);
+    const amountMinor = Math.round(Number(manualAmount) * 100);
+    const available = wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0;
+    if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > available) {
+      setError("Enter an amount greater than zero and no more than your available wallet balance.");
+      return;
+    }
+    setManualBusy(true);
+    try {
+      const result = await executeManualAllocation(amountMinor, crypto.randomUUID());
+      setManualResult(result);
+      setManualAmount("");
+      await refresh();
+      setNotice("Manual allocation posted to your savings wallets.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to run manual allocation."); }
+    finally { setManualBusy(false); }
   }
 
   async function remove(rule: AllocationRule) {
@@ -76,5 +101,16 @@ export default function AllocationsPage() {
         <p className="helper-text">This current API stores a destination label, not a verified bank beneficiary or wallet. No transfer is initiated by saving a rule.</p>
       </section>
     </div>
+    <section className="card" style={{ marginTop: 16 }}>
+      <div className="sectiontitle"><h3>Run a manual split</h3><span className="badge pending">AVAILABLE WALLET</span></div>
+      <p className="hint">Choose an amount from your verified Available wallet. Enabled allocation rules move their calculated amounts into savings buckets; any remainder stays available.</p>
+      <div className="amountpreview">Available balance<strong>{money(wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0)}</strong></div>
+      <form onSubmit={runManual} className="actions">
+        <input aria-label="Manual allocation amount in naira" type="number" min="0.01" step="0.01" value={manualAmount} onChange={e => setManualAmount(e.target.value)} placeholder="Amount to split (NGN)" />
+        <button className="primary" disabled={manualBusy || !rules.some(rule => rule.enabled) || (wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0) <= 0}>{manualBusy ? "Allocating…" : "Run manual allocation"}</button>
+      </form>
+      {manualResult && <p className="feedback success-feedback">Allocated {money(manualResult.totalAllocatedMinor)}. Remaining in Available: {money(manualResult.remainingMinor)}.</p>}
+      <p className="helper-text">Automatic allocations are posted when a Flutterwave deposit is verified. This control lets you run the same rules manually against existing available funds.</p>
+    </section>
   </WorkspaceShell>;
 }
