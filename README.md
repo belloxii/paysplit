@@ -1,5 +1,7 @@
 # PaySplit
 
+[![Frontend CI](https://github.com/belloxii/paysplit/actions/workflows/ci.yml/badge.svg)](https://github.com/belloxii/paysplit/actions/workflows/ci.yml) [![Backend CI](https://github.com/belloxii/paysplit-api/actions/workflows/ci.yml/badge.svg)](https://github.com/belloxii/paysplit-api/actions/workflows/ci.yml)
+
 **PaySplit** is an income-allocation application that helps people plan how incoming income should be divided across savings, bills, and support for other people.
 
 Users define fixed-amount and percentage rules, preview the result before processing, and review a clear record of each allocation.
