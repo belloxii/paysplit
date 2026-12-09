@@ -212,9 +212,9 @@ export default function Home() {
   return (
     <main className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="#"><span className="brand-icon">P</span> paysplit</a>
+        <a className="brand" href="/"><span className="brand-icon">P</span> paysplit</a>
         <p className="side-label">WORKSPACE</p>
-        <a className="nav-link active" href="#">▦ &nbsp; Overview</a>
+        <a className="nav-link active" href="/">▦ &nbsp; Overview</a>
         <a className="nav-link" href="#allocations">⇄ &nbsp; Allocations</a>
         <a className="nav-link" href="#activity">◷ &nbsp; Activity</a>
         <div className="side-bottom">
