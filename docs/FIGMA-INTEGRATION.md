@@ -36,3 +36,11 @@ The current backend supports registration, login, allocation-rule listing/creati
 ## Validation
 
 A screen is accepted only after the frontend production build and typecheck pass, the backend integration tests pass, and the relevant workflow has been exercised against the deployed sandbox. Provider secrets must remain server-side and must never be committed.
+
+## Provider-backed onboarding
+
+The frontend now includes a Dojah EasyOnboard screen at `/kyc`. It requests a user-scoped KYC session from the backend and mounts the Dojah React widget using only the public App ID, public key and published widget ID. The browser callback is not treated as proof of verification; the page polls the backend for the decision received through the signed Dojah webhook.
+
+The backend requires `DOJAH_WIDGET_ID`, `DOJAH_APP_ID`, `DOJAH_PUBLIC_KEY` and the per-subscription `DOJAH_WEBHOOK_SECRET`. Configure the Dojah Sandbox flow with the NIN/BVN and liveness checks required by the brief, then subscribe the `kyc_widget` webhook to the API's `/api/v1/webhooks/dojah/kyc` route. See the backend repository's `docs/PROVIDER-INTEGRATIONS.md` for setup details.
+
+No NIN/BVN values or raw webhook payloads are stored by this integration. The session table stores the internal reference and final decision state.
