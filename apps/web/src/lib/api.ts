@@ -308,3 +308,18 @@ export function executeManualAllocation(amountMinor: number, idempotencyKey: str
     body: JSON.stringify({ amountMinor }),
   });
 }
+
+export interface AppNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  readAt: string | null;
+  createdAt: string;
+}
+export function getNotifications() {
+  return request<AppNotification[]>("/notifications");
+}
+export function markNotificationRead(id: string) {
+  return request<AppNotification>(`/notifications/${id}/read`, { method: "POST" });
+}
