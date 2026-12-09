@@ -268,3 +268,26 @@ export interface WalletAccount {
 export function getWallets() {
   return request<WalletAccount[]>("/wallets");
 }
+
+export interface Transfer {
+  id: string;
+  beneficiaryId: string;
+  walletAccountId: string;
+  amountMinor: number;
+  currency: string;
+  reference: string;
+  status: string;
+  providerTransferId: string | null;
+  narration: string;
+  createdAt: string;
+}
+export function createTransfer(input: { beneficiaryId: string; walletAccountId: string; amountMinor: number; narration: string }, idempotencyKey: string) {
+  return request<Transfer>("/transfers", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify(input),
+  });
+}
+export function getTransfers() {
+  return request<Transfer[]>("/transfers");
+}
