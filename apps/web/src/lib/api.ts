@@ -198,3 +198,28 @@ export function startKycSession() {
 export function getCurrentKycSession() {
   return request<KycSession>("/kyc/sessions/current");
 }
+
+export interface VirtualAccount {
+  id: string;
+  txRef: string;
+  amountMinor: number;
+  currency: string;
+  accountNumber: string;
+  bankName: string;
+  status: string;
+  expiryDate: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
+export function createVirtualAccount(amountMinor: number, idempotencyKey: string) {
+  return request<VirtualAccount>("/virtual-accounts", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ amountMinor }),
+  });
+}
+
+export function getVirtualAccounts() {
+  return request<VirtualAccount[]>("/virtual-accounts");
+}
