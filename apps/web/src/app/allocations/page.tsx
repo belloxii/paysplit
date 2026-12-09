@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ApiError, AllocationRule, AllocationRuleType, createRule, deleteRule, getRules } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
+import { PageHeading } from "../../components/ui/page-heading";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 }).format(minor / 100);
 const valueLabel = (rule: AllocationRule) => rule.type === "FIXED" ? money(rule.value) : `${(rule.value / 100).toLocaleString("en-NG", { maximumFractionDigits: 2 })}%`;
@@ -59,13 +60,13 @@ export default function AllocationsPage() {
   }
 
   return <WorkspaceShell>
-    <div className="welcome"><div><p className="eyebrow">YOUR MONEY PLAN</p><h1>Allocation <em>rules.</em></h1><p className="muted">Configure how a simulated income amount is allocated.</p></div></div>
+    <PageHeading eyebrow="SALARY MANAGEMENT" title="Allocations" description="Choose how an income amount is divided between your savings goals and planned destinations."/>
     {(error || notice) && <p className={error ? "error" : "feedback success-feedback"} role="status">{error || notice}</p>}
-    <div className="columns" style={{ marginTop: 24 }}>
-      <section className="panel"><div className="panel-heading"><b>Your rules</b><span>{rules.length} RULES</span></div>
+    <div className="twocol" style={{ marginTop: 24 }}>
+      <section className="card"><div className="panel-heading"><b>Your rules</b><span>{rules.length} RULES</span></div>
         {loading ? <p className="muted">Loading rules…</p> : rules.length === 0 ? <div className="empty"><span>＋</span><div><b>No allocation rules yet</b><p>Create your first rule using the form.</p></div></div> : rules.map(rule => <div className="rule" key={rule.id}><span className="rule-icon">{rule.type === "FIXED" ? "₦" : "%"}</span><span className="rule-name"><b>{rule.name}</b><small>{rule.type === "FIXED" ? "Fixed amount" : "Percentage of income"} · {rule.enabled ? "Active" : "Paused"}</small></span><span className="rule-value"><b>{valueLabel(rule)}</b><small>Priority {rule.priority + 1}</small></span><button className="remove-rule" disabled={busy} onClick={() => void remove(rule)} aria-label={`Delete ${rule.name}`}>×</button></div>)}
       </section>
-      <section className="panel"><div className="panel-heading"><b>Add a rule</b><span>CONFIGURATION</span></div>
+      <section className="card"><div className="panel-heading"><b>Add a rule</b><span>CONFIGURATION</span></div>
         <form className="rule-form" style={{ gridTemplateColumns: "1fr" }} onSubmit={submit}>
           <div><label htmlFor="rule-name">Destination label</label><input id="rule-name" required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Emergency savings" /></div>
           <div><label htmlFor="rule-type">Rule type</label><select id="rule-type" value={type} onChange={e => setType(e.target.value as AllocationRuleType)}><option value="FIXED">Fixed amount (NGN)</option><option value="PERCENTAGE">Percentage of income</option></select></div>
