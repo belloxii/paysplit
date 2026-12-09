@@ -4,7 +4,7 @@
 
 **PaySplit** helps users organise incoming income into available funds and named savings allocations, with verified collection and bank payout workflows.
 
-> **Assessment status:** The frontend and backend integration code now covers Flutterwave hosted checkout, temporary NGN virtual accounts, Dojah EasyOnboard KYC, bank account resolution, encrypted beneficiaries, an internal wallet ledger and wallet-backed payout initiation. These provider flows still require sandbox credentials and end-to-end round-trip testing. The application has not yet been deployed, and live payments/payouts are not enabled.
+> **Assessment status:** The frontend and backend integration code now covers Flutterwave hosted checkout, temporary NGN virtual accounts, Dojah EasyOnboard KYC, bank account resolution, encrypted beneficiaries, an internal wallet ledger and wallet-backed payout initiation. These provider flows still require sandbox credentials and end-to-end round-trip testing. The application has not yet been deployed. Provider sandbox round-trip tests and credentials are still required before any real payment or payout is enabled.
 
 ## Repositories
 
@@ -24,7 +24,7 @@ The Figma repository is the visual source of truth. The main project repository 
 - Nigerian bank directory and bank account-name resolution.
 - KYC-gated beneficiary creation with encrypted account numbers at rest.
 - Internal Available and Savings wallet buckets with an auditable double-sided ledger.
-- Wallet-backed payout initiation, idempotent transfer references, webhook verification and failed-transfer refunds.
+- Wallet-backed payout initiation, idempotent transfer references, webhook verification and failed-transfer refunds.\n- Manual wallet allocations, printable deposit receipts, CSV wallet statements and in-app notifications.
 - API-backed dashboard, deposits, allocations, recipients, settings and transfers screens.
 
 ## Important safety boundaries
