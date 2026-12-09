@@ -47,7 +47,7 @@ export default function AdminPaymentsPage() {
     }
   }, [page, status]);
 
-  useEffect(() => { void load("", 0); }, [load]);
+  useEffect(() => { void load(status, page); }, [load, page, status]);
 
   async function reconcile(payment: AdminPaymentOperation) {
     setReconciling(payment.id);
@@ -88,7 +88,7 @@ export default function AdminPaymentsPage() {
         </div>
         <div className="actions" style={{margin:"16px 0"}}>
           <label className="hint" htmlFor="payment-status">Filter status</label>
-          <select id="payment-status" value={status} onChange={event => { setStatus(event.target.value); setPage(0); void load(event.target.value, 0); }}>
+          <select id="payment-status" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
             <option value="">All statuses</option>
             <option value="INITIATED">Initiated</option>
             <option value="SUCCESSFUL">Successful</option>
