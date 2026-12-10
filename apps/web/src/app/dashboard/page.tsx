@@ -137,7 +137,7 @@ export default function DashboardPage() {
         <section className="card dashboard-partition-card">
           <div className="sectiontitle"><div><h3>Salary partition</h3><p className="hint">Your configured destinations and allocation methods.</p></div><Link href="/allocations">Edit rules</Link></div>
           <div className="partition-summary">
-            <div className="partition-ring" style={{ background: `conic-gradient(#35a5ed 0 72%, #eaf0f5 72% 100%)` }}><div><b>{activeRules.length}</b><small>Active rules</small></div></div>
+            <div className="partition-count"><b>{activeRules.length}</b><small>Active rules</small></div>
             <div><b>{activeRules.length ? "Plan configured" : "No active plan yet"}</b><p>{activeRules.length ? "Incoming funds are evaluated against your enabled rules." : "Add a wallet or beneficiary rule to begin."}</p><Link href="/allocations">Manage salary rules <ArrowUpRight size={14}/></Link></div>
           </div>
           <div className="partition-rule-list">
