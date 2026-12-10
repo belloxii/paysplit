@@ -23,6 +23,7 @@ export default function WalletsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [successOpen, setSuccessOpen] = useState(false);
 
   async function refresh() { setItems(await getSavingsWallets()); }
 
@@ -56,8 +57,10 @@ export default function WalletsPage() {
     setBusy(true);
     try {
       const input = { name: name.trim(), category, targetMinor, description: description.trim() || null };
-      if (editing) await updateSavingsWallet(editing, input); else await createSavingsWallet(input);
-      await refresh(); resetForm(); setNotice(editing ? "Savings wallet updated." : "Savings wallet created.");
+      const wasEditing = Boolean(editing);
+      if (wasEditing) await updateSavingsWallet(editing!, input); else await createSavingsWallet(input);
+      await refresh(); resetForm(); setNotice(wasEditing ? "Savings wallet updated." : "Savings wallet created.");
+      if (!wasEditing) setSuccessOpen(true);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save this wallet."); }
     finally { setBusy(false); }
   }
@@ -98,5 +101,6 @@ export default function WalletsPage() {
         })}
       </section>
     </div>
+    {successOpen && <div className="modalback"><section className="modal success-modal" role="dialog" aria-modal="true" aria-labelledby="wallet-created-title"><span className="success-modal-icon">✓</span><h2 id="wallet-created-title">Wallet created successfully</h2><p>Your savings wallet is ready. You can review its details or return to your dashboard.</p><div className="actions"><button className="secondary" onClick={() => setSuccessOpen(false)}>Close</button><Link className="primary linkbutton" href="/dashboard">Go home</Link></div></section></div>}
   </WorkspaceShell>;
 }
