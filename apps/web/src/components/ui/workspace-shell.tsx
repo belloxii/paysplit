@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { ArrowDownToLine, ArrowLeftRight, ArrowUpRight, Bell, CalendarClock, CreditCard, LayoutDashboard, LogOut, Settings, ShieldCheck, Split, WalletCards } from "lucide-react";
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpRight, Bell, CalendarClock, CreditCard, ClipboardList, LayoutDashboard, LogOut, Settings, ShieldCheck, Split, WalletCards } from "lucide-react";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 
 const primaryLinks = [
@@ -13,7 +13,7 @@ const primaryLinks = [
   ["/allocations", "Split Rules", Split],
 ] as const;
 
-const utilityLinks = [
+const utilityLinks = [\n  ["/onboarding", "Setup checklist", ClipboardList],
   ["/salary", "Salary schedule", CalendarClock],
   ["/deposits", "Deposits", ArrowDownToLine],
   ["/transfers", "Transfers", ArrowUpRight],
