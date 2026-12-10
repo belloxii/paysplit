@@ -9,7 +9,7 @@ import { clearAccessToken, getAccessToken } from "../../lib/auth";
 const primaryLinks = [
   ["/dashboard", "Dashboard", LayoutDashboard],
   ["/transactions", "Transactions", ArrowLeftRight],
-  ["/wallets", "Destinations", WalletCards],
+  ["/destinations", "Destinations", WalletCards],
   ["/allocations", "Split Rules", Split],
 ] as const;
 
@@ -42,7 +42,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     <header className="figma-header">
       <Link className="brand" href="/dashboard"><span className="brandicon"><Split size={19}/></span><span>PaySplit</span></Link>
       <nav className="primary-nav" aria-label="Main navigation">
-        {primaryLinks.map(([href, label, Icon]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={pathname === href || (href === "/wallets" && pathname === "/recipients") ? "navlink active" : "navlink"}><Icon size={16}/>{label}</Link>)}
+        {primaryLinks.map(([href, label, Icon]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={pathname === href || (href === "/destinations" && (pathname === "/wallets" || pathname === "/recipients")) ? "navlink active" : "navlink"}><Icon size={16}/>{label}</Link>)}
       </nav>
       <div className="header-actions">
         <Link className="header-icon" href="/notifications" aria-label="Notifications"><Bell size={18}/></Link>
@@ -59,7 +59,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       <div className="content">{children}</div>
     </main>
     <nav className="bottomnav figma-bottomnav" aria-label="Mobile navigation">
-      {primaryLinks.map(([href, label, Icon]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={pathname === href || (href === "/wallets" && pathname === "/recipients") ? "active" : ""}><Icon size={19}/><small>{label === "Destinations" ? "Wallets" : label}</small></Link>)}
+      {primaryLinks.map(([href, label, Icon]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={pathname === href || (href === "/destinations" && (pathname === "/wallets" || pathname === "/recipients")) ? "active" : ""}><Icon size={19}/><small>{label === "Destinations" ? "Wallets" : label}</small></Link>)}
     </nav>
   </div>;
 }
