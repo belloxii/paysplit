@@ -11,7 +11,7 @@ import { PageHeading } from "../../../components/ui/page-heading";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 }).format(minor / 100);
 const dateLabel = (value: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "full", timeStyle: "short" }).format(new Date(value));
-const statusClass = (status: string) => status === "SUCCESSFUL" ? "badge success" : status === "FAILED" ? "badge failed" : "badge pending";
+const statusClass = (status: string) => status.toUpperCase().includes("SUCCESS") ? "badge success" : status.toUpperCase().includes("FAILED") ? "badge failed" : "badge pending";
 
 export default function TransferDetailPage() {
   const params = useParams<{ id: string }>();
