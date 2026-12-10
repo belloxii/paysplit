@@ -1,13 +1,51 @@
 "use client";
+
 import Link from "next/link";
-import { ShieldCheck, Bell, UserRound, LockKeyhole } from "lucide-react";
+import { Bell, Fingerprint, KeyRound, Laptop, ShieldCheck, UserRound, ChevronRight, LogOut } from "lucide-react";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
-export default function SettingsPage(){
- return <WorkspaceShell><PageHeading eyebrow="PREFERENCES & SECURITY" title="Settings" description="Account and security controls available in the current PaySplit release."/>
- <div className="twocol"><section className="card"><div className="sectiontitle"><h3><UserRound size={17} style={{verticalAlign:"middle",marginRight:8}}/>Profile</h3><span className="badge pending">API PENDING</span></div><p className="hint">Profile details are not yet exposed by the backend. The interface will display your verified account name and contact details when the profile endpoint is available.</p></section>
- <section className="card"><div className="sectiontitle"><h3><ShieldCheck size={17} style={{verticalAlign:"middle",marginRight:8}}/>Identity verification</h3><span className="badge pending">NOT STARTED</span></div><p className="hint">Complete NIN/BVN and liveness checks through the configured Dojah EasyOnboard flow.</p><Link className="secondary linkbutton" href="/kyc">Start identity verification</Link></section>
- <section className="card"><div className="sectiontitle"><h3><Bell size={17} style={{verticalAlign:"middle",marginRight:8}}/>Notifications</h3><span className="badge success">IN-APP ACTIVE</span></div><p className="hint">Deposit, identity-verification and transfer updates appear in your in-app notification centre. Email and SMS delivery are not connected.</p><Link className="secondary linkbutton" href="/notifications">View notifications</Link></section>
- <section className="card"><div className="sectiontitle"><h3><LockKeyhole size={17} style={{verticalAlign:"middle",marginRight:8}}/>Sign-in security</h3><span className="badge pending">BASIC AUTH</span></div><p className="hint">The current app uses bearer-token authentication. Two-factor authentication, session management and secure HttpOnly-cookie migration are not yet implemented.</p><Link className="secondary linkbutton" href="/login">Return to sign-in</Link></section></div>
- </WorkspaceShell>;
+
+const groups = [
+  {
+    title: "Main",
+    items: [
+      { title: "Account details", description: "Your verified name and contact information.", icon: UserRound, status: "Profile API not available", href: null },
+      { title: "Notification preferences", description: "Review account alerts delivered inside PaySplit.", icon: Bell, status: "In-app notifications active", href: "/notifications" },
+    ],
+  },
+  {
+    title: "Security",
+    items: [
+      { title: "Change password", description: "Update your account password securely.", icon: KeyRound, status: "Password update API not available", href: null },
+      { title: "Two-factor authentication", description: "Add another verification step to sign-in.", icon: ShieldCheck, status: "Not available", href: null },
+      { title: "Device management", description: "Review and revoke active sessions.", icon: Laptop, status: "Session management API not available", href: null },
+      { title: "Biometrics", description: "Manage biometric sign-in on supported devices.", icon: Fingerprint, status: "Not available", href: null },
+    ],
+  },
+];
+
+export default function SettingsPage() {
+  return (
+    <WorkspaceShell>
+      <PageHeading eyebrow="ACCOUNT & SECURITY" title="Profile & settings" description="Manage account preferences and review the security controls currently available in PaySplit."/>
+      <section className="card settings-profile-card" style={{ marginTop: 20 }}>
+        <span className="settings-profile-avatar"><UserRound size={22}/></span>
+        <div><small>YOUR PAYSplit ACCOUNT</small><h2>Account details</h2><p>Profile information is not yet exposed through the authenticated backend API. We will display your verified name and contact details when that endpoint is available.</p></div>
+        <span className="badge pending">PROFILE API PENDING</span>
+      </section>
+      {groups.map(group => <section className="settings-group card" key={group.title}>
+        <div className="sectiontitle"><h3>{group.title}</h3></div>
+        {group.items.map(item => {
+          const Icon = item.icon;
+          const content = <><span className="settings-item-icon"><Icon size={18}/></span><span className="settings-item-copy"><b>{item.title}</b><small>{item.description}</small><em>{item.status}</em></span>{item.href ? <ChevronRight size={17}/> : <span className="settings-unavailable">Unavailable</span>}</>;
+          return item.href ? <Link className="settings-item" href={item.href} key={item.title}>{content}</Link> : <article className="settings-item unavailable" key={item.title}>{content}</article>;
+        })}
+      </section>)}
+      <section className="card settings-actions">
+        <div><h3>Account actions</h3><p className="hint">Sign out securely from this device. Account deletion is not exposed by the current backend.</p></div>
+        <p className="settings-action-note"><LogOut size={15}/> Use the sign-out control in the top navigation to end your current session.</p>
+      </section>
+      <p className="hint" style={{ marginTop: 14 }}>The current release uses bearer-token authentication. Two-factor authentication, device/session management, password recovery and notification delivery by email or SMS are not represented as active controls because their backend workflows are not available.</p>
+    </WorkspaceShell>
+  );
 }
