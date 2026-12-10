@@ -92,7 +92,7 @@ export default function WalletsPage() {
             <div className="sectiontitle"><div><h3>{wallet.name}</h3><small className="hint">{wallet.category}</small></div><b>{money(wallet.balanceMinor)}</b></div>
             {wallet.description && <p className="hint">{wallet.description}</p>}
             {percent !== null && <><div className="sectiontitle"><small>Target progress</small><small>{percent.toFixed(1)}% · {money(wallet.targetMinor!)}</small></div><div style={{ height: 7, background: "var(--surface-muted, #e8edf2)", borderRadius: 99, overflow: "hidden" }}><div style={{ height: "100%", width: `${percent}%`, background: "var(--accent, #2764d8)", borderRadius: 99 }} /></div></>}
-            <div className="actions" style={{ marginTop: 14 }}><button className="secondary" disabled={busy} onClick={() => beginEdit(wallet)}>Edit</button><button className="secondary" disabled={busy} onClick={() => void archive(wallet)}>Archive</button></div>
+            <div className="actions" style={{ marginTop: 14 }}><a className="secondary linkbutton" href={`/wallets/${wallet.id}`}>View wallet</a><button className="secondary" disabled={busy} onClick={() => beginEdit(wallet)}>Edit</button><button className="secondary" disabled={busy} onClick={() => void archive(wallet)}>Archive</button></div>
           </article>;
         })}
       </section>
