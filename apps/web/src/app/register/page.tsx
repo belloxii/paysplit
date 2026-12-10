@@ -21,7 +21,7 @@ export default function RegisterPage() {
     try {
       const result = await registerAccount({ fullName, email, password });
       saveAccessToken(result.accessToken);
-      router.replace("/");
+      router.replace("/dashboard");
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "Unable to create your account right now.");
     } finally {
