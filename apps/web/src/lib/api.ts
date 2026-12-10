@@ -185,6 +185,18 @@ export function updateNotificationPreferences(input: Omit<NotificationPreference
 export function changePassword(input: { currentPassword: string; newPassword: string }) {
   return request<void>("/auth/change-password", { method: "POST", body: JSON.stringify(input) });
 }
+export function requestPasswordReset(email: string) {
+  return request<void>("/auth/password-reset/request", { method: "POST", body: JSON.stringify({ email }) }, false);
+}
+export function confirmPasswordReset(token: string, newPassword: string) {
+  return request<void>("/auth/password-reset/confirm", { method: "POST", body: JSON.stringify({ token, newPassword }) }, false);
+}
+export function requestEmailVerification(email: string) {
+  return request<void>("/auth/email-verification/request", { method: "POST", body: JSON.stringify({ email }) }, false);
+}
+export function confirmEmailVerification(token: string) {
+  return request<void>("/auth/email-verification/confirm", { method: "POST", body: JSON.stringify({ token }) }, false);
+}
 export function updateRule(id: string, input: {
   name: string; type: AllocationRuleType; value: number; priority: number;
   enabled: boolean; destinationType: string; destinationReference: string | null;
