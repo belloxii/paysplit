@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Circle, Fingerprint, IdCard, ShieldCheck } from "lucide-react";
-import { getCurrentKycSession, KycSession, startKycSession } from "../../lib/api";
+import { ApiError, getCurrentKycSession, KycSession, startKycSession } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -31,9 +31,17 @@ export default function KycPage() {
   const [error, setError] = useState("");
   const [widgetMessage, setWidgetMessage] = useState("");
 
-  const loadSession = useCallback(async () => {
+  const loadSession = useCallback(async (forceNew = false) => {
     setError("");
     try {
+      if (!forceNew) {
+        try {
+          setSession(await getCurrentKycSession());
+          return;
+        } catch (cause) {
+          if (!(cause instanceof ApiError && cause.status === 404)) throw cause;
+        }
+      }
       setSession(await startKycSession());
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Dojah verification is not configured.");
@@ -72,7 +80,7 @@ export default function KycPage() {
   async function restart() {
     setBusy(true);
     setWidgetMessage("");
-    await loadSession();
+    await loadSession(true);
     setBusy(false);
   }
 
