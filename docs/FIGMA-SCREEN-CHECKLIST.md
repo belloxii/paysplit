@@ -71,6 +71,6 @@
 3. Persistent dedicated salary collection account (current dynamic accounts are temporary and amount-specific).
 4. ~~Rule update/pause endpoints~~ (already existed in backend; frontend now uses PUT for edit/pause).
 5. Email/SMS notification delivery, MFA and individual device/session management remain external/unfinished. Password change and password-reset global session revocation are implemented.
-6. Wallet-level manual activity feed and richer statement formats (PDF). CSV already supports caller-selected date ranges up to 366 days.
+6. Richer statement formats (PDF). CSV already supports caller-selected date ranges up to 366 days. Wallet activity is now sourced from the ledger.
 
 **A screen is not complete from appearance alone.** The API states and relevant security/financial workflow must also pass acceptance. Visual parity remains subject to screenshot comparison against the two uploaded PDFs.
