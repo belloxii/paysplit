@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, Circle, ClipboardList, ShieldCheck, WalletCards, Landmark, Split, CalendarClock, UserRound } from "lucide-react";
+import { ArrowRight, CheckCircle2, ClipboardList, ShieldCheck, WalletCards, Landmark, Split, CalendarClock, UserRound } from "lucide-react";
 import { ApiError, AllocationRule, Beneficiary, KycSession, SalarySchedule, SavingsWallet, getBeneficiaries, getCurrentKycSession, getRules, getSalarySchedule, getSavingsWallets } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
