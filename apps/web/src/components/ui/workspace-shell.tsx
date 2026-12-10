@@ -54,6 +54,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="shell figma-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="figma-header">
         <Link className="brand" href="/dashboard">
           <span className="brandicon"><Split size={19} /></span>
@@ -85,7 +86,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         ))}
         <span className="sandbox-label">SANDBOX · TEST ENVIRONMENT</span>
       </div>
-      <main className="figma-main">
+      <main className="figma-main" id="main-content" tabIndex={-1}>
         <div className="figma-page-context"><span>Workspace</span><span aria-hidden="true">/</span><b>{title}</b></div>
         <div className="content">{children}</div>
       </main>
