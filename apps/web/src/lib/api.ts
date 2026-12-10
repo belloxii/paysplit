@@ -147,6 +147,52 @@ export function createRule(input: {
   });
 }
 
+
+export interface UserProfile {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  countryCode: string;
+  currency: string;
+  employerName: string | null;
+  createdAt: string;
+}
+export function getProfile() {
+  return request<UserProfile>("/profile");
+}
+export function updateProfile(input: {
+  fullName: string; phone: string | null; countryCode: string;
+  currency: string; employerName: string | null;
+}) {
+  return request<UserProfile>("/profile", { method: "PUT", body: JSON.stringify(input) });
+}
+export interface NotificationPreferences {
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  smsEnabled: boolean;
+  updatedAt: string;
+}
+export function getNotificationPreferences() {
+  return request<NotificationPreferences>("/notification-preferences");
+}
+export function updateNotificationPreferences(input: Omit<NotificationPreferences, "updatedAt">) {
+  return request<NotificationPreferences>("/notification-preferences", {
+    method: "PUT", body: JSON.stringify(input),
+  });
+}
+export function changePassword(input: { currentPassword: string; newPassword: string }) {
+  return request<void>("/auth/change-password", { method: "POST", body: JSON.stringify(input) });
+}
+export function updateRule(id: string, input: {
+  name: string; type: AllocationRuleType; value: number; priority: number;
+  enabled: boolean; destinationType: string; destinationReference: string | null;
+}) {
+  return request<AllocationRule>(`/rules/${encodeURIComponent(id)}`, {
+    method: "PUT", body: JSON.stringify(input),
+  });
+}
+
 export function deleteRule(id: string) {
   return request<void>(`/rules/${id}`, { method: "DELETE" });
 }
