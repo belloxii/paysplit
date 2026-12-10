@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { ArrowRight, ShieldCheck, Split } from "lucide-react";
 import { ApiError, registerAccount } from "../../lib/api";
 import { saveAccessToken } from "../../lib/auth";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -19,7 +22,7 @@ export default function RegisterPage() {
     setError("");
     setLoading(true);
     try {
-      const result = await registerAccount({ fullName, email, password });
+      const result = await registerAccount({ fullName: `${firstName.trim()} ${lastName.trim()}`.trim(), email: email.trim(), password });
       saveAccessToken(result.accessToken);
       router.replace("/dashboard");
     } catch (cause) {
@@ -30,25 +33,37 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="auth-shell">
-      <section className="auth-card">
-        <Link className="brand auth-brand" href="/"><span className="brand-icon">P</span> paysplit</Link>
-        <p className="eyebrow">GET STARTED</p>
-        <h1>Give every naira <em>a purpose.</em></h1>
-        <p className="muted">Create an account to build your first income allocation plan.</p>
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <label htmlFor="fullName">Full name</label>
-          <input id="fullName" autoComplete="name" required maxLength={120} value={fullName} onChange={event => setFullName(event.target.value)} />
-          <label htmlFor="email">Email address</label>
-          <input id="email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} />
-          <label htmlFor="password">Password</label>
-          <input id="password" type="password" autoComplete="new-password" required minLength={12} maxLength={72} value={password} onChange={event => setPassword(event.target.value)} />
-          <small>Use at least 12 characters.</small>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="primary full" disabled={loading}>{loading ? "Creating account…" : "Create account"}</button>
-        </form>
-        <p className="auth-switch">Already have an account? <Link href="/login">Sign in</Link></p>
-        <p className="auth-footnote">Demo environment · No real money movement</p>
+    <main className="auth figma-auth">
+      <aside className="authside">
+        <Link className="brand" href="/"><span className="brandicon"><Split size={19}/></span>PaySplit</Link>
+        <div className="authside-copy">
+          <small>MAKE EVERY PAYDAY COUNT</small>
+          <h1>Give every<br/><em>naira a purpose.</em></h1>
+          <p>Build a practical income plan. Organise savings wallets, set beneficiary destinations and choose how incoming funds are allocated.</p>
+          <div className="auth-trust"><ShieldCheck size={18}/><span><b>Your plan stays in your hands</b><small>Financial actions remain subject to identity and server-side checks.</small></span></div>
+        </div>
+        <div className="authside-foot"><span>Plan your money. Make payday count.</span><span>Sandbox environment · No real money movement</span></div>
+      </aside>
+      <section className="authmain">
+        <div className="authbox">
+          <small>CREATE YOUR ACCOUNT</small>
+          <h2>Get started with PaySplit</h2>
+          <p>Enter your details to create your account.</p>
+          <form onSubmit={handleSubmit}>
+            <div className="tworow">
+              <label>First name<input autoComplete="given-name" placeholder="First name" required maxLength={60} value={firstName} onChange={event => setFirstName(event.target.value)}/></label>
+              <label>Last name<input autoComplete="family-name" placeholder="Last name" required maxLength={60} value={lastName} onChange={event => setLastName(event.target.value)}/></label>
+            </div>
+            <label>Email address<input type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={event => setEmail(event.target.value)}/></label>
+            <label>Create password
+              <span className="auth-password"><input type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="At least 12 characters" required minLength={12} maxLength={72} value={password} onChange={event => setPassword(event.target.value)}/><button type="button" className="password-toggle" onClick={() => setShowPassword(value => !value)} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button></span>
+            </label>
+            <small className="hint">Use at least 12 characters. Never reuse your banking password.</small>
+            {error && <p className="error" role="alert">{error}</p>}
+            <button className="primary full" disabled={loading}>{loading ? "Creating account…" : "Create account"} <ArrowRight size={16}/></button>
+          </form>
+          <div className="authfoot">Already have an account? <Link href="/login">Sign in</Link><br/><small>Email verification is not yet available in the backend workflow; registration follows the current API response.</small></div>
+        </div>
       </section>
     </main>
   );
