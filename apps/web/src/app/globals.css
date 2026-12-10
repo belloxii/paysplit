@@ -275,3 +275,59 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .figma-auth .authfoot{line-height:2.2;margin-top:22px}
 .figma-auth .authfoot small{display:inline-block;margin-top:12px;max-width:380px;line-height:1.6;color:#9aa5b3}
 @media(max-width:760px){.figma-auth{grid-template-columns:1fr}.figma-auth .authside{min-height:250px;padding:25px 22px 30px}.figma-auth .authside-copy{margin:38px 0 24px}.figma-auth .authside h1{font-size:35px}.figma-auth .authside-copy>p{font-size:12px}.auth-trust{margin-top:20px}.authside-foot{gap:4px}.figma-auth .authmain{padding:35px 22px 55px}.figma-auth .authbox{max-width:520px;width:100%}}
+
+/* Dashboard screen composition from the desktop and mobile Figma references */
+.dashboard-salary-card{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:15px;padding:24px 26px;background:linear-gradient(115deg,#fff 48%,#eff8ff);border-color:#dceeff}
+.dashboard-salary-card>div:first-child>small{font-size:9px;font-weight:800;letter-spacing:.8px;color:#168bd5}
+.dashboard-salary-card h2{font:800 clamp(27px,3vw,36px) Manrope;margin:9px 0 4px}
+.dashboard-salary-card p{font-size:11px;color:#8290a0;margin:0}
+.dashboard-salary-meta{min-width:210px;padding:14px 16px;border-left:1px solid #dce8f1}
+.dashboard-salary-meta span,.dashboard-salary-meta b,.dashboard-salary-meta a{display:flex;align-items:center;gap:7px}
+.dashboard-salary-meta span{font-size:10px;color:#8290a0}.dashboard-salary-meta b{font:700 13px Manrope;margin:9px 0}
+.dashboard-salary-meta a{font-size:10px;font-weight:800;color:#168bd5}
+.dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:15px;margin:0 0 15px}
+.dashboard-grid>.card{min-width:0}
+.dashboard-chart-card,.dashboard-partition-card{min-height:310px}
+.cashflow-legend{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0 7px}
+.cashflow-legend span{display:flex;align-items:center;gap:7px;font-size:10px;color:#718096}
+.cashflow-legend i{width:8px;height:8px;border-radius:50%}
+.cashflow-in{background:#35a5ed}.cashflow-out{background:#172536}
+.cashflow-chart{height:180px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:12px;padding:10px 5px 0;border-bottom:1px solid #e8edf3;background:repeating-linear-gradient(to bottom,transparent 0,transparent 43px,#edf1f5 44px)}
+.cashflow-month{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.cashflow-bars{height:calc(100% - 18px);width:100%;display:flex;align-items:flex-end;justify-content:center;gap:5px}
+.cashflow-bar{display:block;width:min(24px,35%);min-height:0;border-radius:5px 5px 0 0}
+.cashflow-bar.incoming{background:linear-gradient(180deg,#55baf6,#168bd5)}
+.cashflow-bar.outgoing{background:#172536}
+.cashflow-month small{font-size:9px;color:#8290a0}
+.cashflow-scale{display:flex;justify-content:space-between;margin-top:9px;font-size:9px;color:#9aa5b3}
+.partition-summary{display:flex;align-items:center;gap:15px;padding:13px 0 16px;border-bottom:1px solid #eef1f5}
+.partition-count{width:72px;height:72px;flex-shrink:0;border-radius:16px;background:#edf7ff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#168bd5}
+.partition-count b{font:800 22px Manrope}.partition-count small{font-size:9px}
+.partition-summary>div:last-child>b{font:700 12px Manrope}.partition-summary p{font-size:10px;line-height:1.5;color:#8290a0;margin:5px 0}
+.partition-summary a,.quick-links a{display:inline-flex;align-items:center;gap:5px;color:#168bd5;font-size:10px;font-weight:800}
+.partition-rule-list{padding-top:5px}
+.partition-rule{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f5;font-size:10px}
+.partition-rule span{display:flex;align-items:center;gap:8px;color:#718096}.partition-rule i{width:7px;height:7px;border-radius:50%;background:#35a5ed}
+.partition-rule b{font:700 10px Manrope;white-space:nowrap}
+.partition-rule-list>.hint{font-size:10px}
+.dashboard-lower{grid-template-columns:1fr 1fr}
+.recent-deposit{display:flex;align-items:center;gap:11px;padding:15px 0}
+.recent-deposit-icon{width:38px;height:38px;border-radius:11px;background:#edf7ff;color:#168bd5;display:grid;place-items:center}
+.recent-deposit>div{flex:1;min-width:0}.recent-deposit b,.recent-deposit small{display:block}
+.recent-deposit b{font-size:11px}.recent-deposit small{font-size:9px;color:#8290a0;margin-top:4px}
+.recent-deposit>strong{font:700 12px Manrope;white-space:nowrap}
+.quick-links{display:flex;gap:16px;flex-wrap:wrap;padding-top:13px;border-top:1px solid #eef1f5}
+.dashboard-safety-note{line-height:1.6;margin-top:16px}
+@media(max-width:1050px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.dashboard-salary-card{align-items:stretch;flex-direction:column;padding:18px}.dashboard-salary-meta{border-left:0;border-top:1px solid #dce8f1;padding:13px 0 0}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid,.dashboard-lower{grid-template-columns:1fr}.dashboard-chart-card,.dashboard-partition-card{min-height:0}.cashflow-chart{gap:5px;height:155px}.cashflow-bars{gap:3px}.cashflow-bar{width:30%}.recent-deposit{flex-wrap:wrap}.recent-deposit>strong{margin-left:49px}}
+/* Notification inbox filters */
+.notification-filters{display:flex;gap:6px;border-bottom:1px solid #e8edf3;padding:0 0 12px;margin-bottom:4px}
+.notification-filter{border:0;background:transparent;color:#8290a0;border-radius:8px;padding:9px 13px;font-size:11px;font-weight:700}
+.notification-filter.active{background:#edf7ff;color:#168bd5}
+.notification-filter span{margin-left:5px;border-radius:20px;background:#f0f4f8;padding:3px 6px;font-size:9px}
+.notification{display:flex;align-items:flex-start;gap:16px;padding:17px 2px;border-bottom:1px solid #eef1f5}
+.notification:before{content:"";width:8px;height:8px;border-radius:50%;background:#35a5ed;margin:5px 1px 0}
+.notification.read:before{background:#dbe3eb}
+.notificationbody{flex:1;min-width:0}.notificationbody>b{font:700 12px Manrope}.notificationbody p{font-size:11px;line-height:1.5;color:#718096;margin:5px 0}.notificationbody small{font-size:9px;color:#9aa5b3}
+@media(max-width:560px){.notification{gap:10px}.notification .text-action{white-space:nowrap}.notification-filter{padding:8px 9px;font-size:10px}}
