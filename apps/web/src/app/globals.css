@@ -565,3 +565,46 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .figma-auth .authfoot small{display:block!important;max-width:520px!important;margin:10px auto 0!important;font-size:9px!important;line-height:1.6!important;color:#8996a4!important}
 .figma-auth .tworow{display:grid!important;grid-template-columns:1fr 1fr!important;gap:18px!important}
 @media(max-width:640px){.figma-header{height:58px!important;padding:0 12px!important}.figma-header .brand{font-size:16px!important}.figma-header .primary-nav{margin-left:10px!important}.figma-header .navlink{padding:0 7px!important;font-size:9px!important}.figma-header .navlink svg{display:none}.figma-header .header-actions{gap:5px!important}.figma-header .header-account{display:none!important}.figma-page-context{padding:14px 16px 0!important}.figma-main>.content{padding:18px 14px 90px!important}.figma-auth{padding:18px 12px!important}.figma-auth .authbox{padding:30px 20px 25px!important;border-radius:18px!important}.figma-auth .authbox h2{font-size:25px!important}.figma-auth .authbox form input{height:52px!important}.figma-auth .authbox .primary{height:54px!important}.figma-auth .tworow{grid-template-columns:1fr!important;gap:14px!important}.figma-bottomnav{display:flex!important}}
+
+
+/* Detail polish for authenticated flows */
+.auth-forgot-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:-3px;font-size:10px;color:#8a97a5}
+.auth-forgot-row a{color:#2da8f0;font-weight:700;text-decoration:none}
+.auth-forgot-row a:hover{text-decoration:underline;text-underline-offset:3px}
+.figma-auth .authbox .error{margin:0!important;padding:12px 14px!important;border-radius:9px!important;font-size:11px!important}
+.figma-auth .authbox .hint{font-size:10px!important;color:#8492a0!important;line-height:1.5!important}
+.figma-auth .authbox .tworow label{min-width:0}
+.figma-auth .authbox .authfoot{border-top:1px solid #edf0f3;padding-top:20px;margin-top:24px!important}
+.dashboard-salary-card{background:linear-gradient(112deg,#071a2a 0%,#0c3857 60%,#12679a 100%)!important;border:0!important;color:#fff!important;box-shadow:0 15px 36px #0b34501c!important;overflow:hidden;position:relative}
+.dashboard-salary-card:after{content:"";position:absolute;width:360px;height:260px;right:-100px;top:-120px;border-radius:50%;background:radial-gradient(circle,#2da8f055,transparent 68%);pointer-events:none}
+.dashboard-salary-card>div{position:relative;z-index:1}
+.dashboard-salary-card small,.dashboard-salary-card p{color:#c4d7e5!important}
+.dashboard-salary-card h2{color:#fff!important}
+.dashboard-salary-meta{border-left-color:#ffffff30!important}
+.dashboard-salary-meta b{color:#fff!important}
+.dashboard-salary-meta a{color:#83d0ff!important}
+.dashboard-stats .card,.dashboard-stats .stat{box-shadow:0 4px 16px #17253608}
+.content:has(.onboarding-progress-card){display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.28fr);gap:15px;align-items:start}
+.content:has(.onboarding-progress-card)>.pagehead,.content:has(.onboarding-progress-card)>.page-heading,.content:has(.onboarding-progress-card)>.feedback{grid-column:1/-1}
+.content:has(.onboarding-progress-card)>.onboarding-progress-card{grid-column:1/-1;margin-top:0!important}
+.content:has(.onboarding-progress-card)>.onboarding-stages{grid-column:1;grid-row:auto}
+.content:has(.onboarding-progress-card)>.onboarding-checklist{grid-column:2;grid-row:3}
+.onboarding-progress-card{border-radius:16px!important;padding:22px!important;background:linear-gradient(145deg,#eff8ff,#fff)!important;border-color:#dceeff!important}
+.onboarding-progress-head{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.onboarding-progress-head small{font-size:9px;font-weight:800;letter-spacing:.8px;color:#168bd5}
+.onboarding-progress-head h2{font:700 17px Manrope;margin:7px 0 0}
+.onboarding-progress-head>b{font:800 26px Manrope;color:#168bd5}
+.onboarding-progress{height:7px;background:#dceaf5;border-radius:20px;overflow:hidden;margin:16px 0 10px}
+.onboarding-progress span{display:block;height:100%;background:linear-gradient(90deg,#35a5ed,#168bd5);border-radius:20px}
+.onboarding-progress-card>.hint{font-size:10px;line-height:1.6}
+.onboarding-stages,.onboarding-checklist{border-radius:16px!important;padding:21px!important}
+.onboarding-step{display:flex;align-items:flex-start;gap:12px;padding:17px 0;border-top:1px solid #edf1f5}
+.onboarding-step-icon{width:36px;height:36px;border-radius:11px;background:#edf7ff;color:#168bd5;display:grid;place-items:center;flex-shrink:0}
+.onboarding-step.complete .onboarding-step-icon{background:#eaf8f1;color:#168b58}
+.onboarding-step-copy{flex:1;min-width:0}
+.onboarding-step-copy>small{display:block;font-size:8px;letter-spacing:.8px;color:#98a4b2;font-weight:800}
+.onboarding-step-copy>b{display:block;font:700 11px Manrope;margin:5px 0}
+.onboarding-step-copy>p{font-size:10px;line-height:1.5;color:#8290a0;margin:0 0 6px}
+.onboarding-step-copy>span{font-size:9px;color:#168bd5;font-weight:700}
+.onboarding-step-action{display:inline-flex;align-items:center;gap:5px;color:#168bd5;font-size:10px;font-weight:800;white-space:nowrap}
+@media(max-width:760px){.content:has(.onboarding-progress-card){display:block}.content:has(.onboarding-progress-card)>.onboarding-progress-card,.content:has(.onboarding-progress-card)>.onboarding-stages,.content:has(.onboarding-progress-card)>.onboarding-checklist{margin-top:14px!important}.onboarding-stages,.onboarding-checklist{padding:16px!important}.onboarding-step{gap:9px}.onboarding-step-action{font-size:9px}}
