@@ -1,30 +1,174 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDownToLine, CalendarDays, Wallet, Split, LockKeyhole } from "lucide-react";
-import { ApiError, AllocationRule, Deposit, WalletAccount, getDeposits, getRules, getWallets } from "../../lib/api";
+import { ArrowDownToLine, ArrowUpRight, CalendarDays, LockKeyhole, Split, Wallet } from "lucide-react";
+import { ApiError, AllocationRule, Deposit, SalarySchedule, Transfer, WalletAccount, getDeposits, getRules, getSalarySchedule, getTransfers, getWallets } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 import { StatCard } from "../../components/dashboard/stat-card";
-const money=(minor:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(minor/100);
-const when=(value:string)=>new Intl.DateTimeFormat("en-NG",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
-export default function DashboardPage(){
- const [rules,setRules]=useState<AllocationRule[]>([]),[deposits,setDeposits]=useState<Deposit[]>([]),[wallets,setWallets]=useState<WalletAccount[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
- useEffect(()=>{if(!getAccessToken())return;let active=true;Promise.all([getRules(),getDeposits(),getWallets()]).then(([r,d,w])=>{if(active){setRules(r);setDeposits(d);setWallets(w)}}).catch(e=>{if(!active)return;if(e instanceof ApiError&&e.status===401)clearAccessToken();setError(e instanceof Error?e.message:"Unable to load dashboard data.")}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);
- const deposited=deposits.reduce((s,d)=>s+d.amountMinor,0),allocated=deposits.reduce((s,d)=>s+d.totalAllocatedMinor,0),remainder=deposits.reduce((s,d)=>s+d.remainingMinor,0),available=wallets.find(w=>w.type==="AVAILABLE")?.balanceMinor??0,savings=wallets.filter(w=>w.type==="SAVINGS").reduce((s,w)=>s+w.balanceMinor,0),pendingPayouts=wallets.find(w=>w.type==="PAYOUT_HOLD")?.balanceMinor??0,latest=deposits[0],totalWallets=available+savings+pendingPayouts,availablePct=totalWallets?available/totalWallets*100:0,savingsPct=totalWallets?savings/totalWallets*100:0;
- return <WorkspaceShell><PageHeading eyebrow="YOUR PAYSplit WORKSPACE" title="Your money, with a plan." description="A live view of the allocation rules and deposit records on your account." action={<Link className="primary" href="/deposits">＋ Add funds</Link>}/>{error&&<p className="error" role="alert">{error}</p>}
- <div className="stats"><StatCard label="Available wallet" value={money(available)} note="Verified funds available for use" Icon={Wallet}/><StatCard label="Savings wallets" value={money(savings)} note="Funds assigned to savings rules" Icon={Split}/><StatCard label="Pending payouts" value={money(pendingPayouts)} note="Ring-fenced for beneficiary transfers" Icon={LockKeyhole}/><StatCard label="Recorded deposits" value={money(deposited)} note={`${deposits.length} events · includes simulations`} Icon={ArrowDownToLine}/><StatCard label="Active allocation rules" value={String(rules.filter(r=>r.enabled).length)} note={`${rules.length} total rules configured`} Icon={CalendarDays}/></div>
- <section className="card wallet-distribution" aria-labelledby="wallet-distribution-title">
-  <div className="sectiontitle"><div><h3 id="wallet-distribution-title">Wallet balance distribution</h3><p className="hint">Current balances returned by your wallet accounts. This is not a salary forecast or a completed split.</p></div><Link href="/destinations">View destinations</Link></div>
-  {loading?<p className="hint">Loading wallet balances…</p>:totalWallets===0?<div className="empty">Your verified wallet balances will appear here after funds are received.</div>:<div className="wallet-distribution-body">
-   <div className="wallet-donut" role="img" aria-label={`Wallet balances: Available ${money(available)}, Savings ${money(savings)}, Pending payouts ${money(pendingPayouts)}`} style={{background:`conic-gradient(#35a5ed 0 ${availablePct}%, #172536 ${availablePct}% ${availablePct+savingsPct}%, #dce6ef ${availablePct+savingsPct}% 100%)`}}><div><small>Total wallet balances</small><b>{money(totalWallets)}</b></div></div>
-   <div className="wallet-legend"><div><i className="available-dot"/><span>Available</span><b>{money(available)}</b></div><div><i className="savings-dot"/><span>Savings wallets</span><b>{money(savings)}</b></div><div><i className="pending-dot"/><span>Pending payouts</span><b>{money(pendingPayouts)}</b></div></div>
-  </div>}
- </section>
- <div className="twocol"><section className="card balancecard"><small>PAYDAY PLANNING</small><h2>{rules.length?"Your rules are ready.":"Start with your first rule."}</h2><p>{rules.length?"Preview how an incoming amount would be distributed using your current allocation rules.":"Create allocation rules to organise an income amount before recording a test deposit."}</p><div className="actions"><Link className="primary linkbutton" href="/allocations">Manage allocations</Link><Link className="secondary linkbutton" href="/deposits">View deposits</Link><Link className="secondary linkbutton" href="/transfers">Send money</Link></div></section>
- <section className="card"><div className="sectiontitle"><h3>Latest deposit record</h3><Link href="/deposits">See deposits</Link></div>{loading?<p className="hint">Loading account data…</p>:latest?<><h2 style={{fontFamily:"Manrope",margin:"8px 0"}}>{money(latest.amountMinor)}</h2><p className="hint">{when(latest.receivedAt)}</p><span className="badge pending">{latest.source==="SIMULATED"?"SIMULATED":"FLUTTERWAVE"} · {latest.status}</span><div className="allocation"><div><b>Allocated</b><small className="subline">{money(latest.totalAllocatedMinor)}</small></div><strong>{money(latest.remainingMinor)} remainder</strong></div></>:<div className="empty">No deposits have been recorded yet.</div>}</section></div>
- <section className="card"><div className="sectiontitle"><h3>Allocation rules</h3><Link href="/allocations">Manage rules</Link></div>{loading?<p className="hint">Loading rules…</p>:rules.length?rules.map((r,i)=><div className="allocation" key={r.id}><i style={{background:i%2?"#172536":"#35a5ed"}}/><div className="allocationbody"><b>{r.name}</b><small>{r.type==="FIXED"?"Fixed amount":"Percentage of income"} · {r.enabled?"Enabled":"Disabled"}</small></div><strong>{r.type==="FIXED"?money(r.value):`${(r.value/100).toFixed(2)}%`}</strong></div>):<div className="empty">No allocation rules yet. <Link href="/allocations">Create your first rule.</Link></div>}</section>
- <section className="card" style={{marginTop:16}}><div className="sectiontitle"><h3>Recent deposit activity</h3><Link href="/transactions">View all</Link></div>{loading?<p className="hint">Loading activity…</p>:deposits.length?<div className="tablewrap"><table><thead><tr><th>Reference</th><th>Received</th><th>Amount</th><th>Allocated</th><th>Status</th></tr></thead><tbody>{deposits.slice(0,5).map(d=><tr key={d.id}><td><b>{d.id.slice(0,8)}</b></td><td>{when(d.receivedAt)}</td><td>{money(d.amountMinor)}</td><td>{money(d.totalAllocatedMinor)}</td><td><span className="badge pending">{d.status}</span></td></tr>)}</tbody></table></div>:<div className="empty">Your deposit activity will appear here after a test deposit is recorded.</div>}</section>
- <p className="hint" style={{marginTop:18}}>Wallet balances include only server-verified Flutterwave deposits. Simulations appear in history but do not increase wallet balances. Beneficiary payout amounts are ring-fenced in Pending payouts and released through Flutterwave after identity verification is approved.</p></WorkspaceShell>
+
+const money = (minor: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(minor / 100);
+const when = (value: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+const shortMonth = (value: Date) => new Intl.DateTimeFormat("en-NG", { month: "short" }).format(value);
+const successful = (status: string) => status.toUpperCase().includes("SUCCESS");
+
+type MonthFlow = { key: string; label: string; incoming: number; outgoing: number };
+
+export default function DashboardPage() {
+  const [rules, setRules] = useState<AllocationRule[]>([]);
+  const [deposits, setDeposits] = useState<Deposit[]>([]);
+  const [transfers, setTransfers] = useState<Transfer[]>([]);
+  const [wallets, setWallets] = useState<WalletAccount[]>([]);
+  const [schedule, setSchedule] = useState<SalarySchedule | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!getAccessToken()) return;
+    let active = true;
+    Promise.all([getRules(), getDeposits(), getWallets(), getTransfers(), getSalarySchedule()])
+      .then(([ruleData, depositData, walletData, transferData, salaryData]) => {
+        if (active) {
+          setRules(ruleData);
+          setDeposits(depositData);
+          setWallets(walletData);
+          setTransfers(transferData);
+          setSchedule(salaryData);
+        }
+      })
+      .catch(cause => {
+        if (!active) return;
+        if (cause instanceof ApiError && cause.status === 401) clearAccessToken();
+        setError(cause instanceof Error ? cause.message : "Unable to load dashboard data.");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const verifiedDeposits = deposits.filter(deposit => deposit.source !== "SIMULATED");
+  const successfulDeposits = verifiedDeposits.filter(deposit => successful(deposit.status));
+  const successfulTransfers = transfers.filter(transfer => successful(transfer.status));
+  const deposited = successfulDeposits.reduce((sum, item) => sum + item.amountMinor, 0);
+  const allocated = successfulDeposits.reduce((sum, item) => sum + item.totalAllocatedMinor, 0);
+  const available = wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0;
+  const savings = wallets.filter(wallet => wallet.type === "SAVINGS").reduce((sum, wallet) => sum + wallet.balanceMinor, 0);
+  const pendingPayouts = wallets.find(wallet => wallet.type === "PAYOUT_HOLD")?.balanceMinor ?? 0;
+  const totalWallets = available + savings + pendingPayouts;
+  const latest = deposits[0];
+  const activeRules = rules.filter(rule => rule.enabled);
+
+  const monthlyFlow = useMemo<MonthFlow[]>(() => {
+    const now = new Date();
+    const months = Array.from({ length: 6 }, (_, index) => new Date(now.getFullYear(), now.getMonth() - 5 + index, 1));
+    return months.map(month => {
+      const key = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`;
+      const incoming = successfulDeposits.filter(item => {
+        const date = new Date(item.receivedAt);
+        return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
+      }).reduce((sum, item) => sum + item.amountMinor, 0);
+      const outgoing = successfulTransfers.filter(item => {
+        const date = new Date(item.createdAt);
+        return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
+      }).reduce((sum, item) => sum + item.amountMinor, 0);
+      return { key, label: shortMonth(month), incoming, outgoing };
+    });
+  }, [successfulDeposits, successfulTransfers]);
+
+  const chartMax = Math.max(1, ...monthlyFlow.flatMap(item => [item.incoming, item.outgoing]));
+  const availablePct = totalWallets ? available / totalWallets * 100 : 0;
+  const savingsPct = totalWallets ? savings / totalWallets * 100 : 0;
+  const nextPayday = schedule?.active && schedule.nextPayDate
+    ? new Intl.DateTimeFormat("en-NG", { dateStyle: "medium" }).format(new Date(schedule.nextPayDate + "T12:00:00"))
+    : "Not configured";
+
+  return (
+    <WorkspaceShell>
+      <PageHeading
+        eyebrow="YOUR PAYSplit WORKSPACE"
+        title="Good to see you."
+        description="A live overview of your verified deposits, wallet balances and allocation plan."
+        action={<Link className="primary linkbutton" href="/deposits"><ArrowDownToLine size={16}/> Add funds</Link>}
+      />
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <section className="dashboard-salary-card card">
+        <div>
+          <small>AVAILABLE WALLET BALANCE</small>
+          <h2>{loading ? "Loading…" : money(available)}</h2>
+          <p>Funds currently available in your PaySplit wallet.</p>
+        </div>
+        <div className="dashboard-salary-meta">
+          <span><CalendarDays size={16}/> Next expected payday</span>
+          <b>{nextPayday}</b>
+          <Link href="/salary">Manage salary schedule <ArrowUpRight size={14}/></Link>
+        </div>
+      </section>
+
+      <div className="stats dashboard-stats">
+        <StatCard label="Verified income received" value={loading ? "—" : money(deposited)} note="Excludes simulated test deposits" Icon={ArrowDownToLine}/>
+        <StatCard label="Allocated from verified income" value={loading ? "—" : money(allocated)} note="Recorded allocations on verified deposits" Icon={Split}/>
+        <StatCard label="Total wallet balances" value={loading ? "—" : money(totalWallets)} note="Available, savings and pending payout funds" Icon={Wallet}/>
+        <StatCard label="Active split rules" value={loading ? "—" : String(activeRules.length)} note={`${rules.length} rules configured in total`} Icon={LockKeyhole}/>
+      </div>
+
+      <div className="dashboard-grid">
+        <section className="card dashboard-chart-card">
+          <div className="sectiontitle">
+            <div><h3>Income & payout cash flow</h3><p className="hint">Successful records from the last six calendar months.</p></div>
+            <Link href="/transactions">View ledger</Link>
+          </div>
+          {loading ? <div className="empty">Loading cash-flow history…</div> : monthlyFlow.every(item => item.incoming === 0 && item.outgoing === 0) ? <div className="empty">Your cash-flow chart will appear when verified deposits or successful payouts are recorded.</div> : <>
+            <div className="cashflow-legend"><span><i className="cashflow-in"/> Verified income</span><span><i className="cashflow-out"/> Successful payouts</span></div>
+            <div className="cashflow-chart" role="img" aria-label="Bar chart of successful verified income and payouts for the last six months">
+              {monthlyFlow.map(month => <div className="cashflow-month" key={month.key}>
+                <div className="cashflow-bars">
+                  <span className="cashflow-bar incoming" title={`Verified income: ${money(month.incoming)}`} style={{ height: `${Math.max(month.incoming ? 3 : 0, month.incoming / chartMax * 100)}%` }}/>
+                  <span className="cashflow-bar outgoing" title={`Successful payouts: ${money(month.outgoing)}`} style={{ height: `${Math.max(month.outgoing ? 3 : 0, month.outgoing / chartMax * 100)}%` }}/>
+                </div>
+                <small>{month.label}</small>
+              </div>)}
+            </div>
+            <div className="cashflow-scale"><span>{money(chartMax)}</span><span>Amounts shown in NGN</span></div>
+          </>}
+        </section>
+
+        <section className="card dashboard-partition-card">
+          <div className="sectiontitle"><div><h3>Salary partition</h3><p className="hint">Your configured destinations and allocation methods.</p></div><Link href="/allocations">Edit rules</Link></div>
+          <div className="partition-summary">
+            <div className="partition-ring" style={{ background: `conic-gradient(#35a5ed 0 72%, #eaf0f5 72% 100%)` }}><div><b>{activeRules.length}</b><small>Active rules</small></div></div>
+            <div><b>{activeRules.length ? "Plan configured" : "No active plan yet"}</b><p>{activeRules.length ? "Incoming funds are evaluated against your enabled rules." : "Add a wallet or beneficiary rule to begin."}</p><Link href="/allocations">Manage salary rules <ArrowUpRight size={14}/></Link></div>
+          </div>
+          <div className="partition-rule-list">
+            {activeRules.slice(0, 4).map(rule => <div className="partition-rule" key={rule.id}><span><i/>{rule.name}</span><b>{rule.type === "FIXED" ? money(rule.value) : `${(rule.value / 100).toFixed(2)}%`}</b></div>)}
+            {!activeRules.length && <p className="hint">No active rules to display.</p>}
+          </div>
+          <p className="hint">The ring represents a visual summary of configured rule count, not a percentage of salary allocated. No salary forecast is inferred.</p>
+        </section>
+      </div>
+
+      <div className="dashboard-grid dashboard-lower">
+        <section className="card">
+          <div className="sectiontitle"><h3>Wallet balance distribution</h3><Link href="/destinations">View destinations</Link></div>
+          {loading ? <p className="hint">Loading wallet balances…</p> : totalWallets === 0 ? <div className="empty">Verified wallet balances will appear here after funds are received.</div> : <div className="wallet-distribution-body">
+            <div className="wallet-donut" role="img" aria-label={`Available ${money(available)}, savings ${money(savings)}, pending payouts ${money(pendingPayouts)}`} style={{ background: `conic-gradient(#35a5ed 0 ${availablePct}%, #172536 ${availablePct}% ${availablePct + savingsPct}%, #dce6ef ${availablePct + savingsPct}% 100%)` }}><div><small>Total balances</small><b>{money(totalWallets)}</b></div></div>
+            <div className="wallet-legend"><div><i className="available-dot"/><span>Available</span><b>{money(available)}</b></div><div><i className="savings-dot"/><span>Savings wallets</span><b>{money(savings)}</b></div><div><i className="pending-dot"/><span>Pending payouts</span><b>{money(pendingPayouts)}</b></div></div>
+          </div>}
+        </section>
+
+        <section className="card">
+          <div className="sectiontitle"><h3>Recent activity</h3><Link href="/transactions">View all</Link></div>
+          {loading ? <p className="hint">Loading recent activity…</p> : latest ? <div className="recent-deposit">
+            <span className="recent-deposit-icon"><ArrowDownToLine size={18}/></span>
+            <div><b>{latest.source === "SIMULATED" ? "Simulated test deposit" : "Incoming deposit"}</b><small>{when(latest.receivedAt)} · {latest.status}</small></div>
+            <strong>{money(latest.amountMinor)}</strong>
+          </div> : <div className="empty">No deposit activity yet.</div>}
+          <div className="quick-links"><Link href="/allocations">Split rules <ArrowUpRight size={14}/></Link><Link href="/onboarding">Setup checklist <ArrowUpRight size={14}/></Link></div>
+        </section>
+      </div>
+
+      <p className="hint dashboard-safety-note">Only verified Flutterwave deposits are counted as income. Simulated deposits remain labelled test records and never increase balances. Pending payouts remain ring-fenced; external transfers are subject to approved KYC and server-side payout controls.</p>
+    </WorkspaceShell>
+  );
 }
