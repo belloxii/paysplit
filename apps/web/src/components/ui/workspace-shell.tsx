@@ -97,7 +97,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             aria-current={pathname === href ? "page" : undefined}
             className={pathname === href || (href === "/destinations" && (pathname === "/wallets" || pathname === "/recipients")) ? "active" : ""}
           >
-            <Icon size={19} /><small>{label}</small>
+            <Icon size={19} /><small>{href === "/dashboard" ? "Home" : href === "/transactions" ? "History" : href === "/destinations" ? "Destination" : label}</small>
           </Link>
         ))}
       </nav>
