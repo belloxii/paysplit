@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDownToLine, ArrowUpRight, CalendarDays, Download, Split, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpRight, Download, Split, Wallet } from "lucide-react";
 import { ApiError, Deposit, Transfer, AllocationRule, WalletAccount, SalaryCycle, getDeposits, getTransfers, getRules, getWallets, getSalaryCycles, downloadWalletStatement } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
@@ -62,7 +62,7 @@ export default function AnalyticsPage() {
     <PageHeading eyebrow="FINANCIAL INSIGHTS" title="Analytics" description="A view of verified income, completed payouts, wallet balances and salary-cycle activity." action={<Link className="secondary linkbutton" href="/transactions">View ledger <ArrowUpRight size={15}/></Link>}/>
     {error && <p className="error" role="alert">{error}</p>}
     <div className="stats" style={{ marginTop: 20 }}>
-      <article className="stat-card"><small>VERIFIED INFLOW</small><strong>{loading ? "—" : money(income)}</strong><span><ArrowDownToLine size={14}/> Confirmed deposits only</span></article>
+      <article className="card stat"><small>VERIFIED INFLOW</small><strong>{loading ? "—" : money(income)}</strong><span><ArrowDownToLine size={14}/> Confirmed deposits only</span></article>
       <article className="stat-card"><small>ALLOCATED FROM INCOME</small><strong>{loading ? "—" : money(allocated)}</strong><span><Split size={14}/> Recorded deposit allocations</span></article>
       <article className="stat-card"><small>SUCCESSFUL PAYOUTS</small><strong>{loading ? "—" : money(payouts)}</strong><span><ArrowUpRight size={14}/> Completed transfer records</span></article>
       <article className="stat-card"><small>WALLET BALANCES</small><strong>{loading ? "—" : money(balance)}</strong><span><Wallet size={14}/> Current API-reported balances</span></article>
