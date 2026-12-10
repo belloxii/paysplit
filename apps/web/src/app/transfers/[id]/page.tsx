@@ -49,7 +49,7 @@ export default function TransferDetailPage() {
       {loading ? <div className="card empty">Loading transfer details…</div> : !transfer ? <section className="card empty">Transfer not found. <Link href="/transactions">Return to transactions</Link>.</section> : <>
         <section className="transfer-detail-hero card">
           <span className="transfer-detail-icon">{transfer.status === "SUCCESSFUL" ? <CheckCircle2 size={21}/> : <Clock3 size={21}/>}</span>
-          <small>TOTAL DISBURSED AMOUNT</small>
+          <small>{transfer.status === "SUCCESSFUL" ? "TOTAL DISBURSED AMOUNT" : "TRANSFER AMOUNT"}</small>
           <strong>{money(transfer.amountMinor)}</strong>
           <span className={statusClass(transfer.status)}>{transfer.status.replaceAll("_", " ")}</span>
           <p>{transfer.status === "SUCCESSFUL" ? "The provider reported a successful payout." : transfer.status === "FAILED" ? "The provider reported that this payout failed. Check your wallet ledger for the corresponding release or refund." : "This payout is not yet confirmed as successful. Funds may remain reserved while PaySplit waits for provider confirmation or reconciliation."}</p>
