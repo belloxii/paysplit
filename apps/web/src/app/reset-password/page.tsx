@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Split } from "lucide-react";
 import { ApiError, confirmPasswordReset } from "../../lib/api";
 
 export default function ResetPasswordPage() {
-  const router=useRouter(); const params=useSearchParams(); const token=params.get("token")??"";
+  const router=useRouter(); const [token,setToken]=useState("");
+  useEffect(()=>{ setToken(new URLSearchParams(window.location.search).get("token")??""); },[]);
   const [password,setPassword]=useState(""); const [confirm,setConfirm]=useState("");
   const [busy,setBusy]=useState(false); const [error,setError]=useState("");
   async function submit(e:FormEvent<HTMLFormElement>) {

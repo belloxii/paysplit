@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { FormEvent, useEffect, useState } from "react";
 import { ArrowRight, Split } from "lucide-react";
 import { ApiError, confirmEmailVerification, requestEmailVerification } from "../../lib/api";
 
 export default function VerifyEmailPage() {
- const params=useSearchParams(); const token=params.get("token")??"";
+ const [token,setToken]=useState("");
+ useEffect(()=>{setToken(new URLSearchParams(window.location.search).get("token")??"")},[]);
  const [email,setEmail]=useState(""); const [busy,setBusy]=useState(false); const [done,setDone]=useState(false); const [error,setError]=useState("");
  async function request(e:FormEvent<HTMLFormElement>){e.preventDefault();setError("");setBusy(true);try{await requestEmailVerification(email.trim());setDone(true)}catch(cause){setError(cause instanceof ApiError?cause.message:"Unable to send verification email.")}finally{setBusy(false)}}
  async function confirm(){setError("");setBusy(true);try{await confirmEmailVerification(token);setDone(true)}catch(cause){setError(cause instanceof ApiError?cause.message:"This verification link is invalid or expired.")}finally{setBusy(false)}}
