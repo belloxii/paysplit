@@ -608,3 +608,7 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .onboarding-step-copy>span{font-size:9px;color:#168bd5;font-weight:700}
 .onboarding-step-action{display:inline-flex;align-items:center;gap:5px;color:#168bd5;font-size:10px;font-weight:800;white-space:nowrap}
 @media(max-width:760px){.content:has(.onboarding-progress-card){display:block}.content:has(.onboarding-progress-card)>.onboarding-progress-card,.content:has(.onboarding-progress-card)>.onboarding-stages,.content:has(.onboarding-progress-card)>.onboarding-checklist{margin-top:14px!important}.onboarding-stages,.onboarding-checklist{padding:16px!important}.onboarding-step{gap:9px}.onboarding-step-action{font-size:9px}}
+
+.content:has(.onboarding-progress-card)>.onboarding-stages.onboarding-checklist{grid-column:1!important}
+.content:has(.onboarding-progress-card)>.onboarding-checklist:not(.onboarding-stages){grid-column:2!important}
+@media(max-width:760px){.content:has(.onboarding-progress-card)>.onboarding-stages.onboarding-checklist,.content:has(.onboarding-progress-card)>.onboarding-checklist:not(.onboarding-stages){grid-column:1!important}}
