@@ -83,8 +83,8 @@ export default function SettingsPage() {
       {loading ? <div className="card empty" style={{marginTop:20}}>Loading your account settings…</div> : <>
         <section className="card settings-profile-card" style={{marginTop:20}}>
           <span className="settings-profile-avatar"><UserRound size={22}/></span>
-          <div><small>YOUR PAYSplit ACCOUNT</small><h2>{profile?.fullName}</h2><p>{profile?.email} · {profile?.emailVerified ? "Email verified" : "Email not verified"}</p></div>
-          <span className={profile?.emailVerified ? "badge success" : "badge pending"}>{profile?.emailVerified ? "VERIFIED" : "UNVERIFIED"}</span>
+          <div><small>YOUR PAYSplit ACCOUNT</small><h2>{profile?.fullName}</h2><p>{profile?.email} · Email verification is not yet configured</p></div>
+          <span className="badge pending">EMAIL VERIFICATION PENDING</span>
         </section>
 
         <section className="settings-group card">
