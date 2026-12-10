@@ -45,12 +45,12 @@
 | BEN-01 | Beneficiary list | Bank, masked account, name, search and empty state | /recipients lists and filters verified beneficiaries | Implemented; screenshot QA pending |
 | BEN-02 | Add beneficiary | Bank directory, resolution and confirmation | /recipients has bank lookup, account resolution, save confirmation and KYC approval gate | Implemented; screenshot QA pending |
 | RULE-01 | Split rules overview | Salary baseline, progress, remainder, destination breakdown and ordered rules | /allocations has all/active/paused views, rule priorities and destination mix | Partial; salary baseline and allocation progress are not exposed by API |
-| RULE-02 | Create/edit rule | Name, priority, fixed/percentage, destination and enabled state | Create/delete and priority are supported; update/pause API not confirmed | Partial; no fake edit/pause controls |
+| RULE-02 | Create/edit rule | Name, priority, fixed/percentage, destination and enabled state | Create, edit, pause/reactivate and delete are wired to the existing authenticated API | Implemented; sandbox regression pending |
 | RULE-03 | Rule execution | Manual preview/result and automatic deposit allocation | Manual savings allocation and deposit-driven allocation APIs remain connected | Implemented for supported flows; sandbox regression pending |
-| PROF-01 | Profile | Verified personal/contact details | /settings provides a Figma-aligned profile/settings layout but profile API is not available | Blocked on profile API |
+| PROF-01 | Profile | Personal/contact details | /settings reads and updates name, phone, country, currency and employer through the authenticated profile API | Implemented; API PR #9 pending merge |
 | PROF-02 | Account details | Assigned collection account and salary source | Temporary collection account warning and link shown; permanent dedicated account is unavailable | Blocked on provider/backend capability |
-| SET-01 | Preferences | Notification and account settings | /settings lists available in-app notifications and identifies unavailable preferences | Partial; no preferences API |
-| SET-02 | Security | Password, MFA, devices and biometrics | /settings clearly identifies unavailable backend controls | Blocked on backend security endpoints |
+| SET-01 | Preferences | Notification and account settings | /settings persists in-app, email and SMS preference flags through the authenticated preferences API; delivery availability is clearly disclosed | Implemented for preference storage; email/SMS delivery not connected |
+| SET-02 | Security | Password, MFA, devices and biometrics | /settings supports current-password-verified password change; backend revokes all prior bearer sessions. MFA and per-device session listing remain unavailable | Partial; password change implemented, MFA/device management blocked |
 | NOT-01 | Notifications | All/Unread/Read, read state and empty states | /notifications provides filters and API-backed mark-read action | Implemented; screenshot QA pending |
 | ADMIN-01 | Admin | Restricted operations, audit and reconciliation | /admin and /admin/payments remain separate from customer navigation | Existing functionality retained; role/sandbox QA pending |
 
@@ -68,8 +68,8 @@
 1. Email verification and password recovery.
 2. Profile basics and employer/payroll profile data.
 3. Persistent dedicated salary collection account (current dynamic accounts are temporary and amount-specific).
-4. Rule update/pause endpoints.
-5. Notification preference, email/SMS delivery and security/session endpoints.
-6. Wallet-level manual activity feed and richer statement formats/date-range support.
+4. ~~Rule update/pause endpoints~~ (already existed in backend; frontend now uses PUT for edit/pause).
+5. Email verification/password reset, email/SMS delivery, MFA and individual device/session management. Password change and global session revocation are implemented.
+6. Wallet-level manual activity feed and richer statement formats (PDF). CSV already supports caller-selected date ranges up to 366 days.
 
 **A screen is not complete from appearance alone.** The API states and relevant security/financial workflow must also pass acceptance. Visual parity remains subject to screenshot comparison against the two uploaded PDFs.
