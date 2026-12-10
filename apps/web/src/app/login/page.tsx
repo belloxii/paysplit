@@ -20,7 +20,7 @@ export default function LoginPage() {
     try {
       const result = await loginAccount({ email, password });
       saveAccessToken(result.accessToken);
-      router.replace("/");
+      router.replace("/dashboard");
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "Unable to sign in right now.");
     } finally {
