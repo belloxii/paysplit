@@ -357,6 +357,21 @@ export function getSavingsWallets() {
   return request<SavingsWallet[]>("/savings-wallets");
 }
 
+export interface WalletActivity {
+  id: string;
+  entryType: "CREDIT" | "DEBIT";
+  amountMinor: number;
+  currency: string;
+  referenceType: string;
+  referenceId: string;
+  description: string;
+  createdAt: string;
+}
+
+export function getSavingsWalletActivity(walletId: string) {
+  return request<WalletActivity[]>(`/savings-wallets/${encodeURIComponent(walletId)}/activity`);
+}
+
 export function createSavingsWallet(input: { name: string; category: SavingsWallet["category"]; targetMinor: number | null; description: string | null }) {
   return request<SavingsWallet>("/savings-wallets", { method: "POST", body: JSON.stringify(input) });
 }
