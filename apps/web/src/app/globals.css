@@ -247,3 +247,31 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .onboarding-step.complete .onboarding-step-copy>span{color:#168b58}
 .onboarding-step-action{display:inline-flex;align-items:center;gap:6px;color:#168bd5;font-size:10px;font-weight:800;white-space:nowrap}
 @media(max-width:560px){.onboarding-checklist{padding:0 13px}.onboarding-step{gap:10px}.onboarding-step-icon{width:36px;height:36px}.onboarding-step-action{font-size:9px}.onboarding-step-copy p{line-height:1.45}}
+
+/* Figma authentication screens */
+.figma-auth{min-height:100vh;grid-template-columns:minmax(320px,0.92fr) minmax(420px,1.08fr);background:#fff}
+.figma-auth .authside{padding:clamp(28px,5vw,76px);background:linear-gradient(145deg,#092b49 0%,#0e4770 55%,#168bd5 100%);position:relative;overflow:hidden}
+.figma-auth .authside:after{content:"";position:absolute;width:480px;height:480px;border:1px solid #ffffff18;border-radius:50%;right:-210px;top:20%;box-shadow:0 0 0 55px #ffffff08,0 0 0 110px #ffffff06;pointer-events:none}
+.figma-auth .authside .brand{color:#fff;font-size:22px;position:relative;z-index:1}
+.figma-auth .authside-copy{position:relative;z-index:1;max-width:510px}
+.figma-auth .authside-copy>small{color:#9bd9ff;font-size:10px;font-weight:800;letter-spacing:1.3px}
+.figma-auth .authside h1{font-size:clamp(34px,4.2vw,56px);line-height:1.12;margin:17px 0;letter-spacing:-1.8px}
+.figma-auth .authside h1 em{font-style:normal;color:#7ed0ff}
+.figma-auth .authside-copy>p{font-size:14px;max-width:420px;line-height:1.8;color:#d6e9f6}
+.auth-trust{display:flex;align-items:center;gap:12px;margin-top:34px;padding:15px 16px;border:1px solid #ffffff25;background:#ffffff0d;border-radius:13px;max-width:390px;color:#a9e0ff}
+.auth-trust b,.auth-trust small{display:block}.auth-trust b{font-size:11px;color:white}.auth-trust small{font-size:10px;color:#c1dbea;margin-top:4px}
+.authside-foot{display:flex;flex-direction:column;gap:7px;color:#c2d8e7;font-size:10px;position:relative;z-index:1}
+.authside-foot span+span{color:#9ebbd0;font-size:9px}
+.figma-auth .authmain{padding:clamp(24px,5vw,76px);background:#fff}
+.figma-auth .authbox{max-width:440px}
+.figma-auth .authbox h2{font-size:29px;letter-spacing:-.8px;margin:10px 0}
+.figma-auth .authbox>p{line-height:1.6;margin-bottom:26px}
+.figma-auth .authbox form{margin:0}
+.figma-auth .authbox label{display:block;color:#33465a;font-size:11px;font-weight:700;margin:0 0 17px}
+.figma-auth .authbox label input{margin-top:8px;height:47px;border:1px solid #e0e8ef;border-radius:9px;padding:0 13px;font-size:12px}
+.auth-password{display:flex;position:relative}.auth-password input{padding-right:58px!important}
+.password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-30%);border:0;background:transparent;color:#168bd5;font-size:10px;font-weight:800}
+.figma-auth .authbox .full{margin-top:12px}
+.figma-auth .authfoot{line-height:2.2;margin-top:22px}
+.figma-auth .authfoot small{display:inline-block;margin-top:12px;max-width:380px;line-height:1.6;color:#9aa5b3}
+@media(max-width:760px){.figma-auth{grid-template-columns:1fr}.figma-auth .authside{min-height:250px;padding:25px 22px 30px}.figma-auth .authside-copy{margin:38px 0 24px}.figma-auth .authside h1{font-size:35px}.figma-auth .authside-copy>p{font-size:12px}.auth-trust{margin-top:20px}.authside-foot{gap:4px}.figma-auth .authmain{padding:35px 22px 55px}.figma-auth .authbox{max-width:520px;width:100%}}
