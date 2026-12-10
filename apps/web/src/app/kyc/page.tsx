@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Circle, Fingerprint, IdCard, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Fingerprint, IdCard, ShieldCheck } from "lucide-react";
 import { ApiError, getCurrentKycSession, KycSession, startKycSession } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
@@ -86,9 +87,9 @@ export default function KycPage() {
 
   const approved = session?.status === "APPROVED";
   const steps = [
-    { title: "Identity information", description: "Follow the provider prompts for the configured identity document.", icon: IdCard, done: approved },
-    { title: "Document and liveness checks", description: "Complete the document capture and biometric checks requested by Dojah.", icon: Fingerprint, done: approved },
-    { title: "Server-side verification", description: "PaySplit waits for and validates Dojah’s signed result before approval.", icon: ShieldCheck, done: approved },
+    { title: "Profile Basics", description: "Your basic account profile is ready.", icon: CheckCircle2, done: true, active: false },
+    { title: "Identity Verification", description: "Verify your identity using the provider’s secure BVN/NIN flow.", icon: IdCard, done: approved, active: !approved },
+    { title: "Biometrics Liveness", description: "Complete the selfie and liveness prompts in the same secure Dojah session.", icon: Fingerprint, done: approved, active: false },
   ];
 
   return (
@@ -96,10 +97,10 @@ export default function KycPage() {
       <PageHeading eyebrow="IDENTITY & COMPLIANCE" title="Verify your identity" description="Complete the secure identity and liveness checks required to unlock restricted financial actions."/>
       <div className="kyc-screen-grid" style={{ marginTop: 20 }}>
         <section className="card kyc-steps-card">
-          <div className="sectiontitle"><div><h3>Verification steps</h3><p className="hint">The secure Dojah flow guides the document and biometric checks.</p></div>{session && <span className={approved ? "badge success" : "badge pending"}>{statusText[session.status]}</span>}</div>
+          <div className="sectiontitle"><div><h3>Verification steps</h3><p className="hint">Dojah handles identity and liveness in one secure provider flow.</p></div>{session && <span className={approved ? "badge success" : "badge pending"}>{statusText[session.status]}</span>}</div>
           {steps.map((step, index) => {
             const Icon = step.icon;
-            return <article className={step.done ? "kyc-step complete" : "kyc-step"} key={step.title}>
+            return <article className={step.done ? "kyc-step complete" : step.active ? "kyc-step active" : "kyc-step"} key={step.title}>
               <span>{step.done ? <CheckCircle2 size={19}/> : <Icon size={19}/>}</span>
               <div><small>STEP {index + 1}</small><b>{step.title}</b><p>{step.description}</p></div>
             </article>;
@@ -107,7 +108,8 @@ export default function KycPage() {
           <div className="kyc-privacy-note"><ShieldCheck size={17}/><p><b>Your information is handled securely.</b> Identity documents and liveness capture are collected by Dojah. PaySplit does not ask you to type NIN or BVN into this page.</p></div>
         </section>
         <section className="card kyc-widget-card">
-          <div className="sectiontitle"><div><h3>Dojah EasyOnboard</h3><p className="hint">Secure identity verification session</p></div>{session && <span className={approved ? "badge success" : "badge pending"}>{statusText[session.status]}</span>}</div>
+          <div className="sectiontitle"><div><h3>Dojah EasyOnboard</h3><p className="hint">Secure identity verification session</p></div><Link className="onboarding-step-action" href="/dashboard">Skip step <ArrowRight size={15}/></Link></div>
+          {session && <p className="hint">Verification status: <b>{statusText[session.status]}</b></p>}
           {loading ? <div className="empty">Preparing your secure verification session…</div> : error ? <>
             <p className="error" role="alert">{error}</p>
             <p className="hint">The backend must provide the published Dojah widget ID, App ID and public key. No identity numbers are collected by this page.</p>
