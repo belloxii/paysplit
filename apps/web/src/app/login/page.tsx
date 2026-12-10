@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { ArrowRight, ShieldCheck, Split } from "lucide-react";
 import { ApiError, loginAccount } from "../../lib/api";
 import { saveAccessToken } from "../../lib/auth";
 
@@ -10,6 +11,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -18,7 +20,7 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      const result = await loginAccount({ email, password });
+      const result = await loginAccount({ email: email.trim(), password });
       saveAccessToken(result.accessToken);
       router.replace("/dashboard");
     } catch (cause) {
@@ -29,22 +31,32 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="auth-shell">
-      <section className="auth-card">
-        <Link className="brand auth-brand" href="/"><span className="brand-icon">P</span> paysplit</Link>
-        <p className="eyebrow">WELCOME BACK</p>
-        <h1>Make payday <em>intentional.</em></h1>
-        <p className="muted">Sign in to review your income plan and allocations.</p>
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <label htmlFor="email">Email address</label>
-          <input id="email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} />
-          <label htmlFor="password">Password</label>
-          <input id="password" type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} />
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="primary full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</button>
-        </form>
-        <p className="auth-switch">New to PaySplit? <Link href="/register">Create an account</Link></p>
-        <p className="auth-footnote">Demo environment · No real money movement</p>
+    <main className="auth figma-auth">
+      <aside className="authside">
+        <Link className="brand" href="/"><span className="brandicon"><Split size={19}/></span>PaySplit</Link>
+        <div className="authside-copy">
+          <small>WELCOME BACK TO PAYSplit</small>
+          <h1>Your payday.<br/><em>Your priorities.</em></h1>
+          <p>Bring your income plan, savings destinations and beneficiary allocations together in one clear workspace.</p>
+          <div className="auth-trust"><ShieldCheck size={18}/><span><b>Designed around control and clarity</b><small>Review your plan before any permitted financial action.</small></span></div>
+        </div>
+        <div className="authside-foot"><span>Plan your money. Make payday count.</span><span>Sandbox environment · No real money movement</span></div>
+      </aside>
+      <section className="authmain">
+        <div className="authbox">
+          <small>ACCOUNT ACCESS</small>
+          <h2>Welcome back</h2>
+          <p>Sign in to continue to your PaySplit workspace.</p>
+          <form onSubmit={handleSubmit}>
+            <label>Email address<input type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={event => setEmail(event.target.value)}/></label>
+            <label>Password
+              <span className="auth-password"><input type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" required value={password} onChange={event => setPassword(event.target.value)}/><button type="button" className="password-toggle" onClick={() => setShowPassword(value => !value)} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button></span>
+            </label>
+            {error && <p className="error" role="alert">{error}</p>}
+            <button className="primary full" disabled={loading}>{loading ? "Signing in…" : "Sign in"} <ArrowRight size={16}/></button>
+          </form>
+          <div className="authfoot">New to PaySplit? <Link href="/register">Create an account</Link><br/><small>Password recovery is not available until its secure backend workflow is implemented.</small></div>
+        </div>
       </section>
     </main>
   );
