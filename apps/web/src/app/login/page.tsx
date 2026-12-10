@@ -55,7 +55,7 @@ export default function LoginPage() {
             {error && <p className="error" role="alert">{error}</p>}
             <button className="primary full" disabled={loading}>{loading ? "Signing in…" : "Sign in"} <ArrowRight size={16}/></button>
           </form>
-          <div className="authfoot">New to PaySplit? <Link href="/register">Create an account</Link><br/><small>Password recovery is not available until its secure backend workflow is implemented.</small></div>
+          <div className="authfoot"><Link href="/forgot-password">Forgot password?</Link><br/>New to PaySplit? <Link href="/register">Create an account</Link></div>
         </div>
       </section>
     </main>

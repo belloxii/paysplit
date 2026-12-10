@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, KeyRound, ShieldCheck, UserRound, Save, LogOut } from "lucide-react";
 import { ApiError, changePassword, getNotificationPreferences, getProfile, NotificationPreferences, updateNotificationPreferences, updateProfile, UserProfile } from "../../lib/api";
@@ -83,8 +84,8 @@ export default function SettingsPage() {
       {loading ? <div className="card empty" style={{marginTop:20}}>Loading your account settings…</div> : <>
         <section className="card settings-profile-card" style={{marginTop:20}}>
           <span className="settings-profile-avatar"><UserRound size={22}/></span>
-          <div><small>YOUR PAYSplit ACCOUNT</small><h2>{profile?.fullName}</h2><p>{profile?.email} · Email verification is not yet configured</p></div>
-          <span className="badge pending">EMAIL VERIFICATION PENDING</span>
+          <div><small>YOUR PAYSplit ACCOUNT</small><h2>{profile?.fullName}</h2><p>{profile?.email} · {profile?.emailVerified ? "Email verified" : "Email not verified"}</p></div>
+          {profile?.emailVerified ? <span className="badge success">EMAIL VERIFIED</span> : <Link className="secondary linkbutton" href="/verify-email">Verify email</Link>}
         </section>
 
         <section className="settings-group card">
@@ -131,7 +132,7 @@ export default function SettingsPage() {
           <div className="settings-item unavailable"><span className="settings-item-icon"><LogOut size={18}/></span><span className="settings-item-copy"><b>Device management</b><small>Individual device/session listing and selective revocation are not available; password change revokes all existing sessions.</small></span><span className="settings-unavailable">Unavailable</span></div>
         </section>
       </>}
-      <p className="hint" style={{marginTop:14}}>Email verification and password-reset links require an outbound email provider. Email/SMS notification delivery and MFA are not represented as active until their providers are configured and tested.</p>
+      <p className="hint" style={{marginTop:14}}>Email verification and password-reset workflows are available when outbound SMTP is configured. Email/SMS notification delivery and MFA remain inactive until their providers are configured and tested.</p>
     </WorkspaceShell>
   );
 }
