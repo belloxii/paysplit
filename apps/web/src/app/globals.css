@@ -224,3 +224,26 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .transaction-section .sectiontitle{margin-bottom:10px}
 .transaction-section .tablewrap{overflow-x:auto}
 @media(max-width:650px){.transaction-toolbar{align-items:stretch;flex-direction:column;padding:13px}.transaction-tabs{justify-content:space-between}.transaction-tab{padding:9px 7px;font-size:10px}.transaction-search{min-width:0}.transaction-section{padding:15px 12px}.transaction-section table{min-width:700px}}
+
+
+.onboarding-progress-card{background:linear-gradient(120deg,#fff 55%,#f0f8ff);border-color:#dceeff}
+.onboarding-progress-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.onboarding-progress-head small{font-size:9px;color:#168bd5;font-weight:800;letter-spacing:.8px}
+.onboarding-progress-head h2{font:800 19px Manrope;margin:7px 0 0}
+.onboarding-progress-head>b{font:800 22px Manrope;color:#168bd5}
+.onboarding-progress{height:8px;background:#e9f0f6;border-radius:20px;margin:18px 0 12px;overflow:hidden}
+.onboarding-progress span{height:100%;display:block;background:linear-gradient(90deg,#35a5ed,#168bd5);border-radius:20px;transition:width .2s ease}
+.onboarding-checklist{padding:0 20px}
+.onboarding-checklist>.sectiontitle{padding-top:20px}
+.onboarding-step{display:flex;align-items:center;gap:15px;padding:18px 0;border-top:1px solid #eef1f5}
+.onboarding-step-icon{width:42px;height:42px;border-radius:12px;background:#edf7ff;color:#168bd5;display:grid;place-items:center;flex-shrink:0}
+.onboarding-step.complete .onboarding-step-icon{background:#eaf8f1;color:#168b58}
+.onboarding-step-copy{flex:1;min-width:0}
+.onboarding-step-copy small,.onboarding-step-copy b,.onboarding-step-copy p,.onboarding-step-copy>span{display:block}
+.onboarding-step-copy small{font-size:9px;color:#9aa5b3;font-weight:800;letter-spacing:.7px}
+.onboarding-step-copy b{font:700 12px Manrope;margin:4px 0}
+.onboarding-step-copy p{font-size:10px;color:#8290a0;margin:0 0 5px}
+.onboarding-step-copy>span{font-size:9px;color:#168bd5;font-weight:700}
+.onboarding-step.complete .onboarding-step-copy>span{color:#168b58}
+.onboarding-step-action{display:inline-flex;align-items:center;gap:6px;color:#168bd5;font-size:10px;font-weight:800;white-space:nowrap}
+@media(max-width:560px){.onboarding-checklist{padding:0 13px}.onboarding-step{gap:10px}.onboarding-step-icon{width:36px;height:36px}.onboarding-step-action{font-size:9px}.onboarding-step-copy p{line-height:1.45}}
