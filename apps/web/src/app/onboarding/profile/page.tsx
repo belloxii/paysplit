@@ -61,8 +61,7 @@ export default function ProfileBasicsPage() {
       <PageHeading eyebrow="WELCOME TO PAYSPLIT" title="Let’s set up your account" description="You can complete these steps now or skip any step and return to it later."/>
       <div className="onboarding-wizard" style={{ marginTop: 20 }}>
         <aside className="card onboarding-wizard-steps">
-          <div className="onboarding-wizard-step complete"><span><CheckCircle2 size={18}/></span><div><b>Profile Basics</b><small>Tell us a little about yourself.</small></div></div>
-          <div className="onboarding-wizard-step active"><span><UserRound size={18}/></span><div><b>Basic Profile</b><small>Contact and country details.</small></div></div>
+          <div className="onboarding-wizard-step active"><span><UserRound size={18}/></span><div><b>Profile Basics</b><small>Contact and country details.</small></div></div>
           <div className="onboarding-wizard-step"><span><ShieldCheck size={18}/></span><div><b>Identity Verification</b><small>Verify with NIN or BVN.</small></div></div>
           <div className="onboarding-wizard-step"><span><ShieldCheck size={18}/></span><div><b>Biometrics Liveness</b><small>Complete the provider’s liveness check.</small></div></div>
           <p className="hint">Identity and liveness checks are handled securely by our verification provider.</p>
