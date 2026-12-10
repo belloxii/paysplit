@@ -32,6 +32,7 @@ export default function AllocationsPage() {
   const [walletId, setWalletId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [successOpen, setSuccessOpen] = useState(false);
 
   async function refresh() {
     const [ruleData, walletData, beneficiaryData, savingsData] = await Promise.all([getRules(), getWallets(), getBeneficiaries(), getSavingsWallets()]);
@@ -80,6 +81,7 @@ export default function AllocationsPage() {
       });
       await refresh(); setName(""); setValue(""); setBeneficiaryId(""); setWalletId(""); setPriority("10");
       setNotice("Rule saved. Beneficiary payouts run automatically after a verified salary deposit and approved KYC.");
+      setSuccessOpen(true);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save this rule."); }
     finally { setBusy(false); }
   }
@@ -149,5 +151,6 @@ export default function AllocationsPage() {
       {manualResult && <p className="feedback success-feedback">Allocated {money(manualResult.totalAllocatedMinor)}. Remaining in Available: {money(manualResult.remainingMinor)}.</p>}
       <p className="helper-text">Manual splits execute savings-wallet rules only. If you have an enabled beneficiary payout rule, use a verified salary deposit to run the complete plan safely.</p>
     </section>
+    {successOpen && <div className="modalback"><section className="modal success-modal" role="dialog" aria-modal="true" aria-labelledby="rule-created-title"><span className="success-modal-icon">✓</span><h2 id="rule-created-title">Split rule created</h2><p>Your allocation rule has been saved. It will be evaluated by the backend when an eligible deposit is received.</p><div className="actions"><button className="secondary" onClick={() => setSuccessOpen(false)}>Close</button><Link className="primary linkbutton" href="/dashboard">Go home</Link></div></section></div>}
   </WorkspaceShell>;
 }
