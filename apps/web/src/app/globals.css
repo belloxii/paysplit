@@ -612,3 +612,29 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .content:has(.onboarding-progress-card)>.onboarding-stages.onboarding-checklist{grid-column:1!important}
 .content:has(.onboarding-progress-card)>.onboarding-checklist:not(.onboarding-stages){grid-column:2!important}
 @media(max-width:760px){.content:has(.onboarding-progress-card)>.onboarding-stages.onboarding-checklist,.content:has(.onboarding-progress-card)>.onboarding-checklist:not(.onboarding-stages){grid-column:1!important}}
+
+
+/* Skippable three-step account onboarding, based on desktop reference page 13. */
+.onboarding-wizard{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.28fr);gap:16px;align-items:stretch}
+.onboarding-wizard-steps{padding:25px;background:linear-gradient(160deg,#edf7ff,#f8fbfe);display:flex;flex-direction:column;gap:0}
+.onboarding-wizard-step{display:flex;align-items:flex-start;gap:13px;padding:17px 8px;border-bottom:1px solid #e1ebf3;color:#8392a1}
+.onboarding-wizard-step:last-of-type{border-bottom:0}
+.onboarding-wizard-step>span{width:30px;height:30px;flex:0 0 30px;border:1px solid #c5d0db;border-radius:50%;display:grid;place-items:center;background:#fff}
+.onboarding-wizard-step b{display:block;font-size:13px;color:#536579}
+.onboarding-wizard-step small{display:block;margin-top:5px;font-size:10px;line-height:1.5;color:#8493a2}
+.onboarding-wizard-step.active{color:#249fe8}
+.onboarding-wizard-step.active>span,.onboarding-wizard-step.complete>span{border-color:#36a8ef;background:#36a8ef;color:#fff}
+.onboarding-wizard-step.active b{color:#249fe8}
+.onboarding-wizard-steps>.hint{margin-top:auto;padding:20px 8px 0;line-height:1.6}
+.onboarding-wizard-panel{padding:25px 28px}
+.onboarding-wizard-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.onboarding-wizard-actions a{display:inline-flex;align-items:center;gap:6px;color:#36a4e8;font-size:12px;font-weight:700;text-decoration:none}
+.onboarding-wizard-panel h2{font:700 23px Manrope,sans-serif;color:#203449;margin:0 0 8px}
+.onboarding-wizard-panel>.hint{margin-bottom:24px;line-height:1.6}
+.onboarding-wizard-panel .settings-form{display:grid;gap:16px}
+.onboarding-wizard-panel .settings-form label{display:grid;gap:8px;color:#35495d;font-size:12px;font-weight:650}
+.onboarding-wizard-panel .settings-form input{height:48px;border:1px solid #dce3e9;border-radius:9px;padding:0 13px;background:#fff;color:#25374a;font:400 13px 'DM Sans',sans-serif}
+.kyc-step.active{border-color:#cdeaff;background:#f3faff}
+.kyc-step.active>span{color:#279fe8;background:#e4f4ff}
+.kyc-step.active b{color:#238fcf}
+@media(max-width:760px){.onboarding-wizard{grid-template-columns:1fr}.onboarding-wizard-steps{padding:12px 18px}.onboarding-wizard-step{padding:12px 4px}.onboarding-wizard-steps>.hint{padding:10px 4px 4px}.onboarding-wizard-panel{padding:20px 16px}.onboarding-wizard-actions{margin-bottom:22px}}
