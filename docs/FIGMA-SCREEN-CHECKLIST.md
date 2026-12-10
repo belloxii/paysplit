@@ -20,8 +20,8 @@
 | PUB-01 | Public landing | Brand, salary-partition proposition, CTA, product explanation and responsive hero | / has a branded landing page and illustrative preview explicitly labelled as illustrative | Implemented; screenshot QA pending |
 | AUTH-01 | Sign in | Split-panel form, email, password, remember/forgot actions | /login now uses split Figma-style layout, API login, show/hide password and clear error state | Partial; remember-me and password recovery require backend support |
 | AUTH-02 | Create account | First/last name, email/phone and password | /register uses split layout and first/last fields mapped to existing fullName API | Partial; email/phone verification is not available in current backend |
-| AUTH-03 | Verify email | OTP entry, resend, success/error/expiry | No email-verification API or delivery workflow exists | Blocked on backend |
-| AUTH-04 | Forgot/reset password | Request reset and set new password | No secure password-reset API or delivery workflow exists | Blocked on backend |
+| AUTH-03 | Verify email | OTP entry, resend, success/error/expiry | `/verify-email` requests a single-use email link and confirms its hashed, expiring backend token | Implemented; SMTP configuration and delivery QA required |
+| AUTH-04 | Forgot/reset password | Request reset and set new password | `/forgot-password` and `/reset-password` use single-use hashed, expiring backend tokens; reset revokes existing bearer sessions | Implemented; SMTP configuration and delivery QA required |
 | ONB-01 | Welcome / setup stages | Three-stage account, identity and setup progression | /onboarding presents account, identity and checklist stages using saved API state | Implemented; screenshot QA pending |
 | KYC-01 | Profile basics | Country/region, phone, currency and progress rail | Dojah hosted session is connected; no profile-basics API | Partial; backend profile contract required |
 | KYC-02 | Identity selection | Nigerian BVN/NIN or international passport/driver's licence | Dojah widget owns identity collection | Provider-config dependent; verify in sandbox |
@@ -34,6 +34,7 @@
 | ONB-06 | First beneficiary | Bank selection, account resolution and confirmation | /recipients resolves bank accounts, displays masked saved details and checks approved KYC before enabling creation | Implemented; screenshot QA pending |
 | ONB-07 | First split rule | Destination, priority, fixed/percentage and confirmation | /allocations supports destination selection, priority, fixed/percentage, create/delete and manual savings allocation | Partial; rule update/pause API is not available |
 | DASH-01 | Dashboard | Greeting, salary/account summary, balance cards, next split, chart, partition, recent activity and wallets | /dashboard shows API-backed wallet balance, verified income, allocations, schedule, six-month cash flow, rule list, wallet distribution and recent activity | Implemented with API-available fields; screenshot QA pending |
+| DASH-03 | Analytics | Inflow, distributed funds, monthly trends, salary-cycle history and export | `/analytics` derives verified inflow, successful payouts, balances, rules and salary cycles from authenticated APIs; CSV export uses the selected date range | Implemented with API-available fields; screenshot QA pending |
 | DASH-02 | Setup prompt | Progress and links for incomplete setup | /onboarding provides staged progress and checklist links | Implemented; screenshot QA pending |
 | TX-01 | Transactions | Incoming/outgoing history, search/filter/status/date | /transactions has incoming/outgoing tabs, search and CSV statement action | Partial; date filter and pagination API not exposed |
 | TX-02 | Transaction detail | Amount, destination, status, provider/ledger reference and timestamp | Deposit detail route exists; /transfers/[id] shows payout destination, masked account, source wallet, status and references | Implemented; screenshot QA pending |
@@ -65,11 +66,11 @@
 
 ## Remaining backend dependencies
 
-1. Email verification and password recovery.
+1. Email verification and password recovery workflows are implemented; outbound SMTP host/credentials and delivery verification must be configured.
 2. Profile basics and employer/payroll profile data.
 3. Persistent dedicated salary collection account (current dynamic accounts are temporary and amount-specific).
 4. ~~Rule update/pause endpoints~~ (already existed in backend; frontend now uses PUT for edit/pause).
-5. Email verification/password reset, email/SMS delivery, MFA and individual device/session management. Password change and global session revocation are implemented.
+5. Email/SMS notification delivery, MFA and individual device/session management remain external/unfinished. Password change and password-reset global session revocation are implemented.
 6. Wallet-level manual activity feed and richer statement formats (PDF). CSV already supports caller-selected date ranges up to 366 days.
 
 **A screen is not complete from appearance alone.** The API states and relevant security/financial workflow must also pass acceptance. Visual parity remains subject to screenshot comparison against the two uploaded PDFs.

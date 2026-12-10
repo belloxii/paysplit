@@ -33,6 +33,7 @@ const utilityLinks = [
   ["/transfers", "Transfers", ArrowUpRight],
   ["/kyc", "Identity verification", ShieldCheck],
   ["/notifications", "Notifications", Bell],
+  ["/analytics", "Analytics", ClipboardList],
   ["/settings", "Settings", Settings],
 ] as const;
 

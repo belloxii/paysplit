@@ -62,7 +62,7 @@ export default function RegisterPage() {
             {error && <p className="error" role="alert">{error}</p>}
             <button className="primary full" disabled={loading}>{loading ? "Creating account…" : "Create account"} <ArrowRight size={16}/></button>
           </form>
-          <div className="authfoot">Already have an account? <Link href="/login">Sign in</Link><br/><small>Email verification is not yet available in the backend workflow; registration follows the current API response.</small></div>
+          <div className="authfoot">Already have an account? <Link href="/login">Sign in</Link><br/><small>Email verification is available from Profile & Settings after registration. Outbound SMTP must be configured to receive the verification link.</small></div>
         </div>
       </section>
     </main>
