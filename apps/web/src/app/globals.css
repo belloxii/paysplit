@@ -209,3 +209,18 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .wallet-legend>div:last-child{border-bottom:0}.wallet-legend b{font:700 11px Manrope;color:#172536}
 .wallet-legend i{width:9px;height:9px;border-radius:50%}.available-dot{background:#35a5ed}.savings-dot{background:#172536}.pending-dot{background:#dce6ef}
 @media(max-width:560px){.wallet-distribution-body{gap:16px;flex-direction:column;align-items:stretch}.wallet-donut{margin:8px auto}.wallet-legend{max-width:none}}
+
+
+.transaction-hub{padding:0;overflow:hidden}
+.transaction-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 20px;border-bottom:1px solid #e8edf3}
+.transaction-tabs{display:flex;align-items:center;gap:5px}
+.transaction-tab{border:0;background:transparent;color:#8290a0;padding:10px 12px;border-radius:8px;font-size:11px;font-weight:700}
+.transaction-tab span{margin-left:5px;padding:3px 6px;background:#f0f4f8;border-radius:15px;font-size:9px}
+.transaction-tab.active{background:#edf7ff;color:#168bd5}
+.transaction-search{height:39px;min-width:260px;display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid #e4e9ef;border-radius:9px;color:#8290a0}
+.transaction-search input{height:35px;border:0;box-shadow:none!important;padding:0;font-size:10px}
+.transaction-section{padding:18px 20px 20px}
+.transaction-section+.transaction-section{border-top:1px solid #e8edf3}
+.transaction-section .sectiontitle{margin-bottom:10px}
+.transaction-section .tablewrap{overflow-x:auto}
+@media(max-width:650px){.transaction-toolbar{align-items:stretch;flex-direction:column;padding:13px}.transaction-tabs{justify-content:space-between}.transaction-tab{padding:9px 7px;font-size:10px}.transaction-search{min-width:0}.transaction-section{padding:15px 12px}.transaction-section table{min-width:700px}}
