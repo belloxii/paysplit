@@ -364,3 +364,28 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .wallet-detail-meta:last-child{border-bottom:0}
 .wallet-detail-meta span{color:#8290a0}.wallet-detail-meta b{color:#33465a;text-align:right}
 @media(max-width:700px){.rule-overview-grid{grid-template-columns:1fr}.rule-overview{padding:15px}.wallet-detail-hero{padding:18px}.wallet-detail-meta{font-size:9px}}
+
+.settings-profile-card{display:flex;align-items:center;gap:16px;background:linear-gradient(115deg,#fff 50%,#eff8ff);border-color:#dceeff;padding:22px}
+.settings-profile-avatar{width:48px;height:48px;border-radius:15px;background:#eaf6ff;color:#168bd5;display:grid;place-items:center;flex-shrink:0}
+.settings-profile-card>div{flex:1;min-width:0}
+.settings-profile-card>div>small{font-size:9px;letter-spacing:.7px;font-weight:800;color:#168bd5}
+.settings-profile-card h2{font:800 16px Manrope;margin:5px 0}
+.settings-profile-card p{font-size:10px;line-height:1.6;color:#8290a0;margin:0;max-width:700px}
+.settings-profile-card>.badge{white-space:nowrap}
+.settings-group{margin-top:16px;padding:18px 20px}
+.settings-group>.sectiontitle{margin-bottom:8px}
+.settings-item{display:flex;align-items:center;gap:13px;padding:15px 2px;border-top:1px solid #eef1f5;color:inherit;text-decoration:none}
+.settings-item-icon{width:37px;height:37px;border-radius:11px;background:#edf7ff;color:#168bd5;display:grid;place-items:center;flex-shrink:0}
+.settings-item-copy{flex:1;min-width:0}
+.settings-item-copy b,.settings-item-copy small,.settings-item-copy em{display:block}
+.settings-item-copy b{font:700 11px Manrope}
+.settings-item-copy small{font-size:10px;color:#8290a0;margin-top:4px}
+.settings-item-copy em{font-size:9px;color:#168bd5;font-style:normal;margin-top:5px}
+.settings-item>svg{color:#9aa5b3}
+.settings-item.unavailable{opacity:.8}
+.settings-unavailable{font-size:9px;color:#9aa5b3;font-weight:700;white-space:nowrap}
+.settings-actions{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.settings-actions h3{font:700 13px Manrope;margin:0}
+.settings-actions .hint{margin:5px 0 0}
+.settings-action-note{display:flex;align-items:center;gap:8px;font-size:10px;color:#718096}
+@media(max-width:650px){.settings-profile-card{align-items:flex-start;flex-wrap:wrap;padding:17px}.settings-profile-card>.badge{margin-left:64px}.settings-actions{align-items:flex-start;flex-direction:column}.settings-action-note{line-height:1.5}}
