@@ -156,7 +156,6 @@ export interface UserProfile {
   countryCode: string;
   currency: string;
   employerName: string | null;
-  emailVerified: boolean;
   createdAt: string;
 }
 export function getProfile() {
