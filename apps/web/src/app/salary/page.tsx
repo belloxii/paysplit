@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, WalletCards } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ApiError, AllocationRule, SalaryCycle, SalaryFrequency, SalarySchedule, WalletAccount, getRules, getSalaryCycles, getSalarySchedule, getWallets, runSalaryCycleNow, saveSalarySchedule } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
@@ -137,6 +139,11 @@ export default function SalaryPage() {
         <p className="helper-text">Manual runs use your existing savings rules and Available balance. Each request is idempotent so retrying a network request will not split the same cycle twice.</p>
       </section>
     </div>
+    <section className="card salary-account-panel" style={{ marginTop: 16 }}>
+      <div className="salary-account-icon"><WalletCards size={20}/></div>
+      <div className="salary-account-copy"><small>INCOMING SALARY COLLECTION</small><h3>Collection account details</h3><p>PaySplit currently supports temporary, amount-specific Flutterwave bank-transfer accounts. A persistent dedicated salary account is not yet available, so do not use a temporary account as a permanent payroll destination.</p><Link className="secondary linkbutton" href="/deposits">Create temporary bank-transfer details <ArrowUpRight size={14}/></Link></div>
+      <span className="badge pending">TEMPORARY ONLY</span>
+    </section>
     <section className="card" style={{ marginTop: 16 }}>
       <div className="panel-heading"><b>Salary cycle history</b><span>{cycles.length} CYCLES</span></div>
       {loading ? <p className="muted">Loading cycle history…</p> : cycles.length === 0 ? <div className="empty"><span>◷</span><div><b>No salary cycles recorded</b><p>Verified deposits will appear here once a schedule is active. You can also run an authorised manual cycle.</p></div></div> : <div className="tablewrap"><table><thead><tr><th>Pay date</th><th>Execution</th><th>Amount</th><th>Allocated</th><th>Remaining</th><th>Status</th></tr></thead><tbody>{cycles.map(cycle => <tr key={cycle.id}><td>{dateLabel(cycle.cycleDate)}</td><td>{cycle.executionType === "VERIFIED_DEPOSIT" ? "Verified deposit" : "Manual run"}</td><td>{money(cycle.amountMinor)}</td><td>{money(cycle.allocatedMinor)}</td><td>{money(cycle.remainingMinor)}</td><td><span className="badge pending">{cycle.status.replaceAll("_", " ")}</span></td></tr>)}</tbody></table></div>}
