@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Apple, Play, ShieldCheck, Wallet, ArrowDownLeft, Landmark, PiggyBank, CircleCheck } from "lucide-react";
+import { ArrowRight, Apple, Play, ShieldCheck, Wallet, Landmark, PiggyBank, CircleCheck } from "lucide-react";
 
 function DashboardPreview() {
   return (
