@@ -1,8 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Apple, Play, Wallet, Landmark, PiggyBank, CheckCircle2, Bell, Search } from "lucide-react";
+import { ArrowRight, Wallet, Landmark, PiggyBank, CheckCircle2, Bell, Search } from "lucide-react";
 import { Brand } from "../components/ui/brand";
+
+function AppleStoreIcon() {
+  return (
+    <svg className="store-brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M17.05 12.54c-.02-2.3 1.88-3.4 1.97-3.45a4.24 4.24 0 0 0-3.34-1.8c-1.4-.15-2.76.84-3.47.84-.72 0-1.82-.82-3-.8a4.43 4.43 0 0 0-3.73 2.27c-1.6 2.78-.4 6.87 1.13 9.12.76 1.1 1.65 2.33 2.83 2.29 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.78.74 2.98.71 1.23-.02 2-1.1 2.74-2.21a9.8 9.8 0 0 0 1.25-2.57 3.98 3.98 0 0 1-2.33-3.66ZM14.77 5.8a4.05 4.05 0 0 0 .93-2.9 4.12 4.12 0 0 0-2.67 1.38 3.84 3.84 0 0 0-.96 2.8 3.4 3.4 0 0 0 2.7-1.28Z"/>
+    </svg>
+  );
+}
+
+function GooglePlayIcon() {
+  return (
+    <svg className="store-brand-icon google-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#34A853" d="M3.5 2.7c-.3.35-.5.86-.5 1.5v15.6c0 .64.2 1.15.5 1.5L12.2 12 3.5 2.7Z"/>
+      <path fill="#4285F4" d="m3.5 2.7 10.8 6.9 3.1-3.1L5.5 1.1c-.8-.5-1.55-.35-2 .2Z"/>
+      <path fill="#FBBC04" d="m14.3 9.6 4.4 2.8c1 .6 1 1.6 0 2.2l-4.4 2.8-3.1-5.4 3.1-2.4Z"/>
+      <path fill="#EA4335" d="m3.5 21.3 10.8-6.9 3.1 3.1-11.9 5.4c-.8.5-1.55.35-2-.2Z"/>
+    </svg>
+  );
+}
 
 function HeroVisual() {
   return (
@@ -62,8 +81,8 @@ export default function Home() {
         <div className="landing-copy">
           <h1>We automate<br/>salary partitions<br/>that ignite<br/>financial clarity.</h1>
           <div className="landing-downloads" aria-label="Mobile apps">
-            <span className="store-badge" title="Mobile app coming soon"><Apple size={24}/><span><small>Download on the</small><b>App Store</b></span></span>
-            <span className="store-badge" title="Mobile app coming soon"><Play size={22} fill="currentColor"/><span><small>Download on the</small><b>Google play</b></span></span>
+            <span className="store-badge" title="iOS app coming soon"><AppleStoreIcon/><span><small>Download on the</small><b>App Store</b></span></span>
+            <span className="store-badge" title="Android app coming soon"><GooglePlayIcon/><span><small>GET IT ON</small><b>Google Play</b></span></span>
           </div>
         </div>
         <HeroVisual/>
