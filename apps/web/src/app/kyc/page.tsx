@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, Fingerprint, IdCard, ShieldCheck } from "lucide-react";
 import { ApiError, getCurrentKycSession, KycSession, startKycSession } from "../../lib/api";
-import { clearAccessToken, getAccessToken } from "../../lib/auth";
+import { getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 
@@ -42,8 +42,9 @@ export default function KycPage() {
         // Do not create a provider session until the user explicitly starts verification.
         setSession(null);
       } else if (cause instanceof ApiError && cause.status === 401) {
-        clearAccessToken();
-        router.replace("/login?next=%2Fkyc");
+        // A protected API response does not prove the whole browser session should be
+        // destroyed. Keep the token so the user can inspect/retry without being bounced.
+        setError("The API rejected your sign-in session (401). Your session has been kept. Please sign out and sign in again; if this continues, check the backend JWT_SECRET configuration.");
       } else {
         setError(cause instanceof Error ? cause.message : "Unable to load your verification status.");
       }
