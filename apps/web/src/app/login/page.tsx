@@ -23,7 +23,11 @@ export default function LoginPage() {
     try {
       const result = await loginAccount({ email: email.trim(), password });
       saveAccessToken(result.accessToken);
-      router.replace("/dashboard");
+      const requestedPath = new URLSearchParams(window.location.search).get("next");
+      const nextPath = requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
+        ? requestedPath
+        : "/dashboard";
+      router.replace(nextPath);
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "Unable to sign in right now.");
     } finally {
