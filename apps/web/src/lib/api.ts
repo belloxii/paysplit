@@ -275,6 +275,7 @@ export interface VirtualAccount {
   txRef: string;
   amountMinor: number;
   currency: string;
+  accountType: "DYNAMIC" | "STATIC";
   accountNumber: string;
   bankName: string;
   status: string;
@@ -293,6 +294,18 @@ export function createVirtualAccount(amountMinor: number, idempotencyKey: string
 
 export function getVirtualAccounts() {
   return request<VirtualAccount[]>("/virtual-accounts");
+}
+
+export function createPermanentVirtualAccount(
+  identityType: "BVN" | "NIN",
+  identityNumber: string,
+  idempotencyKey: string,
+) {
+  return request<VirtualAccount>("/virtual-accounts/permanent", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ identityType, identityNumber, consent: true }),
+  });
 }
 
 export interface Bank { code: string; name: string }

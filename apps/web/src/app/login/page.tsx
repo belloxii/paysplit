@@ -52,10 +52,11 @@ export default function LoginPage() {
             <label>Password
               <span className="auth-password"><input type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" required value={password} onChange={event => setPassword(event.target.value)}/><button type="button" className="password-toggle" onClick={() => setShowPassword(value => !value)} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button></span>
             </label>
+            <div className="auth-forgot-row"><span>Use your registered email address</span><Link href="/forgot-password">Forgot password?</Link></div>
             {error && <p className="error" role="alert">{error}</p>}
             <button className="primary full" disabled={loading}>{loading ? "Signing in…" : "Sign in"} <ArrowRight size={16}/></button>
           </form>
-          <div className="authfoot"><Link href="/forgot-password">Forgot password?</Link><br/>New to PaySplit? <Link href="/register">Create an account</Link></div>
+          <div className="authfoot">Don’t have an account? <Link href="/register">Create One</Link></div>
         </div>
       </section>
     </main>
