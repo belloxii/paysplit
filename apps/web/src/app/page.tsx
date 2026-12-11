@@ -1,21 +1,46 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Apple, Play, ShieldCheck, Wallet, Landmark, PiggyBank, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Apple, Play, Wallet, Landmark, PiggyBank, CheckCircle2, Bell, Search } from "lucide-react";
 import { Brand } from "../components/ui/brand";
 
 function HeroVisual() {
   return (
-    <div className="landing-visual landing-visual--figma">
-      <Image
-        src="/images/paysplit-hero.webp"
-        alt="PaySplit dashboard displayed on a laptop"
-        width={600}
-        height={497}
-        priority
-        sizes="(max-width: 900px) 100vw, 60vw"
-      />
+    <div className="hero-device" role="img" aria-label="Illustration of the PaySplit salary dashboard on an angled laptop">
+      <div className="device-glow" />
+      <div className="device-screen">
+        <div className="device-topbar">
+          <div className="device-logo"><i />Paysplit</div>
+          <div className="device-tabs"><span>Dashboard</span><span>Transactions</span><span>My Vaults</span><span>Split Rules</span></div>
+          <div className="device-tools"><Search /><Bell /><span className="device-avatar">P</span></div>
+        </div>
+        <div className="device-dashboard-hero">
+          <div><small>WELCOME BACK</small><h3>Good Afternoon, Paul!</h3><p>Saturday, December 25th, 2026</p></div>
+          <div className="device-notice"><small>Notification</small><b>Keep your financial goals on track.</b><span>View all notifications →</span></div>
+          <button type="button">+ Create Wallet</button>
+        </div>
+        <div className="device-content">
+          <div className="device-stats">
+            <div><small>UNALLOCATED BALANCE</small><b>₦850,000</b><em>Direct deposit · Available</em></div>
+            <div><small>SPLIT ALLOCATION</small><b>₦612,500</b><em>72% of salary</em></div>
+            <div><small>TOTAL IN VAULTS</small><b>₦1,610,000</b><em>4 target pockets</em></div>
+            <div><small>NEXT SPLIT RUN</small><b>Nov 25, 2026</b><em className="device-status">Unavailable</em></div>
+          </div>
+          <div className="device-lower">
+            <section>
+              <div className="device-section-head">Salary Allocation &amp; Split Cash Flow <span>Dec 01 - Dec 30⌄</span></div>
+              <div className="device-chart">{Array.from({length:14},(_,i)=><i key={i} style={{"--h":`${28+(i*17)%60}%`} as React.CSSProperties}/>)}</div>
+              <div className="device-chart-labels"><span>Dec 01</span><span>Dec 08</span><span>Dec 15</span><span>Dec 22</span><span>Dec 30</span></div>
+            </section>
+            <section>
+              <div className="device-section-head">Salary Partition <span>Edit rule ›</span></div>
+              <div className="device-donut"><b>₦237,500</b></div>
+              <div className="device-legend"><span><i/> Savings vaults</span><span><i/> Beneficiaries</span><span><i/> Unallocated</span></div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <div className="device-base" />
     </div>
   );
 }
@@ -25,8 +50,13 @@ export default function Home() {
     <main className="landing landing-figma">
       <header className="landing-nav">
         <Link className="landing-brand" href="/"><Brand size="md" tone="inverse" /></Link>
-        <nav aria-label="Main navigation"><a href="#about">About PaySplit</a><a href="#how-it-works">Blog</a><a href="#contact">Contact</a></nav>
-        <div className="landing-actions"><Link href="/login" className="landing-login">Login <ArrowRight size={15}/></Link><Link href="/register" className="landing-cta">Get Started <ArrowRight size={15}/></Link></div>
+        <nav aria-label="Main navigation">
+          <a href="#about">About PaySplit</a><a href="#how-it-works">Blog</a><a href="#contact">Contact</a>
+        </nav>
+        <div className="landing-actions">
+          <Link href="/login" className="landing-login">Login <ArrowRight size={15}/></Link>
+          <Link href="/register" className="landing-cta">Get Started <ArrowRight size={15}/></Link>
+        </div>
       </header>
       <section className="landing-hero">
         <div className="landing-copy">
@@ -35,7 +65,6 @@ export default function Home() {
             <span className="store-badge" title="Mobile app coming soon"><Apple size={24}/><span><small>Download on the</small><b>App Store</b></span></span>
             <span className="store-badge" title="Mobile app coming soon"><Play size={22} fill="currentColor"/><span><small>Download on the</small><b>Google play</b></span></span>
           </div>
-          <p className="landing-sandbox"><ShieldCheck size={14}/> Sandbox preview · No real money movement</p>
         </div>
         <HeroVisual/>
       </section>
