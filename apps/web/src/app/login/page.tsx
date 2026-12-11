@@ -37,6 +37,19 @@ export default function LoginPage() {
 
   return (
     <main className="auth figma-auth">
+      <header className="auth-header">
+        <Link className="auth-header-brand" href="/"><Brand size="md" /></Link>
+        <nav aria-label="Public navigation">
+          <Link href="/#about">About PaySplit</Link>
+          <Link href="/#how-it-works">How it works</Link>
+          <Link href="/#contact">Contact</Link>
+        </nav>
+        <div className="auth-header-actions">
+          <Link href="/login">Login</Link>
+          <Link className="auth-header-cta" href="/register">Get started <ArrowRight size={14}/></Link>
+        </div>
+      </header>
+      <div className="auth-layout">
       <aside className="authside">
         <Link className="brand" href="/"><Brand size="lg" tone="inverse" /></Link>
         <div className="authside-copy">
@@ -64,6 +77,7 @@ export default function LoginPage() {
           <div className="authfoot">Don’t have an account? <Link href="/register">Create One</Link></div>
         </div>
       </section>
+      </div>
     </main>
   );
 }
