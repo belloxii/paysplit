@@ -37,7 +37,7 @@ export default function SalaryPage() {
   const [notice, setNotice] = useState("");
 
   const available = wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0;
-  const hasSavingsRules = rules.some(rule => rule.enabled && rule.destinationType !== "BENEFICIARY");
+  const hasEnabledRules = rules.some(rule => rule.enabled);
   const hasBeneficiaryRules = rules.some(rule => rule.enabled && rule.destinationType === "BENEFICIARY");
 
   async function refresh() {
@@ -98,8 +98,7 @@ export default function SalaryPage() {
     if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > available) {
       setError("Enter an amount greater than zero and no more than your Available balance."); return;
     }
-    if (!hasSavingsRules) { setError("Add at least one enabled savings allocation rule before running a manual cycle."); return; }
-    if (hasBeneficiaryRules) { setError("Manual runs only execute savings rules. Beneficiary payouts require a verified deposit and approved KYC."); return; }
+    if (!hasEnabledRules) { setError("Add at least one enabled allocation rule before running a manual cycle."); return; }
     setRunning(true);
     try {
       const idempotencyKey = runKey ?? crypto.randomUUID();
@@ -132,11 +131,11 @@ export default function SalaryPage() {
         <div className="amountpreview">Verified Available balance<strong>{money(available)}</strong></div>
         <form onSubmit={runNow} className="rule-form" style={{ gridTemplateColumns: "1fr" }}>
           <div><label htmlFor="salary-run-amount">Amount to allocate (NGN)</label><input id="salary-run-amount" type="number" min="0.01" step="0.01" value={runAmount} onChange={e => { setRunAmount(e.target.value); setRunKey(null); }} placeholder="Amount to split" /></div>
-          <button className="primary" disabled={running || loading || !schedule?.active || !hasSavingsRules || hasBeneficiaryRules || available <= 0}>{running ? "Running…" : "Run salary cycle now"}</button>
+          <button className="primary" disabled={running || loading || !schedule?.active || !hasEnabledRules || available <= 0}>{running ? "Running…" : "Run salary cycle now"}</button>
         </form>
         {!schedule?.active && <p className="helper-text">Save and activate a salary schedule before running a cycle.</p>}
-        {hasBeneficiaryRules && <p className="helper-text">Manual cycles cannot execute bank payouts. A verified Flutterwave deposit is required for beneficiary rules.</p>}
-        <p className="helper-text">Manual runs use your existing savings rules and Available balance. Each request is idempotent so retrying a network request will not split the same cycle twice.</p>
+        {hasBeneficiaryRules && <p className="helper-text">Enabled beneficiary allocations are ring-fenced in Pending payouts and queued for processing. Bank payout completion still requires approved KYC and Flutterwave provider confirmation.</p>}
+        <p className="helper-text">Manual runs apply all enabled savings and beneficiary rules to your Available balance. Beneficiary payouts are queued safely; each request is idempotent so retrying a network request will not split the same cycle twice.</p>
       </section>
     </div>
     <section className="card salary-account-panel" style={{ marginTop: 16 }}>
