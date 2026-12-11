@@ -885,3 +885,35 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 @media(max-width:950px){.profile-layout{grid-template-columns:minmax(230px,275px) minmax(0,1fr)}}
 @media(max-width:760px){.profile-layout{grid-template-columns:1fr;padding:8px}.profile-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.profile-identity-card,.profile-wallets{grid-column:1/-1}.profile-help-card{align-self:stretch}.profile-page-heading h1{font-size:22px}}
 @media(max-width:520px){.profile-page-heading{align-items:flex-start;flex-direction:column}.profile-sidebar{display:flex}.profile-form-grid{grid-template-columns:1fr}.profile-form-actions{align-items:stretch;flex-direction:column}.profile-primary-button{width:100%}.profile-security-card{align-items:flex-start;flex-direction:column}.profile-outline-button{width:100%;justify-content:center}.profile-meta-row b{max-width:60%;font-size:9px}}
+
+/* Header search and notification popovers */
+.header-popover-wrap{position:relative;display:flex;align-items:center}
+.header-popover-wrap>.header-icon{position:relative;cursor:pointer}
+.header-popover-wrap>.header-icon:hover{border-color:#b9dff4;background:#f7fbff;color:#168bd5}
+.header-popover{position:absolute;right:0;top:calc(100% + 12px);z-index:80;width:min(360px,calc(100vw - 28px));background:#fff;border:1px solid #e5ebf1;border-radius:14px;box-shadow:0 18px 48px rgba(24,39,58,.17);padding:13px}
+.header-popover-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
+.header-popover-heading>div{display:flex;align-items:center;gap:9px}
+.header-popover-heading b{font-size:13px;color:#253448}
+.header-popover-heading small{font-size:10px;color:#8b98a6}
+.header-popover-heading>button{width:28px;height:28px;border:0;border-radius:7px;background:#f4f7fa;color:#718096;display:grid;place-items:center;cursor:pointer}
+.search-popover input{width:100%;height:39px;border:1px solid #e1e8ef;border-radius:8px;padding:0 11px;font:inherit;font-size:12px;color:#344256;outline:none}
+.search-popover input:focus{border-color:#70bde8;box-shadow:0 0 0 3px #35a5ed18}
+.header-search-results{display:flex;flex-direction:column;gap:3px;margin-top:9px;max-height:310px;overflow:auto}
+.header-search-results a{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:8px;color:#58687a;text-decoration:none;font-size:11px;font-weight:600}
+.header-search-results a:hover{background:#f0f8fd;color:#168bd5}
+.header-search-results p,.header-popover-empty{padding:13px 6px;margin:0;color:#929eaa;font-size:11px;text-align:center}
+.header-notification-trigger .header-notification-count{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;padding:0 4px;border:2px solid #fff;border-radius:20px;background:#e34d59;color:#fff;font-size:8px;font-weight:800;display:grid;place-items:center}
+.notification-popover{width:min(390px,calc(100vw - 28px));padding:0;overflow:hidden}
+.notification-popover .header-popover-heading{padding:14px 14px 10px;margin:0;border-bottom:1px solid #eef1f4}
+.header-notification-list{max-height:350px;overflow:auto}
+.header-notification-item{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-bottom:1px solid #f0f2f5;background:#f7fbff}
+.header-notification-item.read{background:#fff}
+.header-notification-item>div{min-width:0;flex:1}
+.header-notification-item b{display:block;font-size:11px;color:#344256}
+.header-notification-item p{font-size:10px;line-height:1.5;color:#718096;margin:4px 0}
+.header-notification-item small{font-size:9px;color:#9aa5b0}
+.header-notification-item>button{width:28px;height:28px;flex:0 0 28px;border:1px solid #e4ebf1;border-radius:7px;background:#fff;color:#299bdc;display:grid;place-items:center;cursor:pointer}
+.header-notification-item>button:disabled{opacity:.5;cursor:wait}
+.header-popover-footer{display:block;padding:12px 14px;text-align:center;border-top:1px solid #eef1f4;color:#168bd5;text-decoration:none;font-size:11px;font-weight:750}
+.header-popover-error{margin:10px 12px;padding:8px;border-radius:7px;background:#fff0f0;color:#b8323d;font-size:10px}
+@media(max-width:680px){.header-popover{right:-42px;top:calc(100% + 9px)}.header-search-wrap .header-popover{right:-85px}.header-notification-wrap .header-popover{right:-48px}}
