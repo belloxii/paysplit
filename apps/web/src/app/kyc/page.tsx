@@ -44,7 +44,7 @@ export default function KycPage() {
       } else if (cause instanceof ApiError && cause.status === 401) {
         // A protected API response does not prove the whole browser session should be
         // destroyed. Keep the token so the user can inspect/retry without being bounced.
-        setError("The API rejected your sign-in session (401). Your session has been kept. Please sign out and sign in again; if this continues, check the backend JWT_SECRET configuration.");
+        setError("Your verification status could not be loaded because the API rejected this request (401). You have not been signed out. Please retry, and contact support if the problem continues.");
       } else {
         setError(cause instanceof Error ? cause.message : "Unable to load your verification status.");
       }
