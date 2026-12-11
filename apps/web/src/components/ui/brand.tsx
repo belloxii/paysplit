@@ -6,24 +6,24 @@ type BrandProps = {
   className?: string;
 };
 
-const dimensions = { sm: 25, md: 32, lg: 38 } as const;
+const dimensions = { sm: 24, md: 32, lg: 40 } as const;
 
-/** Uses the exported Figma logo artwork rather than recreating the mark with CSS/SVG. */
+/** Shared PaySplit identity: brand symbol plus accessible, live text wordmark. */
 export function Brand({ size = "md", tone = "default", className = "" }: BrandProps) {
   const dimension = dimensions[size];
-  const src = tone === "inverse"
-    ? "/images/paysplit-logo-light.png"
-    : "/images/paysplit-logo-dark.png";
 
   return (
-    <Image
-      className={`paysplit-brand paysplit-brand--${size} ${className}`.trim()}
-      src={src}
-      alt="Paysplit"
-      width={120}
-      height={45}
-      priority
-      style={{ width: "auto", height: dimension, maxWidth: "none" }}
-    />
+    <span className={`paysplit-brand paysplit-brand--${size} paysplit-brand--${tone} ${className}`.trim()}>
+      <Image
+        className="paysplit-brand__mark"
+        src="/icon.svg"
+        alt=""
+        aria-hidden="true"
+        width={dimension}
+        height={dimension}
+        priority
+      />
+      <span className="paysplit-brand__name">PaySplit</span>
+    </span>
   );
 }
