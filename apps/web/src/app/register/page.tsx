@@ -44,7 +44,7 @@ export default function RegisterPage() {
         </nav>
         <div className="auth-header-actions">
           <Link href="/login">Login</Link>
-          <Link className="auth-header-cta" href="/register">Get started <ArrowRight size={14}/></Link>
+          <Link className="auth-header-cta" href="/login">Sign in <ArrowRight size={14}/></Link>
         </div>
       </header>
       <div className="auth-layout">
