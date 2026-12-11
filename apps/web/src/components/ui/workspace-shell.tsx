@@ -71,7 +71,8 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    getNotifications().then(items => { if (active) setNotifications(items); }).catch(() => { /* the bell remains usable if preview loading fails */ });
+    setNotificationsLoading(true);
+    getNotifications().then(items => { if (active) setNotifications(items); }).catch(cause => { if (active) setNotificationsError(cause instanceof Error ? cause.message : "Unable to load notifications."); }).finally(() => { if (active) setNotificationsLoading(false); });
     return () => { active = false; };
   }, []);
 
