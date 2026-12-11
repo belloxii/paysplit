@@ -10,7 +10,7 @@ import {
 import {
   ApiError, changePassword, getCurrentKycSession, getNotificationPreferences,
   getProfile, getSavingsWallets, getSalarySchedule, getVirtualAccounts,
-  NotificationPreferences, SalaryFrequency, SavingsWallet,
+  createPermanentVirtualAccount, NotificationPreferences, SalaryFrequency, SavingsWallet,
   UserProfile, VirtualAccount, updateNotificationPreferences, updateProfile,
   saveSalarySchedule
 } from "../../lib/api";
@@ -41,6 +41,10 @@ export default function ProfilePage() {
   const [wallets, setWallets] = useState<SavingsWallet[]>([]);
   const [accounts, setAccounts] = useState<VirtualAccount[]>([]);
   const [kycStatus, setKycStatus] = useState("UNAVAILABLE");
+  const [identityType, setIdentityType] = useState<"BVN" | "NIN">("BVN");
+  const [identityNumber, setIdentityNumber] = useState("");
+  const [identityConsent, setIdentityConsent] = useState(false);
+  const [creatingAccount, setCreatingAccount] = useState(false);
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingSalary, setSavingSalary] = useState(false);
@@ -91,7 +95,8 @@ export default function ProfilePage() {
     return { first: parts[0] ?? "", last: parts.slice(1).join(" ") };
   }, [profile?.fullName]);
   const initials = (profile?.fullName ?? "PaySplit").split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
-  const account = accounts.find(item => item.accountType === "STATIC") ?? accounts[0] ?? null;
+  const staticAccount = accounts.find(item => item.accountType === "STATIC") ?? null;
+  const account = staticAccount ?? accounts[0] ?? null;
   const totalWalletBalance = wallets.reduce((sum, wallet) => sum + wallet.balanceMinor, 0);
   const verified = kycStatus === "APPROVED";
 
@@ -156,6 +161,26 @@ export default function ProfilePage() {
     finally { setChangingPassword(false); }
   }
 
+  async function submitPermanentAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(""); setNotice("");
+    if (!verified) { setError("Complete identity verification before generating your salary collection account."); return; }
+    if (!/^\\d{11}$/.test(identityNumber)) { setError("Enter a valid 11-digit BVN or NIN."); return; }
+    if (!identityConsent) { setError("You must provide consent before your identity number is sent to Flutterwave."); return; }
+    setCreatingAccount(true);
+    try {
+      const created = await createPermanentVirtualAccount(identityType, identityNumber, crypto.randomUUID());
+      setAccounts(current => [created, ...current.filter(item => item.id !== created.id && item.accountType !== "STATIC")]);
+      setIdentityNumber("");
+      setIdentityConsent(false);
+      setNotice("Your salary collection account has been created.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to generate your salary collection account. Please try again.");
+    } finally {
+      setCreatingAccount(false);
+    }
+  }
+
   async function copyAccountNumber() {
     if (!account?.accountNumber) return;
     try { await navigator.clipboard.writeText(account.accountNumber); setNotice("Account number copied."); }
@@ -186,13 +211,41 @@ export default function ProfilePage() {
               </section>
 
               <section className="profile-card profile-account-card">
-                <h3><WalletCards size={17}/>Account Details</h3>
-                {account ? <>
+                <h3><WalletCards size={17}/>Salary Collection Account</h3>
+                {staticAccount ? <>
                   <span className="profile-field-label">Account Number</span>
-                  <div className="profile-account-number"><strong>{account.accountNumber}</strong><button type="button" onClick={copyAccountNumber} aria-label="Copy account number"><Copy size={16}/></button></div>
-                  <span className="profile-field-label">Bank Name</span><b>{account.bankName}</b>
-                  <span className="profile-field-label">Account Type</span><b>{account.accountType === "STATIC" ? "Dedicated collection account" : "Payment account"}</b>
-                </> : <p className="profile-empty">No virtual account has been issued to your profile yet.</p>}
+                  <div className="profile-account-number"><strong>{staticAccount.accountNumber}</strong><button type="button" onClick={copyAccountNumber} aria-label="Copy account number"><Copy size={16}/></button></div>
+                  <span className="profile-field-label">Bank Name</span><b>{staticAccount.bankName}</b>
+                  <span className="profile-field-label">Account Type</span><b>Permanent salary collection account</b>
+                  <span className="profile-field-label">Status</span><b>{staticAccount.status}</b>
+                  <p className="profile-account-help">Share these details with your employer or anyone sending money to your PaySplit salary account.</p>
+                </> : <>
+                  {account && <>
+                    <span className="profile-field-label">Existing payment account</span>
+                    <div className="profile-account-number"><strong>{account.accountNumber}</strong><button type="button" onClick={copyAccountNumber} aria-label="Copy account number"><Copy size={16}/></button></div>
+                    <span className="profile-field-label">Bank Name</span><b>{account.bankName}</b>
+                  </>}
+                  {!verified ? <p className="profile-empty">Complete and pass identity verification to generate your permanent salary collection account.</p> : <>
+                    <p className="profile-account-help">Generate your dedicated NGN account to receive salary payments. PaySplit will not debit your external bank account.</p>
+                    <form className="profile-account-generation-form" onSubmit={submitPermanentAccount}>
+                      <label>Identity document
+                        <select value={identityType} onChange={event => setIdentityType(event.target.value as "BVN" | "NIN")}>
+                          <option value="BVN">BVN</option><option value="NIN">NIN</option>
+                        </select>
+                      </label>
+                      <label>{identityType} number
+                        <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} minLength={11} pattern="[0-9]{11}" required value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\\D/g, "").slice(0, 11))} placeholder="Enter 11-digit number"/>
+                      </label>
+                      <label className="profile-account-consent">
+                        <input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} required/>
+                        <span>I consent to PaySplit sending this BVN/NIN to Flutterwave only to provision my dedicated account. PaySplit does not store this identity number.</span>
+                      </label>
+                      <button className="profile-primary-button" type="submit" disabled={creatingAccount || !identityConsent || identityNumber.length !== 11}>
+                        <WalletCards size={15}/>{creatingAccount ? "Generating account…" : "Generate Account"}
+                      </button>
+                    </form>
+                  </>}
+                </>}
               </section>
 
               <section className="profile-wallets">
