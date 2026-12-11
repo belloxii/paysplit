@@ -172,6 +172,7 @@ export function createRule(input: {
 
 export interface UserProfile {
   id: string;
+  accountId: string;
   fullName: string;
   email: string;
   phone: string | null;
