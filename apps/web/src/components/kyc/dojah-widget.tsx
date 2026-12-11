@@ -103,7 +103,6 @@ export function DojahWidget({ appId, publicKey, widgetId, referenceId, onRespons
 
   useEffect(() => {
     let cancelled = false;
-    let openedHere = false;
 
     onResponse("loading");
     void loadDojahScript()
@@ -116,7 +115,6 @@ export function DojahWidget({ appId, publicKey, widgetId, referenceId, onRespons
         if (openedReferences.has(referenceId)) return;
 
         openedReferences.add(referenceId);
-        openedHere = true;
         const finish = (event: "success" | "error" | "close", data?: unknown) => {
           openedReferences.delete(referenceId);
           onResponse(event, data);
@@ -148,7 +146,6 @@ export function DojahWidget({ appId, publicKey, widgetId, referenceId, onRespons
       cancelled = true;
       // Do not remove the provider script: it is a page-level singleton.
       // The published SDK does not document a safe programmatic close method.
-      if (!openedHere) return;
     };
   }, [appId, publicKey, widgetId, referenceId, onResponse]);
 
