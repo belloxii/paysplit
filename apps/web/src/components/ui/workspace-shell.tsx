@@ -57,7 +57,11 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const [markingNotification, setMarkingNotification] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!getAccessToken()) { router.replace("/login"); return; }
+    if (!getAccessToken()) {
+      clearAccessToken();
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      return;
+    }
     let active = true;
     getCurrentKycSession().then(session => {
       if (active) setVerificationStatus(session.status === "APPROVED" ? "verified" : "unverified");
@@ -67,7 +71,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       else setVerificationStatus("unavailable");
     });
     return () => { active = false; };
-  }, [router]);
+  }, [pathname, router]);
 
   useEffect(() => {
     let active = true;
