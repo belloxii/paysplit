@@ -99,6 +99,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
               <ChevronDown className="header-avatar-chevron" size={14} />
             </summary>
             <div className="header-profile-dropdown">
+              <Link href="/profile" className="profile-menu-item"><UserRound size={16}/>View profile</Link>
               <Link href="/settings" className="profile-menu-item"><Settings size={16} />Account settings</Link>
               <button type="button" className="profile-menu-item profile-menu-logout" onClick={signOut}><LogOut size={16} />Log out</button>
             </div>
