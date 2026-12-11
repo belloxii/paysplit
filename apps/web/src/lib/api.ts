@@ -68,7 +68,12 @@ export interface AuthResponse {
 }
 
 export class ApiError extends Error {
-  constructor(message: string, public readonly status: number) {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly code?: string,
+    public readonly requestId?: string,
+  ) {
     super(message);
     this.name = "ApiError";
   }
@@ -95,13 +100,17 @@ async function request<T>(
 
   if (!response.ok) {
     let message = "Something went wrong. Please try again.";
+    let code: string | undefined;
+    let requestId: string | undefined;
     try {
       const body = await response.json();
-      message = body.detail ?? body.message ?? body.error ?? message;
+      message = body.message ?? body.detail ?? body.error ?? message;
+      code = body.code;
+      requestId = body.requestId;
     } catch {
       // Keep the generic message when the server does not return JSON.
     }
-    throw new ApiError(message, response.status);
+    throw new ApiError(message, response.status, code, requestId);
   }
 
   if (response.status === 204) return undefined as T;
