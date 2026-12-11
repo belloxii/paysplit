@@ -13,6 +13,8 @@ import {
   LayoutDashboard,
   LogOut,
   Settings,
+  UserRound,
+  ChevronDown,
   ShieldCheck,
   Split,
   WalletCards,
@@ -47,6 +49,8 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   function signOut() {
+    const confirmed = window.confirm("Are you sure you want to log out of PaySplit?");
+    if (!confirmed) return;
     clearAccessToken();
     router.replace("/login");
   }
@@ -75,8 +79,16 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="header-actions">
           <Link className="header-icon" href="/notifications" aria-label="Notifications"><Bell size={18} /></Link>
-          <Link className="header-account" href="/settings">Account</Link>
-          <button className="header-icon" onClick={signOut} aria-label="Sign out"><LogOut size={17} /></button>
+          <details className="header-profile-menu">
+            <summary className="header-avatar-trigger" aria-label="Open profile menu">
+              <span className="header-avatar"><UserRound size={18} /></span>
+              <ChevronDown className="header-avatar-chevron" size={14} />
+            </summary>
+            <div className="header-profile-dropdown">
+              <Link href="/settings" className="profile-menu-item"><Settings size={16} />Account settings</Link>
+              <button type="button" className="profile-menu-item profile-menu-logout" onClick={signOut}><LogOut size={16} />Log out</button>
+            </div>
+          </details>
         </div>
       </header>
       <div className="utility-nav" aria-label="Account tools">
