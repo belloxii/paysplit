@@ -103,7 +103,7 @@ export default function AllocationsPage() {
       setManualResult(result);
       setManualAmount("");
       await refresh();
-      setNotice("Manual allocation posted to your savings wallets.");
+      setNotice("Manual allocation completed; beneficiary payouts are queued for processing.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to run manual allocation."); }
     finally { setManualBusy(false); }
   }
@@ -159,7 +159,7 @@ export default function AllocationsPage() {
           <div><label htmlFor="rule-value">{type === "FIXED" ? "Amount in naira" : "Percentage"}</label><input id="rule-value" type="number" min={destinationType === "BENEFICIARY" && type === "FIXED" ? "1" : "0.01"} step={destinationType === "BENEFICIARY" && type === "FIXED" ? "1" : "0.01"} required value={value} onChange={e => setValue(e.target.value)} /></div>
           <div className="actions"><button className="primary" disabled={busy}>{busy ? "Saving…" : editingId ? "Update rule" : "Save rule"}</button>{editingId && <button type="button" className="secondary" disabled={busy} onClick={() => { setEditingId(null); setName(""); setValue(""); setPriority("10"); setBeneficiaryId(""); setWalletId(""); }}>Cancel edit</button>}</div>
         </form>
-        <p className="helper-text">Savings rules move funds into internal wallets. Beneficiary rules queue a bank payout after a verified Flutterwave salary deposit and approved KYC. Fixed bank payouts must be whole naira; percentage payouts round down to whole naira. Manual splits post savings allocations and queue beneficiary payouts for the backend dispatcher.</p>
+        <p className="helper-text">Savings rules move funds into internal wallets. Beneficiary rules queue a bank payout through the KYC-gated payout dispatcher. Fixed bank payouts must be whole naira; percentage payouts round down to whole naira. Manual splits post savings allocations and queue beneficiary payouts for the backend dispatcher.</p>
       </section>
     </div>
     <section className="card" style={{ marginTop: 16 }}>
@@ -171,7 +171,7 @@ export default function AllocationsPage() {
         <button className="primary" disabled={manualBusy || !rules.some(rule => rule.enabled) || (wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0) <= 0}>{manualBusy ? "Allocating…" : "Run manual allocation"}</button>
       </form>
       {manualResult && <p className="feedback success-feedback">Allocated {money(manualResult.totalAllocatedMinor)}. Remaining in Available: {money(manualResult.remainingMinor)}.</p>}
-      <p className="helper-text">Manual splits execute savings-wallet rules only. If you have an enabled beneficiary payout rule, use a verified salary deposit to run the complete plan safely.</p>
+      <p className="helper-text">Savings allocations are posted immediately. Beneficiary allocations are ring-fenced in Pending payouts and dispatched by the backend; approved KYC is required before the bank transfer can proceed.</p>
     </section>
     {successOpen && <div className="modalback"><section className="modal success-modal" role="dialog" aria-modal="true" aria-labelledby="rule-created-title"><span className="success-modal-icon">✓</span><h2 id="rule-created-title">Split rule created</h2><p>Your allocation rule has been saved. It will be evaluated by the backend when an eligible deposit is received.</p><div className="actions"><button className="secondary" onClick={() => setSuccessOpen(false)}>Close</button><Link className="primary linkbutton" href="/dashboard">Go home</Link></div></section></div>}
   </WorkspaceShell>;
