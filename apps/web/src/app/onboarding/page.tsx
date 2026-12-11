@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, ClipboardList, ShieldCheck, WalletCards, Landmark, Split, CalendarClock, UserRound, MailCheck } from "lucide-react";
-import { ApiError, AllocationRule, Beneficiary, KycSession, SalarySchedule, SavingsWallet, UserProfile, getBeneficiaries, getCurrentKycSession, getProfile, getRules, getSalarySchedule, getSavingsWallets } from "../../lib/api";
+import { ApiError, AllocationRule, Beneficiary, KycSession, SalarySchedule, SavingsWallet, UserProfile, VirtualAccount, getBeneficiaries, getCurrentKycSession, getProfile, getRules, getSalarySchedule, getSavingsWallets, getVirtualAccounts } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -18,7 +18,7 @@ export default function OnboardingPage() {
   const [salary, setSalary] = useState<SalarySchedule | null>(null);
   const [wallets, setWallets] = useState<SavingsWallet[]>([]);
   const [beneficiaries, setBeneficiaries] = useState<Beneficiary[]>([]);
-  const [rules, setRules] = useState<AllocationRule[]>([]);
+  const [rules, setRules] = useState<AllocationRule[]>([]);\n  const [accounts, setAccounts] = useState<VirtualAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [warning, setWarning] = useState("");
 
@@ -29,7 +29,7 @@ export default function OnboardingPage() {
       try { return await getCurrentKycSession(); }
       catch (cause) { if (cause instanceof ApiError && cause.status === 404) return null; throw cause; }
     };
-    Promise.allSettled([getProfile(), getOptionalKycSession(), getSalarySchedule(), getSavingsWallets(), getBeneficiaries(), getRules()])
+    Promise.allSettled([getProfile(), getOptionalKycSession(), getSalarySchedule(), getSavingsWallets(), getBeneficiaries(), getRules(), getVirtualAccounts()])
       .then(results => {
         if (!active) return;
         const failures = results.filter(result => result.status === "rejected");
@@ -37,13 +37,13 @@ export default function OnboardingPage() {
           clearAccessToken(); router.replace("/login"); return;
         }
         if (failures.length) setWarning("Some setup information could not be loaded. Refresh this page to try again. Unavailable steps are not counted as complete.");
-        const [profileResult, kycResult, salaryResult, walletResult, beneficiaryResult, rulesResult] = results;
+        const [profileResult, kycResult, salaryResult, walletResult, beneficiaryResult, rulesResult, accountResult] = results;
         if (profileResult.status === "fulfilled") setProfile(profileResult.value);
         if (kycResult.status === "fulfilled") setKyc(kycResult.value);
         if (salaryResult.status === "fulfilled") setSalary(salaryResult.value);
         if (walletResult.status === "fulfilled") setWallets(walletResult.value);
         if (beneficiaryResult.status === "fulfilled") setBeneficiaries(beneficiaryResult.value);
-        if (rulesResult.status === "fulfilled") setRules(rulesResult.value);
+        if (rulesResult.status === "fulfilled") setRules(rulesResult.value);\n        if (accountResult.status === "fulfilled") setAccounts(accountResult.value);
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -53,7 +53,7 @@ export default function OnboardingPage() {
   const identityDone = kyc?.status === "APPROVED";
   const setupItems: SetupItem[] = [
     { id: "salary", title: "Add your salary source and payday", description: "Save your expected pay frequency, date and optional salary amount.", href: "/salary", done: Boolean(salary?.active), icon: CalendarClock, status: salary?.active ? "Schedule saved" : "Not configured" },
-    { id: "wallet", title: "Create your first wallet", description: "Choose a goal, category and optional target amount.", href: "/wallets", done: wallets.length > 0, icon: WalletCards, status: wallets.length ? `${wallets.length} wallet(s) created` : "Not started" },
+    { id: "collection-account", title: "Create your permanent collection account", description: "Provision a reusable NGN bank account for incoming salary. Approved KYC is required.", href: "/collection-account", done: accounts.some(account => account.accountType === "STATIC"), icon: Landmark, status: accounts.some(account => account.accountType === "STATIC") ? "Permanent account active" : "Not provisioned" },\n    { id: "wallet", title: "Create your first wallet", description: "Choose a goal, category and optional target amount.", href: "/wallets", done: wallets.length > 0, icon: WalletCards, status: wallets.length ? `${wallets.length} wallet(s) created` : "Not started" },
     { id: "beneficiary", title: "Add a beneficiary", description: "Resolve a Nigerian bank account before saving it as a destination. KYC approval is required.", href: "/recipients", done: beneficiaries.length > 0, icon: Landmark, status: beneficiaries.length ? `${beneficiaries.length} beneficiary(ies) saved` : "Not started" },
     { id: "rule", title: "Create your first split rule", description: "Choose a fixed amount or percentage and select its destination.", href: "/allocations", done: rules.length > 0, icon: Split, status: rules.length ? `${rules.length} rule(s) configured` : "Not started" },
   ];
@@ -98,7 +98,7 @@ export default function OnboardingPage() {
           </article>;
         })}
       </section>
-      <p className="hint" style={{ marginTop: 15 }}>A permanent dedicated salary collection account is not yet provisioned. Temporary payment collection accounts must not be treated as permanent salary accounts. No setup step moves money.</p>
+      <p className="hint" style={{ marginTop: 15 }}>Permanent account setup is tracked separately from temporary, amount-specific payment accounts. No setup step moves money.</p>
     </WorkspaceShell>
   );
 }
