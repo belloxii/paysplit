@@ -1,19 +1,15 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, Fingerprint, IdCard, ShieldCheck } from "lucide-react";
 import { ApiError, getCurrentKycSession, KycSession, startKycSession } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
+import { DojahWidget } from "../../components/kyc/dojah-widget";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 
-const DojahWidget = dynamic(() => import("dojah-kyc-sdk-react"), {
-  ssr: false,
-  loading: () => <p className="hint">Loading secure identity verification…</p>,
-});
 const terminal = (status: KycSession["status"]) => ["APPROVED", "NEEDS_REVIEW", "FAILED", "ABANDONED"].includes(status);
 const statusText: Record<KycSession["status"], string> = {
   IN_PROGRESS: "In progress",
@@ -131,7 +127,7 @@ export default function KycPage() {
             {session.status !== "APPROVED" && <button className="secondary" disabled={busy} onClick={() => void startVerification(true)}>{busy ? "Preparing…" : "Start another verification"}</button>}
           </> : <>
             <p className="hint">Complete the provider instructions below. Closing the widget does not approve or reject your account.</p>
-            <div className="dojah-widget-frame"><DojahWidget appID={session.appId} publicKey={session.publicKey} type="custom" config={{ widget_id: session.widgetId }} referenceId={session.referenceId} metadata={{ product: "PaySplit" }} response={onWidgetResponse}/></div>
+            <div className="dojah-widget-frame"><DojahWidget appId={session.appId} publicKey={session.publicKey} widgetId={session.widgetId} referenceId={session.referenceId} onResponse={onWidgetResponse}/></div>
             <p className="hint">Verification reference: {session.referenceId}</p>
           </>}
           {widgetMessage && <p className="feedback success-feedback" role="status">{widgetMessage}</p>}
