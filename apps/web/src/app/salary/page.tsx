@@ -141,8 +141,8 @@ export default function SalaryPage() {
     </div>
     <section className="card salary-account-panel" style={{ marginTop: 16 }}>
       <div className="salary-account-icon"><WalletCards size={20}/></div>
-      <div className="salary-account-copy"><small>INCOMING SALARY COLLECTION</small><h3>Collection account details</h3><p>PaySplit currently supports temporary, amount-specific Flutterwave bank-transfer accounts. A persistent dedicated salary account is not yet available, so do not use a temporary account as a permanent payroll destination.</p><Link className="secondary linkbutton" href="/deposits">Create temporary bank-transfer details <ArrowUpRight size={14}/></Link></div>
-      <span className="badge pending">TEMPORARY ONLY</span>
+      <div className="salary-account-copy"><small>INCOMING SALARY COLLECTION</small><h3>Permanent collection account</h3><p>Create a reusable Flutterwave NGN account for your employer or other incoming transfers. Identity approval is required; no external salary bank account is debited.</p><Link className="secondary linkbutton" href="/collection-account">Set up collection account <ArrowUpRight size={14}/></Link></div>
+      <span className="badge pending">SETUP REQUIRED</span>
     </section>
     <section className="card" style={{ marginTop: 16 }}>
       <div className="panel-heading"><b>Salary cycle history</b><span>{cycles.length} CYCLES</span></div>
