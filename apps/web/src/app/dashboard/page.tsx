@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowUpRight, CalendarDays, LockKeyhole, Split, Wallet } from "lucide-react";
-import { ApiError, AllocationRule, Deposit, KycSession, SalarySchedule, Transfer, WalletAccount, getCurrentKycSession, getDeposits, getRules, getSalarySchedule, getTransfers, getWallets } from "../../lib/api";
+import { ApiError, AllocationRule, Deposit, KycSession, SalarySchedule, Transfer, UserProfile, WalletAccount, getCurrentKycSession, getDeposits, getProfile, getRules, getSalarySchedule, getTransfers, getWallets } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -22,7 +22,7 @@ export default function DashboardPage() {
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [wallets, setWallets] = useState<WalletAccount[]>([]);
   const [schedule, setSchedule] = useState<SalarySchedule | null>(null);
-  const [kyc, setKyc] = useState<KycSession | null>(null);
+  const [kyc, setKyc] = useState<KycSession | null>(null);\n  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [kycChecked, setKycChecked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,12 +30,16 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!getAccessToken()) return;
     let active = true;
-    getCurrentKycSession()
-      .then(value => { if (active) setKyc(value); })
+    Promise.all([getProfile(), getCurrentKycSession()])
+      .then(([profileData, kycData]) => {
+        if (!active) return;
+        setProfile(profileData);
+        setKyc(kycData);
+      })
       .catch(cause => {
         if (!active) return;
         if (cause instanceof ApiError && cause.status === 404) setKyc(null);
-        else setError(cause instanceof Error ? cause.message : "Unable to check your verification status.");
+        else setError(cause instanceof Error ? cause.message : "Unable to check your account setup status.");
       })
       .finally(() => { if (active) setKycChecked(true); });
     Promise.all([getRules(), getDeposits(), getWallets(), getTransfers(), getSalarySchedule()])
@@ -67,7 +71,7 @@ export default function DashboardPage() {
   const totalWallets = available + savings + pendingPayouts;
   const latest = deposits[0];
   const activeRules = rules.filter(rule => rule.enabled);
-  const identityVerified = kyc?.status === "APPROVED";
+  const identityVerified = kyc?.status === "APPROVED";\n  const profileComplete = Boolean(profile?.fullName?.trim() && profile?.phone?.trim() && profile?.countryCode && profile?.currency);\n  const onboardingHref = profileComplete ? "/kyc" : "/onboarding/profile";\n  const onboardingAction = profileComplete ? "Continue to verification" : "Continue to profile";
 
   const monthlyFlow = useMemo<MonthFlow[]>(() => {
     const now = new Date();
@@ -109,7 +113,7 @@ export default function DashboardPage() {
             <h2 style={{ font: "800 19px Manrope", margin: "7px 0" }}>Complete Onboarding</h2>
             <p className="hint" style={{ margin: 0 }}>Verify your account to unlock splitting and get a dedicated account number.</p>
           </div>
-          <Link className="primary linkbutton" href="/onboarding">Complete Onboarding <ArrowUpRight size={16}/></Link>
+          <Link className="primary linkbutton" href={onboardingHref}>{onboardingAction} <ArrowUpRight size={16}/></Link>
         </section>
       )}
 
