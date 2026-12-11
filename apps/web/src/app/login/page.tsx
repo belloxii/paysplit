@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
-import { Brand } from "../../components/ui/brand";
+import { ArrowRight } from "lucide-react";
+import { PublicHeader } from "../../components/ui/public-header";
 import { ApiError, loginAccount } from "../../lib/api";
 import { saveAccessToken } from "../../lib/auth";
 
@@ -36,30 +36,10 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="auth figma-auth">
-      <header className="auth-header">
-        <Link className="auth-header-brand" href="/"><Brand size="md" /></Link>
-        <nav aria-label="Public navigation">
-          <Link href="/#about">About PaySplit</Link>
-          <Link href="/#how-it-works">How it works</Link>
-          <Link href="/#contact">Contact</Link>
-        </nav>
-        <div className="auth-header-actions">
-          <Link href="/login">Login</Link>
-          <Link className="auth-header-cta" href="/register">Get started <ArrowRight size={14}/></Link>
-        </div>
-      </header>
+    <main className="figma-auth">
+      <PublicHeader />
       <div className="auth-layout">
-      <aside className="authside">
-        <Link className="brand" href="/"><Brand size="lg" tone="inverse" /></Link>
-        <div className="authside-copy">
-          <small>WELCOME BACK TO PAYSplit</small>
-          <h1>Your payday.<br/><em>Your priorities.</em></h1>
-          <p>Bring your income plan, savings destinations and beneficiary allocations together in one clear workspace.</p>
-          <div className="auth-trust"><ShieldCheck size={18}/><span><b>Designed around control and clarity</b><small>Review your plan before any permitted financial action.</small></span></div>
-        </div>
-        <div className="authside-foot"><span>Plan your money. Make payday count.</span><span>Sandbox environment · No real money movement</span></div>
-      </aside>
+
       <section className="authmain">
         <div className="authbox">
           <small>ACCOUNT ACCESS</small>
