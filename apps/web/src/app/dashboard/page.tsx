@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowUpRight, CalendarDays, LockKeyhole, Split, Wallet } from "lucide-react";
-import { ApiError, AllocationRule, Deposit, SalarySchedule, Transfer, WalletAccount, getDeposits, getRules, getSalarySchedule, getTransfers, getWallets } from "../../lib/api";
-import { clearAccessToken, getAccessToken } from "../../lib/auth";
+import { ApiError, AllocationRule, Deposit, KycSession, SalarySchedule, Transfer, WalletAccount, getCurrentKycSession, getDeposits, getRules, getSalarySchedule, getTransfers, getWallets } from "../../lib/api";
+import { getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 import { StatCard } from "../../components/dashboard/stat-card";
@@ -22,12 +22,22 @@ export default function DashboardPage() {
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [wallets, setWallets] = useState<WalletAccount[]>([]);
   const [schedule, setSchedule] = useState<SalarySchedule | null>(null);
+  const [kyc, setKyc] = useState<KycSession | null>(null);
+  const [kycChecked, setKycChecked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!getAccessToken()) return;
     let active = true;
+    getCurrentKycSession()
+      .then(value => { if (active) setKyc(value); })
+      .catch(cause => {
+        if (!active) return;
+        if (cause instanceof ApiError && cause.status === 404) setKyc(null);
+        else setError(cause instanceof Error ? cause.message : "Unable to check your verification status.");
+      })
+      .finally(() => { if (active) setKycChecked(true); });
     Promise.all([getRules(), getDeposits(), getWallets(), getTransfers(), getSalarySchedule()])
       .then(([ruleData, depositData, walletData, transferData, salaryData]) => {
         if (active) {
@@ -40,7 +50,6 @@ export default function DashboardPage() {
       })
       .catch(cause => {
         if (!active) return;
-        if (cause instanceof ApiError && cause.status === 401) clearAccessToken();
         setError(cause instanceof Error ? cause.message : "Unable to load dashboard data.");
       })
       .finally(() => { if (active) setLoading(false); });
@@ -58,6 +67,7 @@ export default function DashboardPage() {
   const totalWallets = available + savings + pendingPayouts;
   const latest = deposits[0];
   const activeRules = rules.filter(rule => rule.enabled);
+  const identityVerified = kyc?.status === "APPROVED";
 
   const monthlyFlow = useMemo<MonthFlow[]>(() => {
     const now = new Date();
@@ -92,6 +102,16 @@ export default function DashboardPage() {
         action={<Link className="primary linkbutton" href="/deposits"><ArrowDownToLine size={16}/> Add funds</Link>}
       />
       {error && <p className="error" role="alert">{error}</p>}
+      {kycChecked && !identityVerified && (
+        <section className="card onboarding-prompt" style={{ margin: "18px 0", padding: 22, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, flexWrap: "wrap", background: "linear-gradient(110deg,#edf7ff,#f8fbfe)", borderColor: "#dceeff" }}>
+          <div style={{ minWidth: 220, flex: "1 1 300px" }}>
+            <small style={{ color: "#168bd5", fontWeight: 800, letterSpacing: ".7px" }}>ACCOUNT SETUP</small>
+            <h2 style={{ font: "800 19px Manrope", margin: "7px 0" }}>Complete Onboarding</h2>
+            <p className="hint" style={{ margin: 0 }}>Verify your account to unlock splitting and get a dedicated account number.</p>
+          </div>
+          <Link className="primary linkbutton" href="/onboarding">Complete Onboarding <ArrowUpRight size={16}/></Link>
+        </section>
+      )}
 
       <section className="dashboard-salary-card card">
         <div>
