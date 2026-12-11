@@ -737,3 +737,20 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
     position: static;
   }
 }
+
+
+/* Keep the onboarding progress rail anchored while the stage content scrolls. */
+.figma-shell .onboarding-wizard-steps,
+.figma-shell .kyc-steps-card {
+  position: sticky;
+  top: 112px;
+  align-self: start;
+  height: fit-content;
+}
+@media (max-width: 680px) {
+  .figma-shell .onboarding-wizard-steps,
+  .figma-shell .kyc-steps-card {
+    position: static;
+    height: auto;
+  }
+}
