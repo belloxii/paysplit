@@ -652,10 +652,34 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .authside .paysplit-brand__name{color:#fff}
 
 
-/* Use the exported Figma raster artwork for the shared logo and hero visual. */
+/* Keep the exported wordmark, but draw the hero laptop and dashboard in CSS. */
 .paysplit-brand{display:block;object-fit:contain;flex:0 0 auto}
 .landing-figma .landing-brand{display:flex;align-items:center}
-.landing-figma .landing-visual--figma{min-height:0;padding:0;background:transparent;border-radius:0;display:block;position:relative;z-index:1}
-.landing-figma .landing-visual--figma img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
-@media(max-width:900px){.landing-figma .landing-hero{grid-template-columns:1fr;gap:20px;padding-top:50px}.landing-figma .landing-copy{padding-bottom:0}.landing-figma .landing-visual--figma{max-width:700px;margin:0 auto;width:100%}}
-@media(max-width:600px){.landing-figma .landing-copy h1{font-size:clamp(39px,11vw,52px);letter-spacing:-2px}.landing-figma .landing-visual--figma{width:calc(100% + 12px);margin-left:-6px}}
+.device-tabs{display:flex;align-items:center;gap:clamp(7px,1.1vw,15px);font-size:clamp(6px,.58vw,8px);color:#718096}
+.device-tabs span:first-child{color:#168bd5;border-bottom:2px solid #35a5ed;padding:0 0 4px}
+.device-tools{display:flex;align-items:center;gap:clamp(5px,.8vw,10px);color:#718096}
+.device-tools svg{width:clamp(8px,.8vw,12px);height:clamp(8px,.8vw,12px)}
+.device-tools .device-avatar{font-size:clamp(6px,.55vw,8px);width:clamp(13px,1.3vw,19px);height:clamp(13px,1.3vw,19px)}
+.device-dashboard-hero{min-height:24%;padding:2.2% 4%;display:grid;grid-template-columns:1.1fr .9fr auto;align-items:center;gap:2%;color:#fff;background:radial-gradient(ellipse at 70% 30%,#123d57 0%,#071a29 58%,#06111b 100%)}
+.device-dashboard-hero>div:first-child>small{font-size:clamp(5px,.5vw,7px);letter-spacing:1px;color:#65bff4;font-weight:800}
+.device-dashboard-hero h3{font:700 clamp(10px,1.1vw,16px) Manrope;margin:5px 0}
+.device-dashboard-hero p{font-size:clamp(6px,.58vw,8px);color:#a9bdcc;margin:0}
+.device-notice{display:grid;gap:5px;max-width:180px;padding:9px 11px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff09}
+.device-notice small{font-size:clamp(5px,.48vw,7px);color:#8faabd}
+.device-notice b{font-size:clamp(6px,.58vw,8px);font-weight:500;line-height:1.4}
+.device-notice span{font-size:clamp(5px,.48vw,7px);color:#55b7f4}
+.device-dashboard-hero button{border:0;border-radius:5px;padding:7px 9px;background:#35a5ed;color:#fff;font-size:clamp(5px,.55vw,8px);white-space:nowrap}
+.device-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.device-stats>div{padding:8px 9px}
+.device-stats b{font-size:clamp(9px,1vw,14px)}
+.device-stats .device-status{color:#b77955}
+.device-lower{grid-template-columns:1.5fr .8fr;gap:8px;margin-top:9px}
+.device-lower>section{padding:8px}
+.device-chart{height:clamp(52px,7vw,90px)}
+.device-donut{width:clamp(45px,6vw,76px);height:clamp(45px,6vw,76px);margin:9px auto 6px}
+.device-donut b{width:68%;height:68%;font-size:clamp(6px,.6vw,9px)}
+.device-legend{font-size:clamp(5px,.5vw,7px)}
+.device-legend i{width:5px;height:5px}
+.hero-device{max-width:850px}
+@media(max-width:900px){.landing-figma .landing-hero{grid-template-columns:1fr;gap:10px;padding-top:50px}.landing-figma .landing-copy{padding-bottom:0}.hero-device{max-width:740px;justify-self:center;width:100%;margin:0 auto}}
+@media(max-width:600px){.landing-figma .landing-copy h1{font-size:clamp(39px,11vw,52px);letter-spacing:-2px}.hero-device{width:115%;margin-left:-7.5%;padding:20px 0 64px}.device-screen{border-width:5px;border-bottom-width:8px;border-radius:10px 10px 5px 5px}.device-topbar{min-height:20px}.device-tabs{gap:4px}.device-tabs span:nth-child(n+3){display:none}.device-tools{gap:4px}.device-content{padding:2.5%}.device-dashboard-hero{min-height:24%;gap:5px;padding:2.5% 3%}.device-notice{display:none}.device-stats{gap:4px}.device-stats>div{padding:5px 4px}.device-lower{gap:5px;margin-top:6px}.device-lower>section{padding:5px}.device-chart{height:56px}.device-base{height:28px;bottom:25px}}
