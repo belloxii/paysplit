@@ -58,7 +58,7 @@ export default function ProfilePage() {
     Promise.allSettled([
       getProfile(), getNotificationPreferences(), getSalarySchedule(),
       getSavingsWallets(), getVirtualAccounts(), getCurrentKycSession()
-    ]).then(results => {
+    ] as const).then(results => {
       if (!active) return;
       const [p, n, s, w, a, k] = results;
       const failures: string[] = [];
