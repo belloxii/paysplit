@@ -10,7 +10,7 @@ import {
 import {
   ApiError, changePassword, getCurrentKycSession, getNotificationPreferences,
   getProfile, getSavingsWallets, getSalarySchedule, getVirtualAccounts,
-  NotificationPreferences, SalaryFrequency, SalarySchedule, SavingsWallet,
+  NotificationPreferences, SalaryFrequency, SavingsWallet,
   UserProfile, VirtualAccount, updateNotificationPreferences, updateProfile,
   saveSalarySchedule
 } from "../../lib/api";
