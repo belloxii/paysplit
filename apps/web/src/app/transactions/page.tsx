@@ -113,11 +113,12 @@ export default function TransactionsPage() {
     setDownloadingPdf(format === "pdf");
     setError("");
     try {
-      const end = new Date();
-      const start = new Date();
-      start.setDate(start.getDate() - 30);
-      const startDate = start.toISOString().slice(0, 10);
-      const endDate = end.toISOString().slice(0, 10);
+      const end = to ? new Date(`${to}T12:00:00`) : new Date();
+      const start = from ? new Date(`${from}T12:00:00`) : new Date(end);
+      if (!from) start.setDate(start.getDate() - 30);
+      const localDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      const startDate = localDate(start);
+      const endDate = localDate(end);
       if (format === "pdf") await downloadWalletStatementPdf(startDate, endDate);
       else await downloadWalletStatement(startDate, endDate);
     } catch (cause) {
@@ -147,10 +148,10 @@ export default function TransactionsPage() {
         description="Review incoming deposits and outgoing payout transfers from your account."
         action={
           <div className="actions">
-            <button className="secondary" disabled={downloading || downloadingPdf} onClick={() => void download("csv")}>
+            <button className="secondary" disabled={downloading || downloadingPdf || invalidRange} onClick={() => void download("csv")}>
               {downloading ? "Preparing…" : "CSV statement"}
             </button>
-            <button className="secondary" disabled={downloading || downloadingPdf} onClick={() => void download("pdf")}>
+            <button className="secondary" disabled={downloading || downloadingPdf || invalidRange} onClick={() => void download("pdf")}>
               {downloadingPdf ? "Preparing…" : "PDF statement"}
             </button>
           </div>
@@ -184,6 +185,7 @@ export default function TransactionsPage() {
             <select id="transaction-status" aria-label="Filter by transaction status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
               <option value="ALL">All statuses</option>
               <option value="SUCCESSFUL">Successful</option>
+              <option value="INITIATED">Initiated</option>
               <option value="PENDING">Pending</option>
               <option value="PENDING_REVIEW">Pending review</option>
               <option value="FAILED">Failed</option>
