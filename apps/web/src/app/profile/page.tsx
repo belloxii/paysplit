@@ -1,0 +1,266 @@
+"use client";
+
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Bell, Check, ChevronRight, CircleHelp, Copy, LockKeyhole, Save,
+  ShieldCheck, UserRound, Wallet, WalletCards
+} from "lucide-react";
+import {
+  ApiError, changePassword, getCurrentKycSession, getNotificationPreferences,
+  getProfile, getSavingsWallets, getSalarySchedule, getVirtualAccounts,
+  NotificationPreferences, SalaryFrequency, SalarySchedule, SavingsWallet,
+  UserProfile, VirtualAccount, updateNotificationPreferences, updateProfile,
+  saveSalarySchedule
+} from "../../lib/api";
+import { clearAccessToken, getAccessToken } from "../../lib/auth";
+import { WorkspaceShell } from "../../components/ui/workspace-shell";
+
+type SalaryForm = {
+  frequency: SalaryFrequency;
+  nextPayDate: string;
+  expectedAmount: string;
+  active: boolean;
+};
+
+const money = (minor: number, currency: string) =>
+  new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 2 })
+    .format(minor / 100);
+
+const dateLabel = (value: string) =>
+  new Intl.DateTimeFormat("en-NG", { month: "long", year: "numeric" }).format(new Date(value));
+
+export default function ProfilePage() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [preferences, setPreferences] = useState<NotificationPreferences | null>(null);
+  const [salary, setSalary] = useState<SalaryForm>({
+    frequency: "MONTHLY", nextPayDate: "", expectedAmount: "", active: true
+  });
+  const [wallets, setWallets] = useState<SavingsWallet[]>([]);
+  const [accounts, setAccounts] = useState<VirtualAccount[]>([]);
+  const [kycStatus, setKycStatus] = useState("UNAVAILABLE");
+  const [loading, setLoading] = useState(true);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingSalary, setSavingSalary] = useState(false);
+  const [savingPreferences, setSavingPreferences] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!getAccessToken()) { router.replace("/login"); return; }
+    let active = true;
+    Promise.allSettled([
+      getProfile(), getNotificationPreferences(), getSalarySchedule(),
+      getSavingsWallets(), getVirtualAccounts(), getCurrentKycSession()
+    ]).then(results => {
+      if (!active) return;
+      const [p, n, s, w, a, k] = results;
+      const failures: string[] = [];
+      if (p.status === "fulfilled") setProfile(p.value);
+      else failures.push("profile");
+      if (n.status === "fulfilled") setPreferences(n.value);
+      else failures.push("notification preferences");
+      if (s.status === "fulfilled" && s.value) {
+        setSalary({
+          frequency: s.value.frequency,
+          nextPayDate: s.value.nextPayDate,
+          expectedAmount: s.value.expectedAmountMinor == null ? "" : String(s.value.expectedAmountMinor / 100),
+          active: s.value.active
+        });
+      } else if (s.status === "rejected") failures.push("salary schedule");
+      if (w.status === "fulfilled") setWallets(w.value.filter(item => !item.archived));
+      else failures.push("wallet summaries");
+      if (a.status === "fulfilled") setAccounts(a.value);
+      else failures.push("account details");
+      if (k.status === "fulfilled") setKycStatus(k.value.status);
+      else if (k.reason instanceof ApiError && k.reason.status === 404) setKycStatus("NOT_STARTED");
+      else { setKycStatus("UNAVAILABLE"); failures.push("verification status"); }
+      if (failures.length) setError("Some profile information could not be loaded: " + failures.join(", ") + ". Check your connection and refresh.");
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [router]);
+
+  const nameParts = useMemo(() => {
+    const parts = (profile?.fullName ?? "").trim().split(/\\s+/).filter(Boolean);
+    return { first: parts[0] ?? "", last: parts.slice(1).join(" ") };
+  }, [profile?.fullName]);
+  const initials = (profile?.fullName ?? "PaySplit").split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  const account = accounts.find(item => item.accountType === "STATIC") ?? accounts[0] ?? null;
+  const totalWalletBalance = wallets.reduce((sum, wallet) => sum + wallet.balanceMinor, 0);
+  const verified = kycStatus === "APPROVED";
+
+  async function submitProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!profile) return;
+    setError(""); setNotice(""); setSavingProfile(true);
+    try {
+      const updated = await updateProfile({
+        fullName: [nameParts.first, nameParts.last].filter(Boolean).join(" "),
+        phone: profile.phone, countryCode: profile.countryCode,
+        currency: profile.currency, employerName: profile.employerName
+      });
+      setProfile(updated); setNotice("Personal details saved.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save personal details."); }
+    finally { setSavingProfile(false); }
+  }
+
+  async function submitSalary(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!salary.nextPayDate) { setError("Choose your next expected payday."); return; }
+    setError(""); setNotice(""); setSavingSalary(true);
+    try {
+      const expectedAmountMinor = salary.expectedAmount.trim() ? Math.round(Number(salary.expectedAmount) * 100) : null;
+      if (expectedAmountMinor !== null && (!Number.isFinite(expectedAmountMinor) || expectedAmountMinor <= 0)) {
+        setError("Enter a valid monthly salary amount."); return;
+      }
+      await saveSalarySchedule({
+        frequency: salary.frequency, nextPayDate: salary.nextPayDate,
+        expectedAmountMinor, active: salary.active, notes: null
+      });
+      setNotice("Salary schedule saved.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save salary details."); }
+    finally { setSavingSalary(false); }
+  }
+
+  async function submitPreferences(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!preferences) return;
+    setError(""); setNotice(""); setSavingPreferences(true);
+    try {
+      const updated = await updateNotificationPreferences({
+        inAppEnabled: preferences.inAppEnabled,
+        emailEnabled: preferences.emailEnabled,
+        smsEnabled: preferences.smsEnabled
+      });
+      setPreferences(updated); setNotice("Notification preferences saved.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save notification preferences."); }
+    finally { setSavingPreferences(false); }
+  }
+
+  async function submitPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(""); setNotice("");
+    if (newPassword !== confirmPassword) { setError("Your new password and confirmation do not match."); return; }
+    if (newPassword.length < 12) { setError("Use at least 12 characters for your new password."); return; }
+    setChangingPassword(true);
+    try {
+      await changePassword({ currentPassword, newPassword });
+      clearAccessToken();
+      router.replace("/login?passwordChanged=1");
+    } catch (cause) { setError(cause instanceof ApiError ? cause.message : "Unable to change your password."); }
+    finally { setChangingPassword(false); }
+  }
+
+  async function copyAccountNumber() {
+    if (!account?.accountNumber) return;
+    try { await navigator.clipboard.writeText(account.accountNumber); setNotice("Account number copied."); }
+    catch { setError("Your browser could not copy the account number."); }
+  }
+
+  return (
+    <WorkspaceShell>
+      <div className="profile-page">
+        <div className="profile-page-heading">
+          <div><span className="profile-eyebrow">ACCOUNT</span><h1>Profile &amp; Settings</h1><p>Manage your personal information, salary details and account security.</p></div>
+          <span className={verified ? "profile-kyc-pill verified" : "profile-kyc-pill unverified"}><ShieldCheck size={15}/>{verified ? "Verified" : "Unverified"}</span>
+        </div>
+        {error && <p className="profile-feedback error" role="alert">{error}</p>}
+        {notice && <p className="profile-feedback success" role="status"><Check size={15}/>{notice}</p>}
+        {loading ? <div className="profile-loading">Loading your profile…</div> : (
+          <div className="profile-layout">
+            <aside className="profile-sidebar">
+              <section className="profile-identity-card">
+                <div className="profile-identity-top">
+                  <span className="profile-avatar-large">{initials || <UserRound size={26}/>}</span>
+                  <div><h2>{profile?.fullName ?? "Your PaySplit account"}</h2><span className={verified ? "profile-tier verified" : "profile-tier"}>{verified ? "Identity verified" : "Verification pending"}</span></div>
+                </div>
+                <div className="profile-meta-row"><span>Account ID</span><b title={profile?.id ?? ""}>{profile?.id ?? "Not available"}</b></div>
+                <div className="profile-meta-row"><span>Member since</span><b>{profile?.createdAt ? dateLabel(profile.createdAt) : "Not available"}</b></div>
+                <button className="profile-photo-button" type="button" disabled title="Profile photo uploads are not available yet">Change profile photo</button>
+                <p className="profile-muted-note">Profile photo updates are not available yet.</p>
+              </section>
+
+              <section className="profile-card profile-account-card">
+                <h3><WalletCards size={17}/>Account Details</h3>
+                {account ? <>
+                  <span className="profile-field-label">Account Number</span>
+                  <div className="profile-account-number"><strong>{account.accountNumber}</strong><button type="button" onClick={copyAccountNumber} aria-label="Copy account number"><Copy size={16}/></button></div>
+                  <span className="profile-field-label">Bank Name</span><b>{account.bankName}</b>
+                  <span className="profile-field-label">Account Type</span><b>{account.accountType === "STATIC" ? "Dedicated collection account" : "Payment account"}</b>
+                </> : <p className="profile-empty">No virtual account has been issued to your profile yet.</p>}
+              </section>
+
+              <section className="profile-wallets">
+                <div className="profile-section-heading"><h3><Wallet size={17}/>Wallets</h3><Link href="/wallets">View all</Link></div>
+                {wallets.length ? wallets.slice(0, 4).map(wallet => (
+                  <Link href="/wallets" className="profile-wallet-row" key={wallet.id}>
+                    <span className="profile-wallet-icon"><Wallet size={16}/></span>
+                    <span className="profile-wallet-copy"><b>{wallet.name}</b><small>{wallet.category.replace("_", " ")}</small></span>
+                    <strong>{money(wallet.balanceMinor, wallet.currency)}<ChevronRight size={14}/></strong>
+                  </Link>
+                )) : <p className="profile-empty">No active wallets yet.</p>}
+                {wallets.length > 0 && <div className="profile-wallet-total"><span>Total wallet balance</span><b>{money(totalWalletBalance, profile?.currency ?? "NGN")}</b></div>}
+              </section>
+
+              <section className="profile-help-card">
+                <CircleHelp size={20}/><h3>Here to help</h3>
+                <p>Need help with your account? Visit your notifications for PaySplit updates.</p>
+                <Link href="/notifications">Open notifications <ChevronRight size={14}/></Link>
+              </section>
+            </aside>
+
+            <div className="profile-main-column">
+              <section className="profile-card">
+                <h3>Personal details</h3>
+                {profile ? <form className="profile-form" onSubmit={submitProfile}>
+                  <div className="profile-form-grid">
+                    <label>First name<input required value={nameParts.first} onChange={e => setProfile({...profile, fullName: [e.target.value, nameParts.last].filter(Boolean).join(" ")})}/></label>
+                    <label>Last name<input value={nameParts.last} onChange={e => setProfile({...profile, fullName: [nameParts.first, e.target.value].filter(Boolean).join(" ")})}/></label>
+                    <label>Email address<input type="email" value={profile.email} readOnly disabled/></label>
+                    <label>Phone number<input type="tel" value={profile.phone ?? ""} placeholder="Add your phone number" onChange={e => setProfile({...profile, phone: e.target.value || null})}/></label>
+                  </div>
+                  <div className="profile-form-actions"><span>Email address changes require a separate verification process.</span><button className="profile-primary-button" disabled={savingProfile}><Save size={15}/>{savingProfile ? "Saving…" : "Save personal details"}</button></div>
+                </form> : <p className="profile-empty">Personal details are currently unavailable.</p>}
+              </section>
+
+              <section className="profile-card">
+                <div className="profile-card-heading"><h3>Salary income source</h3><Link href="/salary">Manage salary schedule</Link></div>
+                <form className="profile-form" onSubmit={submitSalary}>
+                  <label>Employer<input value={profile?.employerName ?? ""} readOnly placeholder="Not provided in your profile"/></label>
+                  <div className="profile-form-grid">
+                    <label>Salary frequency<select value={salary.frequency} onChange={e => setSalary({...salary, frequency: e.target.value as SalaryFrequency})}><option value="MONTHLY">Monthly</option><option value="BIWEEKLY">Biweekly</option><option value="WEEKLY">Weekly</option></select></label>
+                    <label>Expected salary amount<input type="number" min="0" step="0.01" value={salary.expectedAmount} onChange={e => setSalary({...salary, expectedAmount: e.target.value})} placeholder="Enter amount"/></label>
+                    <label>Next expected payday<input type="date" value={salary.nextPayDate} onChange={e => setSalary({...salary, nextPayDate: e.target.value})}/></label>
+                    <label className="profile-schedule-toggle"><input type="checkbox" checked={salary.active} onChange={e => setSalary({...salary, active: e.target.checked})}/> Salary schedule active</label>
+                  </div>
+                  <div className="profile-form-actions"><span>Salary details are used to plan your allocations.</span><button className="profile-primary-button" disabled={savingSalary}><Save size={15}/>{savingSalary ? "Saving…" : "Save salary details"}</button></div>
+                </form>
+              </section>
+
+              <section className="profile-card">
+                <h3>Notifications</h3>
+                {preferences ? <form className="profile-notification-form" onSubmit={submitPreferences}>
+                  <label><span><b>Push notifications</b><small>In-app alerts about your account and transactions.</small></span><input type="checkbox" checked={preferences.inAppEnabled} onChange={e => setPreferences({...preferences, inAppEnabled: e.target.checked})}/></label>
+                  <label><span><b>SMS alerts</b><small>Text-message alerts when an SMS provider is configured.</small></span><input type="checkbox" checked={preferences.smsEnabled} onChange={e => setPreferences({...preferences, smsEnabled: e.target.checked})}/></label>
+                  <label><span><b>Email notifications</b><small>Email updates when email delivery is configured.</small></span><input type="checkbox" checked={preferences.emailEnabled} onChange={e => setPreferences({...preferences, emailEnabled: e.target.checked})}/></label>
+                  <div className="profile-form-actions"><span>Preferences are saved to your PaySplit account.</span><button className="profile-primary-button" disabled={savingPreferences}><Save size={15}/>{savingPreferences ? "Saving…" : "Save preferences"}</button></div>
+                </form> : <p className="profile-empty">Notification preferences are unavailable.</p>}
+              </section>
+
+              <section className="profile-card profile-security-card">
+                <div><h3><LockKeyhole size={17}/>Security</h3><b>Password</b><p>Keep your account secure by updating your password regularly.</p></div>
+                <Link href="/settings" className="profile-outline-button">Change password <ChevronRight size={14}/></Link>
+              </section>
+              <p className="profile-footnote">Your identity verification status is based on the latest KYC result received by PaySplit.</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </WorkspaceShell>
+  );
+}
