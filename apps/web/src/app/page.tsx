@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Wallet, Landmark, PiggyBank, CheckCircle2, Bell, Search } from "lucide-react";
 import { Brand } from "../components/ui/brand";
+import { PublicHeader } from "../components/ui/public-header";
 
 function AppleStoreIcon() {
   return (
@@ -67,16 +68,7 @@ function HeroVisual() {
 export default function Home() {
   return (
     <main className="landing landing-figma">
-      <header className="landing-nav">
-        <Link className="landing-brand" href="/"><Brand size="md" tone="inverse" /></Link>
-        <nav aria-label="Main navigation">
-          <a href="#about">About PaySplit</a><a href="#how-it-works">Blog</a><a href="#contact">Contact</a>
-        </nav>
-        <div className="landing-actions">
-          <Link href="/login" className="landing-login">Login <ArrowRight size={15}/></Link>
-          <Link href="/register" className="landing-cta">Get Started <ArrowRight size={15}/></Link>
-        </div>
-      </header>
+      <PublicHeader />
       <section className="landing-hero">
         <div className="landing-copy">
           <h1>We automate<br/>salary partitions<br/>that ignite<br/>financial clarity.</h1>
@@ -86,6 +78,46 @@ export default function Home() {
           </div>
         </div>
         <HeroVisual/>
+      </section>
+      <section className="landing-card-section" aria-labelledby="landing-card-title">
+        <div className="landing-card-copy">
+          <span>PAYMENTS, WITH MORE CLARITY</span>
+          <h2 id="landing-card-title">A card experience that keeps your money in view.</h2>
+          <p>Meet the PaySplit virtual card concept: a clean, simple way to see the card experience alongside the salary plan you build.</p>
+          <ul className="landing-card-points">
+            <li><CheckCircle2 size={17}/> A clear view of your card details</li>
+            <li><CheckCircle2 size={17}/> Designed to sit alongside your money plan</li>
+            <li><CheckCircle2 size={17}/> A consistent PaySplit experience</li>
+          </ul>
+          <small className="landing-card-note">Virtual card preview · Availability to be announced</small>
+          <Link href="/register" className="landing-cta">Get started <ArrowRight size={16}/></Link>
+        </div>
+        <div className="landing-card-stage" aria-label="Illustration of PaySplit virtual payment cards">
+          <div className="landing-card landing-card-back landing-card-back-blue">
+            <span className="landing-card-brand"><i/>PaySplit</span>
+            <span className="landing-card-contactless">)))</span>
+            <span className="landing-card-back-label">PAYMENTS, MADE CLEAR</span>
+          </div>
+          <div className="landing-card landing-card-back landing-card-back-dark">
+            <span className="landing-card-contactless">)))</span>
+            <span className="landing-card-back-label">YOUR MONEY, YOUR PLAN</span>
+          </div>
+          <div className="landing-card landing-card-front">
+            <div className="landing-card-top">
+              <span className="landing-card-brand"><i/>PaySplit</span>
+              <span className="landing-card-contactless">)))</span>
+            </div>
+            <div className="landing-card-chip"><i/><i/><i/><i/></div>
+            <div className="landing-card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 4829</div>
+            <div className="landing-card-bottom">
+              <span><small>CARDHOLDER</small><b>PAYSplit MEMBER</b></span>
+              <span><small>VALID THRU</small><b>MM / YY</b></span>
+              <b className="landing-card-virtual">VIRTUAL</b>
+            </div>
+          </div>
+          <span className="landing-card-orbit landing-card-orbit-one"/>
+          <span className="landing-card-orbit landing-card-orbit-two"/>
+        </div>
       </section>
       <section className="landing-about" id="about"><span>PAYDAY, WITH A PLAN</span><h2>One salary. Clear priorities.</h2><p>Set your destinations, choose how your income is divided, and follow every verified allocation from one workspace.</p><div className="landing-benefits"><article><Wallet/><b>Organise your money</b><small>Create savings wallets around your goals.</small></article><article><Landmark/><b>Choose your destinations</b><small>Set up beneficiaries and allocation rules.</small></article><article><PiggyBank/><b>Stay in control</b><small>Review balances, activity and payout status.</small></article></div></section>
       <section className="landing-how" id="how-it-works"><span>HOW IT WORKS</span><h2>Make every payday intentional.</h2><div><article><b>01</b><h3>Set your destinations</h3><p>Create savings wallets and add the beneficiaries you want to support.</p></article><article><b>02</b><h3>Choose your split rules</h3><p>Decide how much should go to each destination using fixed amounts or percentages.</p></article><article><b>03</b><h3>Follow the flow</h3><p>Review incoming deposits, allocation records and payout activity in one place.</p></article></div></section>
