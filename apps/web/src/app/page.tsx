@@ -29,7 +29,7 @@ function HeroVisual() {
           <div className="device-lower">
             <section>
               <div className="device-section-head">Salary Allocation &amp; Split Cash Flow <span>Dec 01 - Dec 30⌄</span></div>
-              <div className="device-chart">{Array.from({length:14},(_,i)=><i key={i} style={{"--h":`${28+(i*17)%60}%`} as React.CSSProperties}/>)}</div>
+              <div className="device-chart">{Array.from({length:14},(_,i)=><i key={i}/>)}</div>
               <div className="device-chart-labels"><span>Dec 01</span><span>Dec 08</span><span>Dec 15</span><span>Dec 22</span><span>Dec 30</span></div>
             </section>
             <section>
