@@ -22,7 +22,8 @@ export default function DashboardPage() {
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [wallets, setWallets] = useState<WalletAccount[]>([]);
   const [schedule, setSchedule] = useState<SalarySchedule | null>(null);
-  const [kyc, setKyc] = useState<KycSession | null>(null);\n  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [kyc, setKyc] = useState<KycSession | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [kycChecked, setKycChecked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,7 +31,13 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!getAccessToken()) return;
     let active = true;
-    Promise.all([getProfile(), getCurrentKycSession()])
+    Promise.all([
+      getProfile(),
+      getCurrentKycSession().catch(cause => {
+        if (cause instanceof ApiError && cause.status === 404) return null;
+        throw cause;
+      })
+    ])
       .then(([profileData, kycData]) => {
         if (!active) return;
         setProfile(profileData);
@@ -38,8 +45,7 @@ export default function DashboardPage() {
       })
       .catch(cause => {
         if (!active) return;
-        if (cause instanceof ApiError && cause.status === 404) setKyc(null);
-        else setError(cause instanceof Error ? cause.message : "Unable to check your account setup status.");
+        setError(cause instanceof Error ? cause.message : "Unable to check your account setup status.");
       })
       .finally(() => { if (active) setKycChecked(true); });
     Promise.all([getRules(), getDeposits(), getWallets(), getTransfers(), getSalarySchedule()])
@@ -71,7 +77,10 @@ export default function DashboardPage() {
   const totalWallets = available + savings + pendingPayouts;
   const latest = deposits[0];
   const activeRules = rules.filter(rule => rule.enabled);
-  const identityVerified = kyc?.status === "APPROVED";\n  const profileComplete = Boolean(profile?.fullName?.trim() && profile?.phone?.trim() && profile?.countryCode && profile?.currency);\n  const onboardingHref = profileComplete ? "/kyc" : "/onboarding/profile";\n  const onboardingAction = profileComplete ? "Continue to verification" : "Continue to profile";
+  const identityVerified = kyc?.status === "APPROVED";
+  const profileComplete = Boolean(profile?.fullName?.trim() && profile?.phone?.trim() && profile?.countryCode && profile?.currency);
+  const onboardingHref = profileComplete ? "/kyc" : "/onboarding/profile";
+  const onboardingAction = profileComplete ? "Continue to verification" : "Continue to profile";
 
   const monthlyFlow = useMemo<MonthFlow[]>(() => {
     const now = new Date();
