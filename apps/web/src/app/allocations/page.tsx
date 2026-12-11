@@ -159,16 +159,16 @@ export default function AllocationsPage() {
           <div><label htmlFor="rule-value">{type === "FIXED" ? "Amount in naira" : "Percentage"}</label><input id="rule-value" type="number" min={destinationType === "BENEFICIARY" && type === "FIXED" ? "1" : "0.01"} step={destinationType === "BENEFICIARY" && type === "FIXED" ? "1" : "0.01"} required value={value} onChange={e => setValue(e.target.value)} /></div>
           <div className="actions"><button className="primary" disabled={busy}>{busy ? "Saving…" : editingId ? "Update rule" : "Save rule"}</button>{editingId && <button type="button" className="secondary" disabled={busy} onClick={() => { setEditingId(null); setName(""); setValue(""); setPriority("10"); setBeneficiaryId(""); setWalletId(""); }}>Cancel edit</button>}</div>
         </form>
-        <p className="helper-text">Savings rules move funds into internal wallets. Beneficiary rules queue a bank payout after a verified Flutterwave salary deposit and approved KYC. Fixed bank payouts must be whole naira; percentage payouts round down to whole naira. Manual splits only run savings rules.</p>
+        <p className="helper-text">Savings rules move funds into internal wallets. Beneficiary rules queue a bank payout after a verified Flutterwave salary deposit and approved KYC. Fixed bank payouts must be whole naira; percentage payouts round down to whole naira. Manual splits post savings allocations and queue beneficiary payouts for the backend dispatcher.</p>
       </section>
     </div>
     <section className="card" style={{ marginTop: 16 }}>
       <div className="sectiontitle"><h3>Run a manual split</h3><span className="badge pending">AVAILABLE WALLET</span></div>
-      <p className="hint">Choose an amount from your verified Available wallet. Enabled allocation rules move their calculated amounts into savings buckets; any remainder stays available.</p>
+      <p className="hint">Choose an amount from your verified Available wallet. Enabled allocation rules move savings amounts into savings buckets and queue beneficiary payouts from the Pending payouts wallet; any remainder stays available.</p>
       <div className="amountpreview">Available balance<strong>{money(wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0)}</strong></div>
       <form onSubmit={runManual} className="actions">
         <input aria-label="Manual allocation amount in naira" type="number" min="0.01" step="0.01" value={manualAmount} onChange={e => setManualAmount(e.target.value)} placeholder="Amount to split (NGN)" />
-        <button className="primary" disabled={manualBusy || !rules.some(rule => rule.enabled && rule.destinationType !== "BENEFICIARY") || rules.some(rule => rule.enabled && rule.destinationType === "BENEFICIARY") || (wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0) <= 0}>{manualBusy ? "Allocating…" : "Run manual allocation"}</button>
+        <button className="primary" disabled={manualBusy || !rules.some(rule => rule.enabled) || (wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0) <= 0}>{manualBusy ? "Allocating…" : "Run manual allocation"}</button>
       </form>
       {manualResult && <p className="feedback success-feedback">Allocated {money(manualResult.totalAllocatedMinor)}. Remaining in Available: {money(manualResult.remainingMinor)}.</p>}
       <p className="helper-text">Manual splits execute savings-wallet rules only. If you have an enabled beneficiary payout rule, use a verified salary deposit to run the complete plan safely.</p>
