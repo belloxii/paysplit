@@ -10,7 +10,8 @@
 - Visual foundation: PaySplit PR #13.
 - Do not treat these as complete until CI, deployment, sandbox and screenshot acceptance pass.
 
-## Acceptance rules\n
+## Acceptance rules
+
 - [ ] Compare screenshots against both PDF references at desktop, tablet and mobile sizes. Code implementation alone does not establish pixel-level parity.
 - [x] Use authenticated API data for financial and account records; do not ship the PDF's sample people, account numbers, balances, salary, beneficiaries or transactions as real user data.
 - [x] Preserve KYC and server-side eligibility gates; browser callbacks do not approve identity.
