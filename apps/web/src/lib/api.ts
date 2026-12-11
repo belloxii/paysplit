@@ -275,6 +275,7 @@ export interface VirtualAccount {
   txRef: string;
   amountMinor: number;
   currency: string;
+  accountType: "DYNAMIC" | "STATIC";
   accountNumber: string;
   bankName: string;
   status: string;
