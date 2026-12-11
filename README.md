@@ -2,9 +2,9 @@
 
 [![Frontend CI](https://github.com/belloxii/paysplit/actions/workflows/ci.yml/badge.svg)](https://github.com/belloxii/paysplit/actions/workflows/ci.yml) [![Backend CI](https://github.com/belloxii/paysplit-api/actions/workflows/ci.yml/badge.svg)](https://github.com/belloxii/paysplit-api/actions/workflows/ci.yml)
 
-**PaySplit** helps users organise incoming income into available funds and named savings allocations, with verified collection and bank payout workflows.
+**PaySplit** helps users route incoming salary into available funds, savings wallets and beneficiary payouts using configurable fixed-amount and percentage rules.
 
-> **Assessment status:** The frontend and backend integration code now covers Flutterwave hosted checkout, temporary NGN virtual accounts, Dojah EasyOnboard KYC, bank account resolution, encrypted beneficiaries, an internal wallet ledger and wallet-backed payout initiation. These provider flows still require sandbox credentials and end-to-end round-trip testing. The application has not yet been deployed. Provider sandbox round-trip tests and credentials are still required before any real payment or payout is enabled.
+> **Assessment status:** The main frontend and backend implementations include authentication, resumable onboarding, Dojah KYC, Flutterwave collections and payouts, permanent static salary collection-account provisioning, an auditable wallet ledger, salary-cycle rules, in-app notifications and an SMTP email processor. Provider credentials, merchant capabilities, deployed webhook round trips, screenshot acceptance and final deployment still require environment-specific verification. All assessment payment activity must remain in sandbox/test mode.
 
 ## Repositories
 
@@ -12,37 +12,41 @@
 - **Backend API:** [belloxii/paysplit-api](https://github.com/belloxii/paysplit-api)
 - **Original Figma implementation:** [belloxii/paysplit-figma](https://github.com/belloxii/paysplit-figma)
 
-The Figma repository is the visual source of truth. The main project repository contains the integrated, API-backed application. The Figma export's demo authentication and hard-coded sample financial data are not used as real user data.
+The written Talent Nation role brief and project requirements take priority over Figma where they conflict. Figma is the visual reference; its sample people, account numbers, balances, salary, beneficiaries and transactions are never treated as real customer data.
 
 ## Implemented workflows
 
-- User registration and JWT-authenticated sign-in.
-- Fixed-amount and percentage allocation rules, plus allocation previews.
-- Flutterwave hosted NGN checkout with server-side transaction verification and signed webhooks.
-- Temporary dynamic NGN virtual accounts for bank-transfer collections.
-- Dojah EasyOnboard KYC sessions and signed webhook decisions.
-- Nigerian bank directory and bank account-name resolution.
-- KYC-gated beneficiary creation with encrypted account numbers at rest.
-- Internal Available and Savings wallet buckets with an auditable double-sided ledger.
-- Wallet-backed payout initiation, idempotent transfer references, webhook verification and failed-transfer refunds.\n- Manual wallet allocations, printable deposit receipts, CSV wallet statements and in-app notifications.
-- API-backed dashboard, deposits, allocations, recipients, settings and transfers screens.
+- User registration, JWT-authenticated sign-in, email verification and password reset/change.
+- Resumable onboarding, profile/payroll details and explicit Dojah KYC initiation.
+- Dojah EasyOnboard identity/liveness sessions with signed, server-authoritative webhook decisions.
+- Permanent static NGN salary collection-account provisioning through Flutterwave, plus temporary dynamic collection accounts.
+- Flutterwave hosted checkout, server-side transaction verification and signed webhooks.
+- Fixed-amount and percentage allocation rules, manual allocation and deposit-triggered salary-cycle allocation.
+- Nigerian bank directory, account-name resolution and KYC-gated beneficiaries with encrypted account numbers.
+- Available, Savings and Pending payouts wallet buckets backed by an auditable double-entry ledger.
+- Wallet-backed bank payouts, idempotent transfer references, provider verification, failure refunds and reconciliation support.
+- In-app notifications and configurable SMTP email delivery for account actions and enabled notification preferences.
+- API-backed dashboard, analytics, onboarding, collection account, salary, wallet, beneficiary, allocation, transaction, notification and settings screens.
+- CSV wallet statements with caller-selected date ranges (up to 366 days), plus printable deposit receipts.
 
 ## Important safety boundaries
 
+- A salary is funded by transfer into the user's PaySplit collection account. PaySplit does not debit an external salary bank account.
 - Simulated deposits appear in history but never credit a wallet.
 - A browser redirect or widget callback is not proof of payment or KYC approval.
 - Flutterwave transactions are verified server-to-server before deposits are recorded.
 - Dojah KYC is approved only after its signed webhook and returned verification checks pass.
-- Payout funds are reserved before provider initiation. Ambiguous provider responses remain reserved for reconciliation; failed transfers are refunded through the ledger.
-- Beneficiary account numbers are encrypted with AES-256-GCM. Separate backend-only encryption and HMAC keys are required.
-- Provider secret keys and webhook secrets must never be committed or exposed through public frontend variables.
+- Payout funds are reserved before provider initiation. Ambiguous provider responses remain reserved for reconciliation; verified failed transfers are refunded through the ledger.
+- Beneficiary account numbers are encrypted at rest with AES-256-GCM. Separate backend-only encryption and HMAC keys are required.
+- BVN/NIN used for static account provisioning is collected with explicit consent, sent server-to-server and not persisted by PaySplit.
+- Provider and SMTP secrets must never be committed or exposed through public frontend variables.
+- Sandbox activity must be clearly labelled; no real money should move during the assessment.
 
 ## Technology stack
 
 | Layer | Technology |
 |---|---|
 | Frontend | Next.js 15, React 19, TypeScript |
-| Design source | Figma export in `belloxii/paysplit-figma` |
 | Backend | Java 21, Spring Boot 3.5.7 |
 | API security | Spring Security, JWT |
 | Persistence | Spring Data JPA, Hibernate |
@@ -50,12 +54,13 @@ The Figma repository is the visual source of truth. The main project repository 
 | Migrations | Flyway |
 | Collections and payouts | Flutterwave v3 API |
 | Identity verification | Dojah EasyOnboard |
+| Email transport | Spring JavaMailSender over configurable SMTP |
 | Frontend quality | ESLint, TypeScript, Next.js production build |
 | Backend quality | Maven, JUnit 5, PostgreSQL-backed integration tests |
 | CI | GitHub Actions |
 | Packaging | Docker |
 
-See [Architecture](docs/ARCHITECTURE.md), [Phase 3 salary-cycle implementation](docs/PHASE-3.md), [Project Scope](docs/PROJECT_SCOPE.md), [Role Brief](docs/TALENT-NATION-ROLE-BRIEF.md), [Figma integration notes](docs/FIGMA-INTEGRATION.md), and the required [Tool-choice writeup](docs/TOOL-CHOICES.md).
+See [Architecture](docs/ARCHITECTURE.md), [Project Scope](docs/PROJECT_SCOPE.md), [Role Brief](docs/TALENT-NATION-ROLE-BRIEF.md), [Figma integration notes](docs/FIGMA-INTEGRATION.md), [screen acceptance checklist](docs/FIGMA-SCREEN-CHECKLIST.md), and the required [Tool-choice writeup](docs/TOOL-CHOICES.md).
 
 ## Local development
 
@@ -85,13 +90,17 @@ cp .env.example .env
 mvn spring-boot:run
 ```
 
-Configure the backend environment variables in [Provider integrations](https://github.com/belloxii/paysplit-api/blob/main/docs/PROVIDER-INTEGRATIONS.md). Flutterwave and Dojah sandbox credentials, webhook subscriptions and separate beneficiary data-protection keys are required to exercise the full provider flows.
+Configure the backend environment variables in [Provider integrations](https://github.com/belloxii/paysplit-api/blob/main/docs/PROVIDER-INTEGRATIONS.md). Flutterwave and Dojah sandbox credentials, webhook subscriptions, SMTP relay credentials and separate beneficiary data-protection keys are required to exercise the complete provider flows.
 
 ## Assessment delivery
 
-The required tool-choice writeup is maintained in [docs/TOOL-CHOICES.md](docs/TOOL-CHOICES.md). The current implementation branches are kept separate from `main` for review:
+The required tool-choice writeup is maintained in [docs/TOOL-CHOICES.md](docs/TOOL-CHOICES.md). Before final submission:
 
-- [Frontend integration PR](https://github.com/belloxii/paysplit/pull/4)
-- [Backend financial workflows PR](https://github.com/belloxii/paysplit-api/pull/2)
+1. Configure sandbox credentials and SMTP secrets in the backend host's secret manager.
+2. Apply and verify all Flyway migrations against the deployment database.
+3. Complete Flutterwave and Dojah sandbox round-trip, duplicate, retry, failure and reconciliation tests.
+4. Complete desktop/mobile Figma screenshot comparison and accessibility QA.
+5. Deploy the frontend, API and database, then record the working public URLs.
+6. Record the requested 3–5 minute demo video.
 
-Before final submission, complete sandbox round-trip tests, confirm both CI pipelines are green on the latest commits, deploy the frontend/API/database, record the public URLs, and capture the requested 3–5 minute demo.
+No live payment keys or real-money transfers should be used for this assessment.
