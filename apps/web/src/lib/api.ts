@@ -217,6 +217,22 @@ export function previewAllocation(depositAmountMinor: number) {
   });
 }
 
+export interface ApiPage<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  last: boolean;
+}
+
+export function getDepositsPage(input: { from?: string; to?: string; page: number; size: number }) {
+  const params = new URLSearchParams({ page: String(input.page), size: String(input.size) });
+  if (input.from) params.set("from", input.from);
+  if (input.to) params.set("to", input.to);
+  return request<ApiPage<Deposit>>(`/deposits/page?${params.toString()}`);
+}
+
 export function getDeposits() {
   return request<Deposit[]>("/deposits");
 }
@@ -455,6 +471,12 @@ export function createTransfer(input: { beneficiaryId: string; walletAccountId: 
     headers: { "Idempotency-Key": idempotencyKey },
     body: JSON.stringify(input),
   });
+}
+export function getTransfersPage(input: { from?: string; to?: string; page: number; size: number }) {
+  const params = new URLSearchParams({ page: String(input.page), size: String(input.size) });
+  if (input.from) params.set("from", input.from);
+  if (input.to) params.set("to", input.to);
+  return request<ApiPage<Transfer>>(`/transfers/page?${params.toString()}`);
 }
 export function getTransfers() {
   return request<Transfer[]>("/transfers");
