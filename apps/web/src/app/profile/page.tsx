@@ -179,7 +179,7 @@ export default function ProfilePage() {
                   <span className="profile-avatar-large">{initials || <UserRound size={26}/>}</span>
                   <div><h2>{profile?.fullName ?? "Your PaySplit account"}</h2><span className={verified ? "profile-tier verified" : "profile-tier"}>{verified ? "Identity verified" : "Verification pending"}</span></div>
                 </div>
-                <div className="profile-meta-row"><span>Account ID</span><b title={profile?.id ?? ""}>{profile?.id ?? "Not available"}</b></div>
+                <div className="profile-meta-row"><span>Account ID</span><b title={profile?.id ?? ""}>{profile?.accountId ?? "Not available"}</b></div>
                 <div className="profile-meta-row"><span>Member since</span><b>{profile?.createdAt ? dateLabel(profile.createdAt) : "Not available"}</b></div>
                 <button className="profile-photo-button" type="button" disabled title="Profile photo uploads are not available yet">Change profile photo</button>
                 <p className="profile-muted-note">Profile photo updates are not available yet.</p>
