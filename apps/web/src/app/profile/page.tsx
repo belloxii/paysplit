@@ -231,7 +231,7 @@ export default function ProfilePage() {
               <section className="profile-card">
                 <div className="profile-card-heading"><h3>Salary income source</h3><Link href="/salary">Manage salary schedule</Link></div>
                 <form className="profile-form" onSubmit={submitSalary}>
-                  <label>Employer<input value={profile?.employerName ?? ""} readOnly placeholder="Not provided in your profile"/></label>
+                  <label>Employer<input value={profile?.employerName ?? ""} onChange={e => profile && setProfile({...profile, employerName: e.target.value || null})} placeholder="Add your employer or income source"/></label>
                   <div className="profile-form-grid">
                     <label>Salary frequency<select value={salary.frequency} onChange={e => setSalary({...salary, frequency: e.target.value as SalaryFrequency})}><option value="MONTHLY">Monthly</option><option value="BIWEEKLY">Biweekly</option><option value="WEEKLY">Weekly</option></select></label>
                     <label>Expected salary amount<input type="number" min="0" step="0.01" value={salary.expectedAmount} onChange={e => setSalary({...salary, expectedAmount: e.target.value})} placeholder="Enter amount"/></label>
