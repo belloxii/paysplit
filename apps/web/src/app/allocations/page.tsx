@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ApiError, AllocationRule, AllocationRuleType, Beneficiary, ManualAllocation, SavingsWallet, WalletAccount, createRule, deleteRule, executeManualAllocation, getBeneficiaries, getRules, getSavingsWallets, getWallets, updateRule } from "../../lib/api";
+import { ApiError, AllocationPreview, AllocationRule, AllocationRuleType, Beneficiary, ManualAllocation, SalarySchedule, SavingsWallet, WalletAccount, createRule, deleteRule, executeManualAllocation, getBeneficiaries, getRules, getSalarySchedule, getSavingsWallets, getWallets, previewAllocation, updateRule } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -17,6 +17,8 @@ export default function AllocationsPage() {
   const [wallets, setWallets] = useState<WalletAccount[]>([]);
   const [savingsWallets, setSavingsWallets] = useState<SavingsWallet[]>([]);
   const [beneficiaries, setBeneficiaries] = useState<Beneficiary[]>([]);
+  const [salarySchedule, setSalarySchedule] = useState<SalarySchedule | null>(null);
+  const [salaryPreview, setSalaryPreview] = useState<AllocationPreview | null>(null);
   const [manualAmount, setManualAmount] = useState("");
   const [manualBusy, setManualBusy] = useState(false);
   const [manualResult, setManualResult] = useState<ManualAllocation | null>(null);
@@ -36,14 +38,31 @@ export default function AllocationsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
 
   async function refresh() {
-    const [ruleData, walletData, beneficiaryData, savingsData] = await Promise.all([getRules(), getWallets(), getBeneficiaries(), getSavingsWallets()]);
+    const [ruleData, walletData, beneficiaryData, savingsData, scheduleData] = await Promise.all([
+      getRules(), getWallets(), getBeneficiaries(), getSavingsWallets(), getSalarySchedule(),
+    ]);
     setRules(ruleData); setWallets(walletData); setBeneficiaries(beneficiaryData); setSavingsWallets(savingsData);
+    setSalarySchedule(scheduleData);
+    if (scheduleData?.expectedAmountMinor && scheduleData.expectedAmountMinor > 0) {
+      try { setSalaryPreview(await previewAllocation(scheduleData.expectedAmountMinor)); }
+      catch { setSalaryPreview(null); }
+    } else setSalaryPreview(null);
   }
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
     let active = true;
-    Promise.all([getRules(), getWallets(), getBeneficiaries(), getSavingsWallets()]).then(([ruleData, walletData, beneficiaryData, savingsData]) => { if (active) { setRules(ruleData); setWallets(walletData); setBeneficiaries(beneficiaryData); setSavingsWallets(savingsData); } })
+    Promise.all([getRules(), getWallets(), getBeneficiaries(), getSavingsWallets(), getSalarySchedule()]).then(async ([ruleData, walletData, beneficiaryData, savingsData, scheduleData]) => {
+      if (!active) return;
+      setRules(ruleData); setWallets(walletData); setBeneficiaries(beneficiaryData); setSavingsWallets(savingsData);
+      setSalarySchedule(scheduleData);
+      if (scheduleData?.expectedAmountMinor && scheduleData.expectedAmountMinor > 0) {
+        try {
+          const preview = await previewAllocation(scheduleData.expectedAmountMinor);
+          if (active) setSalaryPreview(preview);
+        } catch { if (active) setSalaryPreview(null); }
+      }
+    })
       .catch(cause => {
         if (!active) return;
         if (cause instanceof ApiError && cause.status === 401) { clearAccessToken(); router.replace("/login"); }
@@ -139,7 +158,8 @@ export default function AllocationsPage() {
     <PageHeading eyebrow="SALARY MANAGEMENT" title="Allocations" description="Choose how an income amount is divided between your savings goals and planned destinations."/>
     {(error || notice) && <p className={error ? "error" : "feedback success-feedback"} role="status">{error || notice}</p>}
     <div className="rule-overview-grid">
-      <section className="card rule-overview"><small>MONTHLY SALARY BASELINE</small><b>Not configured</b><span>Actual salary baseline is not exposed by the current API.</span></section>
+      <section className="card rule-overview"><small>SALARY BASELINE</small><b>{salarySchedule?.expectedAmountMinor ? money(salarySchedule.expectedAmountMinor) : "Not configured"}</b><span>{salarySchedule?.expectedAmountMinor ? `${salarySchedule.frequency.toLowerCase()} expected income · next payday ${salarySchedule.nextPayDate}` : <><Link href="/salary">Set an expected salary</Link> to preview your allocation.</>}</span></section>
+      <section className="card rule-overview"><small>ESTIMATED ALLOCATION</small><b>{salaryPreview ? money(salaryPreview.totalAllocatedMinor) : "—"}</b><span>{salaryPreview ? `${money(salaryPreview.remainingMinor)} remains unallocated from the expected income.` : "Add an expected salary and enabled rules to preview the split."}</span></section>
       <section className="card rule-overview"><small>ACTIVE RULES</small><b>{rules.filter(rule => rule.enabled).length}</b><span>Rules applied to eligible incoming funds.</span></section>
       <section className="card rule-overview"><small>DESTINATION MIX</small><b>{rules.filter(rule => rule.destinationType === "WALLET").length} wallets · {rules.filter(rule => rule.destinationType === "BENEFICIARY").length} beneficiaries</b><span>Internal savings and external bank destinations.</span></section>
     </div>
