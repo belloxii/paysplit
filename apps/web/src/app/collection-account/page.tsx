@@ -82,7 +82,7 @@ export default function CollectionAccountPage() {
               <small>Account number</small>
               <strong className="accountnumber">{permanentAccount.accountNumber}</strong>
               <button className="text-action" type="button" onClick={() => void navigator.clipboard.writeText(permanentAccount.accountNumber)}><Copy size={14}/> Copy account number</button>
-              <div className="allocation"><span>Account name</span><b>PaySplit collection</b></div>
+              
               <small>Reference: {permanentAccount.txRef}</small>
               <p className="hint">Account details are provided by Flutterwave. Incoming transfers are credited only after provider verification and webhook processing.</p>
             </article>
