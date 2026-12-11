@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck, UserRound } from "lucide-react";
 import { ApiError, getProfile, updateProfile, UserProfile } from "../../../lib/api";
 import { getAccessToken } from "../../../lib/auth";
 import { WorkspaceShell } from "../../../components/ui/workspace-shell";
@@ -60,11 +60,29 @@ export default function ProfileBasicsPage() {
     <WorkspaceShell>
       <PageHeading eyebrow="WELCOME TO PAYSPLIT" title="Let’s set up your account" description="You can complete these steps now or skip any step and return to it later."/>
       <div className="onboarding-wizard" style={{ marginTop: 20 }}>
-        <aside className="card onboarding-wizard-steps">
-          <div className="onboarding-wizard-step active"><span><UserRound size={18}/></span><div><b>Profile Basics</b><small>Contact and country details.</small></div></div>
-          <div className="onboarding-wizard-step"><span><ShieldCheck size={18}/></span><div><b>Identity Verification</b><small>Verify with NIN or BVN.</small></div></div>
-          <div className="onboarding-wizard-step"><span><ShieldCheck size={18}/></span><div><b>Biometrics Liveness</b><small>Complete the provider’s liveness check.</small></div></div>
-          <p className="hint">Identity and liveness checks are handled securely by our verification provider.</p>
+        <aside className="card kyc-steps-card">
+          <div className="sectiontitle">
+            <div>
+              <h3>Verification steps</h3>
+              <p className="hint">Complete your account setup in a few simple steps.</p>
+            </div>
+          </div>
+          <article className="kyc-step active">
+            <span><UserRound size={19}/></span>
+            <div><small>STEP 1</small><b>Profile Basics</b><p>Confirm your name, phone number and country details.</p></div>
+          </article>
+          <article className="kyc-step">
+            <span><ShieldCheck size={19}/></span>
+            <div><small>STEP 2</small><b>Identity Verification</b><p>Verify your identity using the provider’s secure BVN/NIN flow.</p></div>
+          </article>
+          <article className="kyc-step">
+            <span><ShieldCheck size={19}/></span>
+            <div><small>STEP 3</small><b>Biometrics Liveness</b><p>Complete the selfie and liveness prompts in the same secure Dojah session.</p></div>
+          </article>
+          <div className="kyc-privacy-note">
+            <ShieldCheck size={17}/>
+            <p><b>Your information is handled securely.</b> Identity documents and liveness capture are collected by Dojah. PaySplit does not ask you to type NIN or BVN into this page.</p>
+          </div>
         </aside>
         <section className="card onboarding-wizard-panel">
           <div className="onboarding-wizard-actions"><Link href="/dashboard"><ArrowLeft size={15}/> Dashboard</Link><Link href="/kyc">Skip step <ArrowRight size={15}/></Link></div>
