@@ -50,7 +50,7 @@ export default function KycPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
