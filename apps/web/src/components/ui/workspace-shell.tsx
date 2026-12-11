@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowDownToLine,
   ArrowLeftRight,
@@ -44,7 +44,7 @@ const utilityLinks = [
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [verificationStatus, setVerificationStatus] = React.useState<"checking" | "verified" | "unverified" | "unavailable">("checking");
+  const [verificationStatus, setVerificationStatus] = useState<"checking" | "verified" | "unverified" | "unavailable">("checking");
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
