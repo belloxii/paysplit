@@ -18,6 +18,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
+import { Brand } from "./brand";
 
 const primaryLinks = [
   ["/dashboard", "Dashboard", LayoutDashboard],
@@ -58,8 +59,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="figma-header">
         <Link className="brand" href="/dashboard">
-          <span className="brandicon"><Split size={19} /></span>
-          <span>PaySplit</span>
+          <Brand size="md" />
         </Link>
         <nav className="primary-nav" aria-label="Main navigation">
           {primaryLinks.map(([href, label, Icon]) => (
