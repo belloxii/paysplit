@@ -25,7 +25,7 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
     let active = true;
-    Promise.allSettled([getProfile(), getCurrentKycSession(), getSalarySchedule(), getSavingsWallets(), getBeneficiaries(), getRules()])
+    const getOptionalKycSession = async () => {\n      try { return await getCurrentKycSession(); }\n      catch (cause) { if (cause instanceof ApiError && cause.status === 404) return null; throw cause; }\n    };\n    Promise.allSettled([getProfile(), getOptionalKycSession(), getSalarySchedule(), getSavingsWallets(), getBeneficiaries(), getRules()])
       .then(results => {
         if (!active) return;
         const failures = results.filter(result => result.status === "rejected");
