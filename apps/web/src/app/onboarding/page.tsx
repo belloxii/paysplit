@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, ClipboardList, ShieldCheck, WalletCards, Landmark, Split, CalendarClock, UserRound, MailCheck } from "lucide-react";
 import { ApiError, AllocationRule, Beneficiary, KycSession, SalarySchedule, SavingsWallet, UserProfile, VirtualAccount, getBeneficiaries, getCurrentKycSession, getProfile, getRules, getSalarySchedule, getSavingsWallets, getVirtualAccounts } from "../../lib/api";
-import { clearAccessToken, getAccessToken } from "../../lib/auth";
+import { getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 
@@ -34,9 +34,6 @@ export default function OnboardingPage() {
       .then(results => {
         if (!active) return;
         const failures = results.filter(result => result.status === "rejected");
-        if (failures.some(result => result.status === "rejected" && result.reason instanceof ApiError && result.reason.status === 401)) {
-          clearAccessToken(); router.replace("/login"); return;
-        }
         if (failures.length) setWarning("Some setup information could not be loaded. Refresh this page to try again. Unavailable steps are not counted as complete.");
         const [profileResult, kycResult, salaryResult, walletResult, beneficiaryResult, rulesResult, accountResult] = results;
         if (profileResult.status === "fulfilled") setProfile(profileResult.value);
