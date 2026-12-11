@@ -642,7 +642,8 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 
 /* One shared logo mark + live text wordmark across the whole application. */
 .paysplit-brand{display:inline-flex!important;align-items:center;gap:9px;line-height:1;white-space:nowrap;flex:0 0 auto}
-.paysplit-brand__mark{display:block;width:var(--brand-mark-size,32px);height:var(--brand-mark-size,32px);flex:0 0 auto;object-fit:contain}
+.paysplit-brand__mark-window{position:relative;display:block;flex:0 0 auto;overflow:hidden}
+.paysplit-brand__mark-source{position:absolute!important;top:-6px!important;left:-5px!important;width:120px!important;height:45px!important;max-width:none!important;object-fit:initial!important}
 .paysplit-brand__name{display:inline-block;font-family:Manrope,'DM Sans',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.55px;line-height:1;color:#17334a}
 .paysplit-brand--inverse .paysplit-brand__name{color:#fff}
 .paysplit-brand--sm{gap:6px}
