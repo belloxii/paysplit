@@ -101,10 +101,10 @@ export default function TransactionsPage() {
   }, [router, from, to, validRange, invalidRange, depositPage, transferPage]);
 
   const filteredDeposits = useMemo(() => (deposits?.content ?? []).filter((row) =>
-    \`\${row.id} \${row.source} \${row.status}\`.toLowerCase().includes(query.toLowerCase())),
+    `${row.id} ${row.source} ${row.status}`.toLowerCase().includes(query.toLowerCase())),
   [deposits, query]);
   const filteredTransfers = useMemo(() => (transfers?.content ?? []).filter((row) =>
-    \`\${row.reference} \${row.narration} \${row.status}\`.toLowerCase().includes(query.toLowerCase())),
+    `${row.reference} ${row.narration} ${row.status}`.toLowerCase().includes(query.toLowerCase())),
   [transfers, query]);
 
   async function download(format: "csv" | "pdf") {
@@ -204,7 +204,7 @@ export default function TransactionsPage() {
                         <thead><tr><th>Reference</th><th>Source</th><th>Date</th><th>Amount</th><th>Allocated</th><th>Remainder</th><th>Status</th></tr></thead>
                         <tbody>{filteredDeposits.map((row) => (
                           <tr key={row.id}>
-                            <td><Link className="text-action" href={\`/deposits/\${row.id}\`}>{row.id.slice(0, 8)}</Link></td>
+                            <td><Link className="text-action" href={`/deposits/${row.id}`}>{row.id.slice(0, 8)}</Link></td>
                             <td>{row.source === "SIMULATED" ? "Simulated test deposit" : row.source}</td>
                             <td>{when(row.receivedAt)}</td>
                             <td>{money(row.amountMinor)}</td>
@@ -235,7 +235,7 @@ export default function TransactionsPage() {
                         <thead><tr><th>Reference</th><th>Date</th><th>Destination / narration</th><th>Amount</th><th>Status</th></tr></thead>
                         <tbody>{filteredTransfers.map((transfer) => (
                           <tr key={transfer.id}>
-                            <td><Link className="text-action" href={\`/transfers/\${transfer.id}\`}>{transfer.reference}</Link></td>
+                            <td><Link className="text-action" href={`/transfers/${transfer.id}`}>{transfer.reference}</Link></td>
                             <td>{when(transfer.createdAt)}</td>
                             <td>{transfer.narration}</td>
                             <td>{money(transfer.amountMinor)}</td>
