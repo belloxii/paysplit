@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowUpRight, Download, Split, Wallet } from "lucide-react";
-import { ApiError, Deposit, Transfer, AllocationRule, WalletAccount, SalaryCycle, getDeposits, getTransfers, getRules, getWallets, getSalaryCycles, downloadWalletStatement } from "../../lib/api";
+import { ApiError, Deposit, Transfer, AllocationRule, WalletAccount, SalaryCycle, getDeposits, getTransfers, getRules, getWallets, getSalaryCycles, downloadWalletStatement, downloadWalletStatementPdf } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -20,6 +20,7 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [from, setFrom] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10));
   const [to, setTo] = useState(() => new Date().toISOString().slice(0, 10));
 
@@ -92,7 +93,16 @@ export default function AnalyticsPage() {
     <section className="card" style={{ marginTop: 18 }}>
       <div className="sectiontitle"><div><h3>Export wallet statement</h3><p className="hint">Download the backend-generated CSV for a date range of up to 366 days.</p></div><Download size={18}/></div>
       <div className="tworow"><label>From<input type="date" value={from} max={to} onChange={e=>setFrom(e.target.value)}/></label><label>To<input type="date" value={to} min={from} onChange={e=>setTo(e.target.value)}/></label></div>
-      <button className="primary" disabled={exporting || !from || !to} onClick={() => void exportStatement()}>{exporting ? "Preparing…" : "Download CSV statement"}</button>
+      <div className="actions">
+        <button className="primary" disabled={exporting || exportingPdf || !from || !to} onClick={() => void exportStatement()}>{exporting ? "Preparing…" : "Download CSV statement"}</button>
+        <button className="secondary" disabled={exporting || exportingPdf || !from || !to} onClick={async () => {
+          if (from > to) { setError("Choose a valid statement date range."); return; }
+          setError(""); setExportingPdf(true);
+          try { await downloadWalletStatementPdf(from, to); }
+          catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to export PDF statement."); }
+          finally { setExportingPdf(false); }
+        }}>{exportingPdf ? "Preparing PDF…" : "Download PDF statement"}</button>
+      </div>
     </section>
     <p className="hint" style={{ marginTop: 14 }}>Analytics excludes simulated deposits from income totals. Pending or failed transfers are not counted as completed payouts. Figures are derived from the available ledger APIs, not forecasts or guaranteed future salary.</p>
   </WorkspaceShell>;
