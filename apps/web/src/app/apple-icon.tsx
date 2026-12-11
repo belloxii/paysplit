@@ -11,6 +11,7 @@ export default function AppIcon() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", overflow: "hidden", background: "#ffffff" }}>
         <img
+          alt=""
           src={logo}
           width={120 * scale}
           height={45 * scale}
