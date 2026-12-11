@@ -66,7 +66,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     router.replace("/login");
   }
 
-  const title = [...primaryLinks, ...utilityLinks, ["/recipients", "Beneficiaries", WalletCards] as const]
+  const title = [...primaryLinks, ...utilityLinks, ["/profile", "Profile & Settings", UserRound] as const, ["/recipients", "Beneficiaries", WalletCards] as const]
     .find(([href]) => href === pathname)?.[1] ?? (pathname === "/admin/payments" ? "Payment operations" : pathname === "/admin" ? "Admin console" : "PaySplit");
 
   return (
