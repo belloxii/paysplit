@@ -20,6 +20,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
+import { ApiError, getCurrentKycSession } from "../../lib/api";
 import { Brand } from "./brand";
 
 const primaryLinks = [
@@ -43,9 +44,19 @@ const utilityLinks = [
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [verificationStatus, setVerificationStatus] = React.useState<"checking" | "verified" | "unverified" | "unavailable">("checking");
 
   useEffect(() => {
-    if (!getAccessToken()) router.replace("/login");
+    if (!getAccessToken()) { router.replace("/login"); return; }
+    let active = true;
+    getCurrentKycSession().then(session => {
+      if (active) setVerificationStatus(session.status === "APPROVED" ? "verified" : "unverified");
+    }).catch(error => {
+      if (!active) return;
+      if (error instanceof ApiError && error.status === 404) setVerificationStatus("unverified");
+      else setVerificationStatus("unavailable");
+    });
+    return () => { active = false; };
   }, [router]);
 
   function signOut() {
@@ -79,6 +90,9 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="header-actions">
           <Link className="header-icon" href="/notifications" aria-label="Notifications"><Bell size={18} /></Link>
+          <span className={`kyc-status-badge ${verificationStatus}`} role="status" aria-live="polite">
+            {verificationStatus === "checking" ? "CHECKING" : verificationStatus === "verified" ? "✓ VERIFIED" : verificationStatus === "unverified" ? "UNVERIFIED" : "STATUS UNAVAILABLE"}
+          </span>
           <details className="header-profile-menu">
             <summary className="header-avatar-trigger" aria-label="Open profile menu">
               <span className="header-avatar"><UserRound size={18} /></span>
