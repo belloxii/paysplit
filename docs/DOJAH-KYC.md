@@ -4,7 +4,7 @@
 
 PaySplit uses Dojah's hosted EasyOnboard Web SDK. The browser receives only the widget ID, App ID, and public key from the authenticated KYC-session endpoint. The backend creates/resumes the verification reference and retains the webhook secret.
 
-The frontend loads Dojah's hosted script once per page and opens one widget per verification reference. This avoids the published `dojah-kyc-sdk-react@0.0.6` wrapper's repeated script injection on React mount/unmount. The adapter sets the documented `config.debug` option to `false`.
+The frontend no longer depends on `dojah-kyc-sdk-react@0.0.6`. It loads Dojah's hosted script once per page and opens one widget per verification reference. This avoids the package wrapper's repeated script injection on React mount/unmount. The adapter sets the documented `config.debug` option to `false`.
 
 ## Inline versus modal rendering
 
