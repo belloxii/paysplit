@@ -988,3 +988,171 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
   .figma-auth .authside{display:none}
   .figma-auth .authmain{min-height:calc(100vh - 70px);padding:32px 20px}
 }
+
+
+/* Public pages: full-bleed Figma layout and one shared header. */
+.landing-figma {
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.landing-figma .landing-nav,
+.figma-auth > .landing-nav,
+.landing-figma .landing-hero,
+.landing-figma .landing-footer {
+  width: 100%;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.landing-figma .landing-nav,
+.figma-auth > .landing-nav {
+  height: 88px;
+  padding: 0 clamp(24px, 4vw, 58px) !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+}
+.landing-figma .landing-hero {
+  padding: 35px clamp(24px, 4vw, 58px) 90px !important;
+}
+.landing-figma .landing-about,
+.landing-figma .landing-how {
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 100px clamp(24px, 5vw, 76px) !important;
+}
+.landing-figma .landing-footer {
+  padding: 25px clamp(24px, 4vw, 58px) !important;
+}
+
+/* Figma-inspired virtual card showcase: visual preview, not an issued payment card. */
+.landing-card-section {
+  width: 100%;
+  min-height: 590px;
+  padding: 92px clamp(24px, 7vw, 108px);
+  display: grid;
+  grid-template-columns: minmax(300px, .88fr) minmax(420px, 1.12fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 90px);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 78% 50%, #173c56 0%, transparent 48%),
+    linear-gradient(125deg, #07111a 0%, #0a1c2a 55%, #07111a 100%);
+  border-top: 1px solid #162c3b;
+  border-bottom: 1px solid #162c3b;
+}
+.landing-card-copy { max-width: 510px; position: relative; z-index: 2; }
+.landing-card-copy>span { color: #45b2f5; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+.landing-card-copy h2 { margin: 17px 0; color: #f6f9fc; font: 700 clamp(30px, 4vw, 48px)/1.08 Manrope,sans-serif; letter-spacing: -1.8px; }
+.landing-card-copy>p { max-width: 470px; color: #a5b4c1; font-size: 14px; line-height: 1.85; }
+.landing-card-points { display: grid; gap: 13px; padding: 0; margin: 28px 0 19px; list-style: none; }
+.landing-card-points li { display: flex; align-items: center; gap: 10px; color: #d4e1ea; font-size: 12px; }
+.landing-card-points svg { flex: 0 0 auto; color: #48b6f4; }
+.landing-card-note { display: block; margin: 0 0 22px; color: #8498a8; font-size: 10px; }
+.landing-card-stage { min-height: 390px; position: relative; display: flex; align-items: center; justify-content: center; perspective: 1200px; isolation: isolate; }
+.landing-card-stage:before { content: ""; position: absolute; width: 80%; height: 70%; border-radius: 50%; background: #138bd333; filter: blur(65px); z-index: -1; }
+.landing-card { width: min(100%, 450px); aspect-ratio: 1.62 / 1; border-radius: 22px; position: absolute; box-shadow: 0 28px 65px #0008; overflow: hidden; }
+.landing-card-back { width: min(86%, 390px); }
+.landing-card-back-blue { background: linear-gradient(135deg,#4ab8f5,#168bd5); transform: translate(-19%, -1%) rotate(-10deg); border: 1px solid #ffffff55; }
+.landing-card-back-dark { background: linear-gradient(135deg,#48535f,#111923); transform: translate(19%, 1%) rotate(10deg); border: 1px solid #ffffff35; }
+.landing-card-brand { display: inline-flex; align-items: center; gap: 9px; font: 700 17px Manrope,sans-serif; }
+.landing-card-brand i { width: 20px; height: 20px; display: inline-block; border-radius: 6px; background: currentColor; position: relative; }
+.landing-card-brand i:after { content: ""; position: absolute; width: 4px; height: 25px; left: 8px; top: -2px; background: #168bd5; transform: rotate(42deg); border-left: 1px solid #ffffff80; }
+.landing-card-contactless { font-size: 24px; font-weight: 800; letter-spacing: -5px; transform: rotate(90deg); display: inline-block; }
+.landing-card-back-blue .landing-card-brand { color: #fff; position: absolute; left: 26px; top: 25px; }
+.landing-card-back-blue .landing-card-brand i:after { background: #4ab8f5; }
+.landing-card-back-dark .landing-card-contactless { position: absolute; right: 27px; top: 24px; color: #fff; }
+.landing-card-back-label { position: absolute; left: 27px; bottom: 25px; color: #ffffffbd; font-size: 9px; letter-spacing: 2px; font-weight: 700; }
+.landing-card-front { z-index: 2; background: linear-gradient(145deg,#fff 0%,#f4f7fa 100%); color: #172536; padding: 25px 29px; transform: translateY(1%) rotate(-2deg); border: 1px solid #ffffff; }
+.landing-card-top { display: flex; align-items: center; justify-content: space-between; }
+.landing-card-front .landing-card-brand { font-size: 18px; }
+.landing-card-front .landing-card-brand i { color: #111923; }
+.landing-card-front .landing-card-brand i:after { background: #fff; }
+.landing-card-front .landing-card-contactless { color: #172536; }
+.landing-card-chip { width: 43px; height: 33px; margin-top: 38px; border: 1px solid #c5cdd5; border-radius: 7px; background: linear-gradient(135deg,#e7ebef,#cbd3dc); display: grid; grid-template-columns:1fr 1fr; padding: 5px; gap: 2px; }
+.landing-card-chip i { border: 1px solid #aab5c0; border-radius: 3px; }
+.landing-card-number { margin-top: 20px; font: 600 clamp(14px, 1.5vw, 18px) Manrope,sans-serif; letter-spacing: 1.5px; white-space: nowrap; }
+.landing-card-bottom { display: flex; align-items: end; gap: 23px; margin-top: 20px; }
+.landing-card-bottom span { display: grid; gap: 5px; }
+.landing-card-bottom small { color: #8a97a4; font-size: 7px; letter-spacing: 1px; }
+.landing-card-bottom span b { color: #34465a; font: 700 9px Manrope,sans-serif; }
+.landing-card-virtual { margin-left: auto; color: #168bd5; font: 800 10px Manrope,sans-serif; letter-spacing: 1.5px; }
+.landing-card-orbit { position: absolute; border: 1px solid #49b6f433; border-radius: 50%; z-index: -1; }
+.landing-card-orbit-one { width: 510px; height: 260px; transform: rotate(-18deg); }
+.landing-card-orbit-two { width: 570px; height: 310px; transform: rotate(18deg); }
+.figma-auth {
+  width: 100%;
+  min-height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  background: #f5f7f9 !important;
+}
+.figma-auth > .landing-nav {
+  flex: 0 0 88px;
+  background: #050607 !important;
+}
+.figma-auth .auth-layout {
+  width: 100%;
+  flex: 1;
+  min-height: calc(100vh - 88px);
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.figma-auth .authmain {
+  width: 100%;
+  min-height: calc(100vh - 88px);
+  padding: 48px 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background:
+    radial-gradient(circle at 18% 20%, #e8f4fb 0, transparent 34%),
+    #f5f7f9 !important;
+}
+.figma-auth .authbox {
+  width: min(100%, 620px) !important;
+  max-width: 620px !important;
+}
+.figma-auth .auth-header { border: 0 !important; box-shadow: none !important; }
+@media (max-width: 900px) {
+  .landing-card-section { grid-template-columns: 1fr; gap: 22px; padding-top: 75px; padding-bottom: 75px; }
+  .landing-card-copy { max-width: 680px; }
+  .landing-card-stage { min-height: 390px; width: min(100%, 680px); margin: 0 auto; }
+}
+@media (max-width: 600px) {
+  .landing-figma .landing-nav,
+  .figma-auth > .landing-nav { height: 70px; padding: 0 18px !important; }
+  .landing-figma .landing-hero { padding: 70px 20px 55px !important; }
+  .landing-figma .landing-about,
+  .landing-figma .landing-how { padding: 65px 20px !important; }
+  .landing-card-section { padding: 64px 20px; min-height: auto; }
+  .landing-card-stage { min-height: 290px; margin: 0 -5px; }
+  .landing-card { border-radius: 15px; }
+  .landing-card-front { padding: 17px 18px; }
+  .landing-card-back-blue .landing-card-brand { left: 17px; top: 17px; font-size: 13px; }
+  .landing-card-back-dark .landing-card-contactless { right: 16px; top: 16px; }
+  .landing-card-back-label { left: 17px; bottom: 17px; font-size: 7px; }
+  .landing-card-chip { width: 34px; height: 26px; margin-top: 25px; }
+  .landing-card-number { margin-top: 13px; font-size: 12px; }
+  .landing-card-bottom { gap: 12px; margin-top: 13px; }
+  .landing-card-bottom small { font-size: 6px; }
+  .landing-card-bottom span b { font-size: 7px; }
+  .landing-card-virtual { font-size: 7px; }
+  .landing-card-orbit-one { width: 340px; height: 180px; }
+  .landing-card-orbit-two { width: 380px; height: 220px; }
+  .figma-auth > .landing-nav { flex-basis: 70px; }
+  .figma-auth .auth-layout,
+  .figma-auth .authmain { min-height: calc(100vh - 70px); }
+  .figma-auth .authmain { padding: 28px 16px !important; }
+}
