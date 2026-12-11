@@ -1,7 +1,15 @@
-import { getAccessToken } from "./auth";
+import { clearAccessToken, getAccessToken } from "./auth";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api/v1";
+
+function redirectToLogin(): void {
+  if (typeof window === "undefined") return;
+  clearAccessToken();
+  if (window.location.pathname === "/login") return;
+  const next = encodeURIComponent(`${window.location.pathname}${window.location.search}`);
+  window.location.replace(`/login?next=${next}`);
+}
 
 export type AllocationRuleType = "FIXED" | "PERCENTAGE";
 
@@ -89,7 +97,11 @@ async function request<T>(
 
   if (authenticated) {
     const token = getAccessToken();
-    if (token) headers.set("Authorization", `Bearer ${token}`);
+    if (!token) {
+      redirectToLogin();
+      throw new ApiError("Your session is unavailable. Please sign in again.", 401);
+    }
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -110,6 +122,7 @@ async function request<T>(
     } catch {
       // Keep the generic message when the server does not return JSON.
     }
+    if (authenticated && response.status === 401) redirectToLogin();
     throw new ApiError(message, response.status, code, requestId);
   }
 
