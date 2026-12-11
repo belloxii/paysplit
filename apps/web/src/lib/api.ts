@@ -515,6 +515,29 @@ export async function downloadWalletStatement(from: string, to: string) {
   URL.revokeObjectURL(objectUrl);
 }
 
+export async function downloadWalletStatementPdf(from: string, to: string) {
+  const token = getAccessToken();
+  if (!token) throw new ApiError("Your session has expired. Please sign in again.", 401);
+  const params = new URLSearchParams({ from, to });
+  const response = await fetch(\`\${API_BASE_URL}/wallets/statement.pdf?\${params.toString()}\`, {
+    headers: { Authorization: \`Bearer \${token}\` },
+  });
+  if (!response.ok) {
+    let message = "Unable to download your PDF statement.";
+    try { const body = await response.json(); message = body.detail ?? body.message ?? body.error ?? message; } catch { /* keep default */ }
+    throw new ApiError(message, response.status);
+  }
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = \`paysplit-statement-\${from}-to-\${to}.pdf\`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(objectUrl);
+}
+
 export function getDeposit(id: string) {
   return request<Deposit>(`/deposits/${encodeURIComponent(id)}`);
 }
