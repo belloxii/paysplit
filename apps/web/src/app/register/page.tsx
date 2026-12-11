@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { ArrowRight, ShieldCheck, Split } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
+import { Brand } from "../../components/ui/brand";
 import { ApiError, registerAccount } from "../../lib/api";
 import { saveAccessToken } from "../../lib/auth";
 
@@ -35,7 +36,7 @@ export default function RegisterPage() {
   return (
     <main className="auth figma-auth">
       <aside className="authside">
-        <Link className="brand" href="/"><span className="brandicon"><Split size={19}/></span>PaySplit</Link>
+        <Link className="brand" href="/"><Brand size="lg" tone="inverse" /></Link>
         <div className="authside-copy">
           <small>MAKE EVERY PAYDAY COUNT</small>
           <h1>Give every<br/><em>naira a purpose.</em></h1>
