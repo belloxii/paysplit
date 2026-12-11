@@ -681,3 +681,42 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .hero-device{max-width:850px}
 @media(max-width:900px){.landing-figma .landing-hero{grid-template-columns:1fr;gap:10px;padding-top:50px}.landing-figma .landing-copy{padding-bottom:0}.hero-device{max-width:740px;justify-self:center;width:100%;margin:0 auto}}
 @media(max-width:600px){.landing-figma .landing-copy h1{font-size:clamp(39px,11vw,52px);letter-spacing:-2px}.hero-device{width:115%;margin-left:-7.5%;padding:20px 0 64px}.device-screen{border-width:5px;border-bottom-width:8px;border-radius:10px 10px 5px 5px}.device-topbar{min-height:20px}.device-tabs{gap:4px}.device-tabs span:nth-child(n+3){display:none}.device-tools{gap:4px}.device-content{padding:2.5%}.device-dashboard-hero{min-height:24%;gap:5px;padding:2.5% 3%}.device-notice{display:none}.device-stats{gap:4px}.device-stats>div{padding:5px 4px}.device-lower{gap:5px;margin-top:6px}.device-lower>section{padding:5px}.device-chart{height:56px}.device-base{height:28px;bottom:25px}}
+
+
+/* Landing page typography and official-style app-store marks. */
+.landing-figma .landing-copy h1{font-size:clamp(56px,6.2vw,86px);letter-spacing:-4px;line-height:1.02;font-weight:500}
+.landing-figma .store-badge{min-width:158px;height:60px;padding:8px 15px;gap:11px;border-radius:12px}
+.landing-figma .store-brand-icon{display:block;width:29px;height:29px;flex:0 0 29px}
+.landing-figma .google-play-icon{width:30px;height:30px;flex-basis:30px}
+.landing-figma .store-badge small{font-size:9px;letter-spacing:.15px}
+.landing-figma .store-badge b{font-size:16px;letter-spacing:-.2px}
+.landing-figma .landing-about h2,.landing-figma .landing-how h2,.landing-figma .landing-bottom h2{font-size:clamp(34px,4.2vw,48px)}
+.landing-figma .landing-about>p,.landing-figma .landing-how>p,.landing-figma .landing-bottom>p{font-size:17px;line-height:1.85}
+.landing-figma .landing-about>span,.landing-figma .landing-how>span{font-size:12px}
+.landing-benefits article{gap:15px;padding:30px}
+.landing-benefits article b{font-size:17px}
+.landing-benefits article small{font-size:14px;line-height:1.7}
+.landing-figma .landing-how article{padding:30px}
+.landing-figma .landing-how article>b{font-size:14px}
+.landing-figma .landing-how article h3{font-size:18px}
+.landing-figma .landing-how article p{font-size:14px;line-height:1.8}
+.landing-figma .landing-nav nav a,.landing-figma .landing-login{font-size:14px}
+.landing-figma .landing-cta{font-size:14px;padding:14px 19px}
+.landing-figma .landing-bottom>small{font-size:12px}
+.landing-figma .landing-footer{font-size:12px}
+.landing-figma .landing-footer>span{font-size:12px}
+@media(max-width:900px){
+  .landing-figma .landing-copy h1{font-size:clamp(54px,8.5vw,76px)}
+}
+@media(max-width:600px){
+  .landing-figma .landing-copy h1{font-size:clamp(44px,12.5vw,60px);letter-spacing:-2.4px;line-height:1.03}
+  .landing-figma .store-badge{height:54px;min-width:142px;padding:7px 11px}
+  .landing-figma .store-brand-icon{width:25px;height:25px;flex-basis:25px}
+  .landing-figma .store-badge b{font-size:14px}
+  .landing-figma .store-badge small{font-size:8px}
+  .landing-figma .landing-about h2,.landing-figma .landing-how h2,.landing-figma .landing-bottom h2{font-size:clamp(30px,8vw,38px)}
+  .landing-figma .landing-about>p,.landing-figma .landing-how>p,.landing-figma .landing-bottom>p{font-size:15px}
+  .landing-benefits article b{font-size:16px}
+  .landing-benefits article small,.landing-figma .landing-how article p{font-size:13px}
+  .landing-figma .landing-how article h3{font-size:17px}
+}
