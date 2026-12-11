@@ -957,3 +957,34 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .profile-account-consent{display:flex;align-items:flex-start;gap:8px;font-size:9px;line-height:1.55;color:#778596}
 .profile-account-consent input{margin:2px 0 0;flex:0 0 auto;accent-color:#2e9ddd}
 .profile-account-generation-form .profile-primary-button{width:100%;min-height:39px}
+\n
+/* Landing content is edge-to-edge; spacing is handled by each section's layout. */
+.landing-figma .landing-hero{padding-left:0;padding-right:0}
+.landing-figma .landing-about,.landing-figma .landing-how{padding-left:0;padding-right:0}
+.landing-figma .landing-footer{padding-left:0;padding-right:0}
+
+/* Shared public header on sign-in and registration screens. */
+.figma-auth{display:flex;flex-direction:column;min-height:100vh}
+.figma-auth .auth-header{height:82px;flex:0 0 82px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(22px,4vw,58px);border-bottom:1px solid #eaf0f5;background:#fff;position:relative;z-index:3}
+.figma-auth .auth-header-brand{display:flex;align-items:center;color:#123b58}
+.figma-auth .auth-header-brand .brand{padding:0;color:#123b58}
+.figma-auth .auth-header nav{display:flex;align-items:center;gap:30px;margin-left:auto}
+.figma-auth .auth-header nav a,.figma-auth .auth-header-actions>a:first-child{font-size:12px;color:#637483;text-decoration:none}
+.figma-auth .auth-header nav a:hover,.figma-auth .auth-header-actions>a:first-child:hover{color:#168bd5}
+.figma-auth .auth-header-actions{display:flex;align-items:center;gap:22px}
+.figma-auth .auth-header-cta{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:9px;background:#258bd0;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+.figma-auth .auth-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(320px,.92fr) minmax(420px,1.08fr)}
+.figma-auth .authside{min-height:calc(100vh - 82px)}
+.figma-auth .authmain{min-height:calc(100vh - 82px)}
+@media(max-width:740px){
+  .landing-figma .landing-hero{padding-left:0;padding-right:0}
+  .landing-figma .landing-about,.landing-figma .landing-how{padding-left:0;padding-right:0}
+  .figma-auth .auth-header{height:70px;flex-basis:70px;padding:0 16px;gap:12px}
+  .figma-auth .auth-header nav{display:none}
+  .figma-auth .auth-header-actions{gap:13px}
+  .figma-auth .auth-header-actions>a:first-child{font-size:11px}
+  .figma-auth .auth-header-cta{padding:10px 12px;font-size:10px}
+  .figma-auth .auth-layout{grid-template-columns:1fr}
+  .figma-auth .authside{display:none}
+  .figma-auth .authmain{min-height:calc(100vh - 70px);padding:32px 20px}
+}
