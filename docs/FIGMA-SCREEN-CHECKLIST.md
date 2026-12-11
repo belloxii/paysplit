@@ -54,7 +54,7 @@
 | BEN-02 | Add beneficiary | Bank directory, resolution and confirmation | /recipients has bank lookup, account resolution, save confirmation and KYC approval gate | Implemented; screenshot QA pending |
 | RULE-01 | Split rules overview | Salary baseline, progress, remainder, destination breakdown and ordered rules | /allocations has all/active/paused views, rule priorities and destination mix | Partial; salary baseline and allocation progress are not exposed by API |
 | RULE-02 | Create/edit rule | Name, priority, fixed/percentage, destination and enabled state | Create, edit, pause/reactivate and delete are wired to the existing authenticated API | Implemented; sandbox regression pending |
-| RULE-03 | Rule execution | Manual preview/result and automatic deposit allocation | Manual savings allocation and deposit-driven allocation APIs remain connected | Implemented for supported flows; sandbox regression pending |
+| RULE-03 | Rule execution | Manual preview/result and automatic deposit allocation | Verified deposits execute savings and beneficiary rules; manual wallet/salary-cycle runs currently execute savings rules only and reject enabled beneficiary payout rules | Partial; manual beneficiary payout support is still required by the role brief |
 | PROF-01 | Profile | Personal/contact details | /settings and /onboarding/profile read and update name, phone, country, currency and employer through the authenticated profile API | Implemented; backend PR #9 merged |
 | PROF-02 | Account details | Assigned collection account and salary source | /collection-account shows the provider-issued static account details; frontend flow is awaiting backend static-account PR #12 and sandbox verification | Implemented in frontend and backend; sandbox and migration verification pending |
 | SET-01 | Preferences | Notification and account settings | /settings persists in-app, email and SMS preference flags through the authenticated preferences API; delivery availability is clearly disclosed | In-app preferences are persisted; SMTP email delivery is implemented but needs relay credentials and delivery QA. SMS delivery is not connected. |
@@ -76,7 +76,7 @@
 1. SMTP email processor is merged; configure relay credentials in the backend host and test verification, password reset and opted-in notifications.
 2. Confirm the deployed database has applied all Flyway migrations, especially V19 and V20.
 3. Verify Dojah identity/liveness and Flutterwave static-account creation plus repeated incoming transfers in sandbox.
-4. Run end-to-end salary allocation, payout, failure, retry, duplicate-webhook and reconciliation tests.
+4. Complete manual salary-cycle beneficiary payout support, then run end-to-end automatic and manual salary allocation, payout, failure, retry, duplicate-webhook and reconciliation tests.
 5. Complete screenshot comparison against both supplied PDFs at desktop, tablet and mobile sizes.
 6. Complete keyboard, focus, contrast, screen-reader, overflow and touch-target QA.
 7. MFA, per-device session management, SMS delivery and PDF statements are not currently implemented; treat as secondary unless required by the final assessment rubric.
