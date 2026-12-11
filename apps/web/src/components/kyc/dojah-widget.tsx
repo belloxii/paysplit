@@ -79,8 +79,11 @@ function loadDojahScript(): Promise<void> {
         resolve();
         return;
       }
-      script.addEventListener("load", handleLoad, { once: true });
-      script.addEventListener("error", handleError, { once: true });
+      // An existing script without the expected global has already failed to
+      // initialize; waiting for another load event here would hang forever.
+      script.remove();
+      scriptPromise = null;
+      reject(new Error("A Dojah script tag already exists, but its Connect interface is missing. Reload the page and retry."));
       return;
     }
 
