@@ -3,7 +3,14 @@
 **Visual references:** the two uploaded PaySplit PDF exports (desktop/web and mobile).
 **Functional source of truth:** this repository's authenticated API client and the backend. The backend remains authoritative for identity, balances, eligibility, allocation, provider status and ledger history.
 
-## Active implementation work\n\n- Frontend onboarding and collection-account UI: PaySplit PR #15.\n- Backend permanent Flutterwave account provisioning: paysplit-api PR #12.\n- Visual foundation: PaySplit PR #13.\n- Do not treat these as complete until CI, deployment, sandbox and screenshot acceptance pass.\n\n## Acceptance rules\n
+## Active implementation work
+
+- Frontend onboarding and collection-account UI: PaySplit PR #15.
+- Backend permanent Flutterwave account provisioning: paysplit-api PR #12.
+- Visual foundation: PaySplit PR #13.
+- Do not treat these as complete until CI, deployment, sandbox and screenshot acceptance pass.
+
+## Acceptance rules\n
 - [ ] Compare screenshots against both PDF references at desktop, tablet and mobile sizes. Code implementation alone does not establish pixel-level parity.
 - [x] Use authenticated API data for financial and account records; do not ship the PDF's sample people, account numbers, balances, salary, beneficiaries or transactions as real user data.
 - [x] Preserve KYC and server-side eligibility gates; browser callbacks do not approve identity.
