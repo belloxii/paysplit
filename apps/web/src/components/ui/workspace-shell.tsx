@@ -8,6 +8,9 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   Bell,
+  Search,
+  X,
+  CheckCheck,
   CalendarClock,
   ClipboardList,
   LayoutDashboard,
@@ -20,7 +23,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
-import { ApiError, getCurrentKycSession } from "../../lib/api";
+import { ApiError, AppNotification, getCurrentKycSession, getNotifications, markNotificationRead } from "../../lib/api";
 import { Brand } from "./brand";
 
 const primaryLinks = [
@@ -45,6 +48,13 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [verificationStatus, setVerificationStatus] = useState<"checking" | "verified" | "unverified" | "unavailable">("checking");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationsError, setNotificationsError] = useState("");
+  const [markingNotification, setMarkingNotification] = useState<string | null>(null);
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
@@ -58,6 +68,27 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     });
     return () => { active = false; };
   }, [router]);
+
+  useEffect(() => {
+    let active = true;
+    getNotifications().then(items => { if (active) setNotifications(items); }).catch(() => { /* the bell remains usable if preview loading fails */ });
+    return () => { active = false; };
+  }, []);
+
+  const unreadCount = notifications.filter(item => !item.readAt).length;
+  const searchItems = [...primaryLinks, ...utilityLinks, ["/profile", "Profile & Settings", UserRound] as const, ["/recipients", "Beneficiaries", WalletCards] as const]
+    .filter(([href, label]) => `${label} ${href}`.toLowerCase().includes(searchQuery.toLowerCase()));
+
+  async function handleMarkNotificationRead(item: AppNotification) {
+    setMarkingNotification(item.id);
+    setNotificationsError("");
+    try {
+      const updated = await markNotificationRead(item.id);
+      setNotifications(current => current.map(entry => entry.id === updated.id ? updated : entry));
+    } catch (cause) {
+      setNotificationsError(cause instanceof Error ? cause.message : "Unable to update notification.");
+    } finally { setMarkingNotification(null); }
+  }
 
   function signOut() {
     const confirmed = window.confirm("Are you sure you want to log out of PaySplit?");
