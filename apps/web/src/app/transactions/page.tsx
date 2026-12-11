@@ -54,6 +54,7 @@ export default function TransactionsPage() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ActivityFilter>("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [depositPage, setDepositPage] = useState(0);
@@ -101,11 +102,11 @@ export default function TransactionsPage() {
   }, [router, from, to, validRange, invalidRange, depositPage, transferPage]);
 
   const filteredDeposits = useMemo(() => (deposits?.content ?? []).filter((row) =>
-    `${row.id} ${row.source} ${row.status}`.toLowerCase().includes(query.toLowerCase())),
-  [deposits, query]);
+    `${row.id} ${row.source} ${row.status}`.toLowerCase().includes(query.toLowerCase()) && (statusFilter === "ALL" || row.status.toUpperCase() === statusFilter)),
+  [deposits, query, statusFilter]);
   const filteredTransfers = useMemo(() => (transfers?.content ?? []).filter((row) =>
-    `${row.reference} ${row.narration} ${row.status}`.toLowerCase().includes(query.toLowerCase())),
-  [transfers, query]);
+    `${row.reference} ${row.narration} ${row.status}`.toLowerCase().includes(query.toLowerCase()) && (statusFilter === "ALL" || row.status.toUpperCase() === statusFilter)),
+  [transfers, query, statusFilter]);
 
   async function download(format: "csv" | "pdf") {
     setDownloading(format === "csv");
@@ -175,10 +176,21 @@ export default function TransactionsPage() {
               </button>
             ))}
           </div>
-          <label className="transaction-search">
-            <Search size={15} />
-            <input aria-label="Search current transaction page" placeholder="Search this page" value={query} onChange={(event) => setQuery(event.target.value)} />
-          </label>
+          <div className="actions" style={{ alignItems: "center" }}>
+            <label className="transaction-search">
+              <Search size={15} />
+              <input aria-label="Search current transaction page" placeholder="Search this page" value={query} onChange={(event) => setQuery(event.target.value)} />
+            </label>
+            <label className="sr-only" htmlFor="transaction-status">Filter by status</label>
+            <select id="transaction-status" aria-label="Filter by transaction status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+              <option value="ALL">All statuses</option>
+              <option value="SUCCESSFUL">Successful</option>
+              <option value="PENDING">Pending</option>
+              <option value="PENDING_REVIEW">Pending review</option>
+              <option value="FAILED">Failed</option>
+              <option value="SIMULATED">Simulated</option>
+            </select>
+          </div>
         </div>
         <div className="tworow" style={{ marginTop: 14 }}>
           <label>From date<input type="date" value={from} max={to || undefined} onChange={(event) => changeFrom(event.target.value)} /></label>
