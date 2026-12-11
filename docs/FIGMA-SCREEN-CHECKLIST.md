@@ -22,14 +22,14 @@
 | AUTH-02 | Create account | First/last name, email/phone and password | /register uses split layout and first/last fields mapped to existing fullName API | Partial; email/phone verification is not available in current backend |
 | AUTH-03 | Verify email | OTP entry, resend, success/error/expiry | `/verify-email` requests a single-use email link and confirms its hashed, expiring backend token | Implemented; SMTP configuration and delivery QA required |
 | AUTH-04 | Forgot/reset password | Request reset and set new password | `/forgot-password` and `/reset-password` use single-use hashed, expiring backend tokens; reset revokes existing bearer sessions | Implemented; SMTP configuration and delivery QA required |
-| ONB-01 | Welcome / setup stages | Three-stage account, identity and setup progression | /onboarding presents account, identity and checklist stages using saved API state | Implemented; screenshot QA pending |
-| KYC-01 | Profile basics | Country/region, phone, currency and progress rail | Dojah hosted session is connected; no profile-basics API | Partial; backend profile contract required |
+| ONB-01 | Welcome / setup stages | Three-stage account, identity and setup progression | /onboarding derives four stages and five salary-setup tasks from saved profile, KYC, schedule, static collection account, wallet, beneficiary and rule records | Implemented; screenshot QA pending |
+| KYC-01 | Profile basics | Country/region, phone, currency and progress rail | /onboarding/profile reads and saves profile basics through GET/PUT /profile; the step can be skipped | Partial; backend profile contract required |
 | KYC-02 | Identity selection | Nigerian BVN/NIN or international passport/driver's licence | Dojah widget owns identity collection | Provider-config dependent; verify in sandbox |
 | KYC-03 | Biometric liveness | Camera/liveness instructions, progress and outcome | Dojah widget owns liveness | Provider-config dependent; verify in sandbox |
-| KYC-04 | Verification result | Approved, pending review, failed and retry states | /kyc polls server status; only signed webhook result changes approval | Implemented; screenshot and sandbox QA pending |
-| ONB-02 | Setup checklist | Setup progress and next steps | /onboarding includes salary, wallet, beneficiary and split-rule checklist | Implemented; screenshot QA pending |
+| KYC-04 | Verification result | Approved, pending review, failed and retry states | /kyc reads the current session without creating one; the user explicitly starts Dojah, may skip, and only the signed webhook changes approval | Implemented; screenshot and sandbox QA pending |
+| ONB-02 | Setup checklist | Setup progress and next steps | /onboarding includes salary, permanent collection account, wallet, beneficiary and split-rule tasks; progress reflects saved backend records | Implemented; screenshot QA pending |
 | ONB-03 | Salary source | Employer, monthly salary and payday | /salary stores pay frequency, next payday, optional expected amount and notes | Partial; employer/profile fields are not exposed by API |
-| ONB-04 | Collection account | Dedicated/system-generated account details | /deposits creates amount-specific temporary Flutterwave accounts; /salary explains limitation | Partial; persistent dedicated salary account not implemented |
+| ONB-04 | Collection account | Dedicated/system-generated account details | /collection-account provisions one reusable static NGN account through POST /virtual-accounts/permanent after approved KYC and explicit BVN/NIN consent; dynamic accounts remain temporary | Partial; persistent dedicated salary account not implemented |
 | ONB-05 | First wallet | Name, category and optional target | /wallets supports create/edit/archive; onboarding links to it | Implemented; screenshot QA pending |
 | ONB-06 | First beneficiary | Bank selection, account resolution and confirmation | /recipients resolves bank accounts, displays masked saved details and checks approved KYC before enabling creation | Implemented; screenshot QA pending |
 | ONB-07 | First split rule | Destination, priority, fixed/percentage and confirmation | /allocations supports destination selection, priority, fixed/percentage, create/delete and manual savings allocation | Partial; rule update/pause API is not available |
@@ -41,15 +41,15 @@
 | TX-03 | Statement export | Date-bounded statement | Existing 30-day wallet CSV statement is retained | Partial; custom date range and PDF export are not exposed |
 | DST-01 | Destinations | Wallets and Beneficiaries tabs | /destinations provides API-backed tabs and search; original management routes remain | Implemented; screenshot QA pending |
 | WAL-01 | Wallet list/cards | Category, balance, target progress and status | /wallets supports list, progress, create/edit/archive and detail links | Implemented; screenshot QA pending |
-| WAL-02 | Wallet details | Goal details, progress, linked rule and activity | /wallets/[id] shows wallet data, target, linked rules and deposit-allocation records | Partial; manual wallet activity feed is not exposed |
+| WAL-02 | Wallet details | Goal details, progress, linked rule and activity | /wallets/[id] shows wallet data, target, linked rules and the latest 100 ledger-sourced wallet activity entries | Partial; manual wallet activity feed is not exposed |
 | WAL-03 | Create/edit wallet | Name, category, target and description | /wallets is API-backed | Implemented; screenshot QA pending |
 | BEN-01 | Beneficiary list | Bank, masked account, name, search and empty state | /recipients lists and filters verified beneficiaries | Implemented; screenshot QA pending |
 | BEN-02 | Add beneficiary | Bank directory, resolution and confirmation | /recipients has bank lookup, account resolution, save confirmation and KYC approval gate | Implemented; screenshot QA pending |
 | RULE-01 | Split rules overview | Salary baseline, progress, remainder, destination breakdown and ordered rules | /allocations has all/active/paused views, rule priorities and destination mix | Partial; salary baseline and allocation progress are not exposed by API |
 | RULE-02 | Create/edit rule | Name, priority, fixed/percentage, destination and enabled state | Create, edit, pause/reactivate and delete are wired to the existing authenticated API | Implemented; sandbox regression pending |
 | RULE-03 | Rule execution | Manual preview/result and automatic deposit allocation | Manual savings allocation and deposit-driven allocation APIs remain connected | Implemented for supported flows; sandbox regression pending |
-| PROF-01 | Profile | Personal/contact details | /settings reads and updates name, phone, country, currency and employer through the authenticated profile API | Implemented; API PR #9 pending merge |
-| PROF-02 | Account details | Assigned collection account and salary source | Temporary collection account warning and link shown; permanent dedicated account is unavailable | Blocked on provider/backend capability |
+| PROF-01 | Profile | Personal/contact details | /settings and /onboarding/profile read and update name, phone, country, currency and employer through the authenticated profile API | Implemented; backend PR #9 merged |
+| PROF-02 | Account details | Assigned collection account and salary source | /collection-account shows the provider-issued static account details; frontend flow is awaiting backend static-account PR #12 and sandbox verification | In progress |
 | SET-01 | Preferences | Notification and account settings | /settings persists in-app, email and SMS preference flags through the authenticated preferences API; delivery availability is clearly disclosed | Implemented for preference storage; email/SMS delivery not connected |
 | SET-02 | Security | Password, MFA, devices and biometrics | /settings supports current-password-verified password change; backend revokes all prior bearer sessions. MFA and per-device session listing remain unavailable | Partial; password change implemented, MFA/device management blocked |
 | NOT-01 | Notifications | All/Unread/Read, read state and empty states | /notifications provides filters and API-backed mark-read action | Implemented; screenshot QA pending |
@@ -68,7 +68,7 @@
 
 1. Email verification and password recovery workflows are implemented; outbound SMTP host/credentials and delivery verification must be configured.
 2. Profile basics and employer/payroll profile data.
-3. Persistent dedicated salary collection account (current dynamic accounts are temporary and amount-specific).
+3. Static salary collection account provisioning is implemented on backend PR #12; it requires review/merge, migration verification, Flutterwave merchant capability and multi-transfer sandbox webhook testing.
 4. ~~Rule update/pause endpoints~~ (already existed in backend; frontend now uses PUT for edit/pause).
 5. Email/SMS notification delivery, MFA and individual device/session management remain external/unfinished. Password change and password-reset global session revocation are implemented.
 6. Richer statement formats (PDF). CSV already supports caller-selected date ranges up to 366 days. Wallet activity is now sourced from the ledger.
