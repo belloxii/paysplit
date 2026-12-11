@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Fingerprint, IdCard, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Fingerprint, IdCard, ShieldCheck } from "lucide-react";
 import { ApiError, getCurrentKycSession, KycSession, startKycSession } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
@@ -116,7 +116,8 @@ export default function KycPage() {
           <div className="kyc-privacy-note"><ShieldCheck size={17}/><p><b>Your information is handled securely.</b> Identity documents and liveness capture are collected by Dojah. PaySplit does not ask you to type NIN or BVN into this page.</p></div>
         </section>
         <section className="card kyc-widget-card">
-          <div className="sectiontitle"><div><h3>Dojah EasyOnboard</h3><p className="hint">Secure identity verification session</p></div><Link className="onboarding-step-action" href="/onboarding">Skip for now <ArrowRight size={15}/></Link></div>
+          <div className="onboarding-wizard-actions"><Link href="/onboarding/profile"><ArrowLeft size={15}/>Previous</Link><Link href="/onboarding">Skip step <ArrowRight size={15}/></Link></div>
+          <div className="sectiontitle"><div><h3>Dojah EasyOnboard</h3><p className="hint">Secure identity verification session</p></div></div>
           {session && <p className="hint">Verification status: <b>{statusText[session.status]}</b></p>}
           {loading ? <div className="empty">Checking your saved verification status…</div> : error ? <>
             <p className="error" role="alert">{error}</p>
