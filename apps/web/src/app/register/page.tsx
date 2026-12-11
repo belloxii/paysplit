@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
-import { Brand } from "../../components/ui/brand";
+import { ArrowRight } from "lucide-react";
+import { PublicHeader } from "../../components/ui/public-header";
 import { ApiError, registerAccount } from "../../lib/api";
 import { saveAccessToken } from "../../lib/auth";
 
@@ -34,30 +34,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="auth figma-auth">
-      <header className="auth-header">
-        <Link className="auth-header-brand" href="/"><Brand size="md" /></Link>
-        <nav aria-label="Public navigation">
-          <Link href="/#about">About PaySplit</Link>
-          <Link href="/#how-it-works">How it works</Link>
-          <Link href="/#contact">Contact</Link>
-        </nav>
-        <div className="auth-header-actions">
-          <Link href="/login">Login</Link>
-          <Link className="auth-header-cta" href="/login">Sign in <ArrowRight size={14}/></Link>
-        </div>
-      </header>
+    <main className="figma-auth">
+      <PublicHeader />
       <div className="auth-layout">
-      <aside className="authside">
-        <Link className="brand" href="/"><Brand size="lg" tone="inverse" /></Link>
-        <div className="authside-copy">
-          <small>MAKE EVERY PAYDAY COUNT</small>
-          <h1>Give every<br/><em>naira a purpose.</em></h1>
-          <p>Build a practical income plan. Organise savings wallets, set beneficiary destinations and choose how incoming funds are allocated.</p>
-          <div className="auth-trust"><ShieldCheck size={18}/><span><b>Your plan stays in your hands</b><small>Financial actions remain subject to identity and server-side checks.</small></span></div>
-        </div>
-        <div className="authside-foot"><span>Plan your money. Make payday count.</span><span>Sandbox environment · No real money movement</span></div>
-      </aside>
+
       <section className="authmain">
         <div className="authbox">
           <small>CREATE YOUR ACCOUNT</small>
