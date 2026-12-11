@@ -1,30 +1,262 @@
 "use client";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { ApiError, Deposit, Transfer, downloadWalletStatement, getDeposits, getTransfers } from "../../lib/api";
+import {
+  ApiError,
+  ApiPage,
+  Deposit,
+  Transfer,
+  downloadWalletStatement,
+  downloadWalletStatementPdf,
+  getDepositsPage,
+  getTransfersPage,
+} from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
-const money=(minor:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(minor/100);
-const when=(value:string)=>new Intl.DateTimeFormat("en-NG",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
+
+const PAGE_SIZE = 20;
+const money = (minor: number) => new Intl.NumberFormat("en-NG", {
+  style: "currency", currency: "NGN", maximumFractionDigits: 2,
+}).format(minor / 100);
+const when = (value: string) => new Intl.DateTimeFormat("en-NG", {
+  dateStyle: "medium", timeStyle: "short",
+}).format(new Date(value));
 type ActivityFilter = "ALL" | "DEPOSITS" | "PAYOUTS";
-export default function TransactionsPage(){
- const router=useRouter();const [deposits,setDeposits]=useState<Deposit[]>([]),[transfers,setTransfers]=useState<Transfer[]>([]);
- const [loading,setLoading]=useState(true),[downloading,setDownloading]=useState(false),[error,setError]=useState(""),[query,setQuery]=useState(""),[filter,setFilter]=useState<ActivityFilter>("ALL");
- useEffect(()=>{if(!getAccessToken()){router.replace("/login");return}let active=true;Promise.all([getDeposits(),getTransfers()]).then(([d,t])=>{if(active){setDeposits(d);setTransfers(t)}}).catch(e=>{if(!active)return;if(e instanceof ApiError&&e.status===401){clearAccessToken();router.replace("/login")}else setError(e instanceof Error?e.message:"Unable to load activity.")}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[router]);
- const filteredDeposits=useMemo(()=>deposits.filter(row=>`${row.id} ${row.source} ${row.status}`.toLowerCase().includes(query.toLowerCase())),[deposits,query]);
- const filteredTransfers=useMemo(()=>transfers.filter(row=>`${row.reference} ${row.narration} ${row.status}`.toLowerCase().includes(query.toLowerCase())),[transfers,query]);
- async function download(){setDownloading(true);setError("");try{const to=new Date(),from=new Date();from.setDate(from.getDate()-30);await downloadWalletStatement(from.toISOString().slice(0,10),to.toISOString().slice(0,10))}catch(e){setError(e instanceof Error?e.message:"Unable to download statement.")}finally{setDownloading(false)}}
- return <WorkspaceShell><PageHeading eyebrow="ACCOUNT ACTIVITY" title="Transactions" description="Review incoming deposits and outgoing payout transfers from your account." action={<button className="secondary" disabled={downloading} onClick={()=>void download()}>{downloading?"Preparing…":"Download 30-day statement"}</button>}/>
- {error&&<p className="error" role="alert">{error}</p>}
- <section className="card transaction-hub" style={{marginTop:20}}>
-  <div className="transaction-toolbar"><div className="transaction-tabs" role="tablist" aria-label="Transaction type">{(["ALL","DEPOSITS","PAYOUTS"] as ActivityFilter[]).map(item=><button type="button" role="tab" aria-selected={filter===item} className={filter===item?"transaction-tab active":"transaction-tab"} key={item} onClick={()=>setFilter(item)}>{item==="ALL"?"All activity":item==="DEPOSITS"?"Incoming":"Outgoing"} <span>{item==="ALL"?deposits.length+transfers.length:item==="DEPOSITS"?deposits.length:transfers.length}</span></button>)}</div><label className="transaction-search"><Search size={15}/><input aria-label="Search transactions" placeholder="Search reference, source or status" value={query} onChange={e=>setQuery(e.target.value)}/></label></div>
-  {loading?<p className="hint">Loading account activity…</p>:<>{(filter==="ALL"||filter==="DEPOSITS")&&<section className="transaction-section"><div className="sectiontitle"><h3>Incoming deposits</h3><span>{filteredDeposits.length} RECORDS</span></div>{filteredDeposits.length?<div className="tablewrap"><table><thead><tr><th>Reference</th><th>Source</th><th>Date</th><th>Amount</th><th>Allocated</th><th>Remainder</th><th>Status</th></tr></thead><tbody>{filteredDeposits.map(row=><tr key={row.id}><td><Link className="text-action" href={`/deposits/${row.id}`}>{row.id.slice(0,8)}</Link></td><td>{row.source==="SIMULATED"?"Simulated test deposit":row.source}</td><td>{when(row.receivedAt)}</td><td>{money(row.amountMinor)}</td><td>{money(row.totalAllocatedMinor)}</td><td>{money(row.remainingMinor)}</td><td><span className={row.source==="SIMULATED"?"badge pending":"badge success"}>{row.status}</span></td></tr>)}</tbody></table></div>:<div className="empty">{deposits.length?"No deposits match your search.":"No deposit activity yet."}</div>}</section>}
-  {(filter==="ALL"||filter==="PAYOUTS")&&<section className="transaction-section"><div className="sectiontitle"><h3>Outgoing payout transfers</h3><span>{filteredTransfers.length} RECORDS</span></div>{filteredTransfers.length?<div className="tablewrap"><table><thead><tr><th>Reference</th><th>Date</th><th>Destination / narration</th><th>Amount</th><th>Status</th></tr></thead><tbody>{filteredTransfers.map(t=><tr key={t.id}><td><Link className="text-action" href={`/transfers/${t.id}`}>{t.reference}</Link></td><td>{when(t.createdAt)}</td><td>{t.narration}</td><td>{money(t.amountMinor)}</td><td><span className={t.status.toUpperCase().includes("SUCCESS")?"badge success":t.status.toUpperCase().includes("FAILED")?"badge failed":"badge pending"}>{t.status.replaceAll("_"," ")}</span></td></tr>)}</tbody></table></div>:<div className="empty">{transfers.length?"No payouts match your search.":"No payout transfers yet."}</div>}</section>}
- </>}
- </section>
- <p className="hint" style={{marginTop:16}}>The downloadable CSV contains wallet ledger entries for the selected 30-day period. Simulated deposits are test records only and do not credit wallet balances or represent a bank transfer. Raw bank account and identity information is excluded.</p>
- </WorkspaceShell>;
+
+function Pagination({ page, totalPages, onChange }: {
+  page: number; totalPages: number; onChange: (next: number) => void;
+}) {
+  if (totalPages <= 1) return null;
+  return (
+    <div className="actions" style={{ justifyContent: "space-between", alignItems: "center", marginTop: 12 }}>
+      <button type="button" className="secondary small" disabled={page <= 0} onClick={() => onChange(page - 1)}>
+        Previous
+      </button>
+      <span className="hint">Page {page + 1} of {totalPages}</span>
+      <button type="button" className="secondary small" disabled={page + 1 >= totalPages} onClick={() => onChange(page + 1)}>
+        Next
+      </button>
+    </div>
+  );
+}
+
+export default function TransactionsPage() {
+  const router = useRouter();
+  const [deposits, setDeposits] = useState<ApiPage<Deposit> | null>(null);
+  const [transfers, setTransfers] = useState<ApiPage<Transfer> | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<ActivityFilter>("ALL");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [depositPage, setDepositPage] = useState(0);
+  const [transferPage, setTransferPage] = useState(0);
+
+  const validRange = Boolean(from && to && from <= to);
+  const invalidRange = Boolean((from || to) && !validRange);
+
+  useEffect(() => {
+    if (!getAccessToken()) {
+      router.replace("/login");
+      return;
+    }
+    if (invalidRange) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    setLoading(true);
+    setError("");
+    const range = validRange ? { from, to } : {};
+    Promise.all([
+      getDepositsPage({ ...range, page: depositPage, size: PAGE_SIZE }),
+      getTransfersPage({ ...range, page: transferPage, size: PAGE_SIZE }),
+    ])
+      .then(([depositResult, transferResult]) => {
+        if (active) {
+          setDeposits(depositResult);
+          setTransfers(transferResult);
+        }
+      })
+      .catch((cause) => {
+        if (!active) return;
+        if (cause instanceof ApiError && cause.status === 401) {
+          clearAccessToken();
+          router.replace("/login");
+        } else {
+          setError(cause instanceof Error ? cause.message : "Unable to load activity.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [router, from, to, validRange, invalidRange, depositPage, transferPage]);
+
+  const filteredDeposits = useMemo(() => (deposits?.content ?? []).filter((row) =>
+    \`\${row.id} \${row.source} \${row.status}\`.toLowerCase().includes(query.toLowerCase())),
+  [deposits, query]);
+  const filteredTransfers = useMemo(() => (transfers?.content ?? []).filter((row) =>
+    \`\${row.reference} \${row.narration} \${row.status}\`.toLowerCase().includes(query.toLowerCase())),
+  [transfers, query]);
+
+  async function download(format: "csv" | "pdf") {
+    setDownloading(format === "csv");
+    setDownloadingPdf(format === "pdf");
+    setError("");
+    try {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(start.getDate() - 30);
+      const startDate = start.toISOString().slice(0, 10);
+      const endDate = end.toISOString().slice(0, 10);
+      if (format === "pdf") await downloadWalletStatementPdf(startDate, endDate);
+      else await downloadWalletStatement(startDate, endDate);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to download statement.");
+    } finally {
+      setDownloading(false);
+      setDownloadingPdf(false);
+    }
+  }
+
+  function changeFrom(value: string) {
+    setFrom(value);
+    setDepositPage(0);
+    setTransferPage(0);
+  }
+  function changeTo(value: string) {
+    setTo(value);
+    setDepositPage(0);
+    setTransferPage(0);
+  }
+
+  return (
+    <WorkspaceShell>
+      <PageHeading
+        eyebrow="ACCOUNT ACTIVITY"
+        title="Transactions"
+        description="Review incoming deposits and outgoing payout transfers from your account."
+        action={
+          <div className="actions">
+            <button className="secondary" disabled={downloading || downloadingPdf} onClick={() => void download("csv")}>
+              {downloading ? "Preparing…" : "CSV statement"}
+            </button>
+            <button className="secondary" disabled={downloading || downloadingPdf} onClick={() => void download("pdf")}>
+              {downloadingPdf ? "Preparing…" : "PDF statement"}
+            </button>
+          </div>
+        }
+      />
+      {error && <p className="error" role="alert">{error}</p>}
+      <section className="card transaction-hub" style={{ marginTop: 20 }}>
+        <div className="transaction-toolbar">
+          <div className="transaction-tabs" role="tablist" aria-label="Transaction type">
+            {(["ALL", "DEPOSITS", "PAYOUTS"] as ActivityFilter[]).map((item) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filter === item}
+                className={filter === item ? "transaction-tab active" : "transaction-tab"}
+                key={item}
+                onClick={() => setFilter(item)}
+              >
+                {item === "ALL" ? "All activity" : item === "DEPOSITS" ? "Incoming" : "Outgoing"}
+                <span>{item === "ALL"
+                  ? (deposits?.totalElements ?? 0) + (transfers?.totalElements ?? 0)
+                  : item === "DEPOSITS" ? deposits?.totalElements ?? 0 : transfers?.totalElements ?? 0}</span>
+              </button>
+            ))}
+          </div>
+          <label className="transaction-search">
+            <Search size={15} />
+            <input aria-label="Search current transaction page" placeholder="Search this page" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </label>
+        </div>
+        <div className="tworow" style={{ marginTop: 14 }}>
+          <label>From date<input type="date" value={from} max={to || undefined} onChange={(event) => changeFrom(event.target.value)} /></label>
+          <label>To date<input type="date" value={to} min={from || undefined} onChange={(event) => changeTo(event.target.value)} /></label>
+        </div>
+        <p className="hint" style={{ marginTop: 8 }}>
+          {invalidRange
+            ? "Choose both dates and make sure the start date is not after the end date. Leave both blank to view all activity."
+            : "Date filtering and pagination are applied by the API. Search checks records on the currently loaded page."}
+        </p>
+        {loading ? <p className="hint">Loading account activity…</p> : invalidRange ? null : (
+          <>
+            {(filter === "ALL" || filter === "DEPOSITS") && (
+              <section className="transaction-section">
+                <div className="sectiontitle">
+                  <h3>Incoming deposits</h3>
+                  <span>{deposits?.totalElements ?? 0} RECORDS</span>
+                </div>
+                {filteredDeposits.length ? (
+                  <>
+                    <div className="tablewrap">
+                      <table>
+                        <thead><tr><th>Reference</th><th>Source</th><th>Date</th><th>Amount</th><th>Allocated</th><th>Remainder</th><th>Status</th></tr></thead>
+                        <tbody>{filteredDeposits.map((row) => (
+                          <tr key={row.id}>
+                            <td><Link className="text-action" href={\`/deposits/\${row.id}\`}>{row.id.slice(0, 8)}</Link></td>
+                            <td>{row.source === "SIMULATED" ? "Simulated test deposit" : row.source}</td>
+                            <td>{when(row.receivedAt)}</td>
+                            <td>{money(row.amountMinor)}</td>
+                            <td>{money(row.totalAllocatedMinor)}</td>
+                            <td>{money(row.remainingMinor)}</td>
+                            <td><span className={row.source === "SIMULATED" ? "badge pending" : "badge success"}>{row.status}</span></td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    </div>
+                    <Pagination page={depositPage} totalPages={deposits?.totalPages ?? 0} onChange={setDepositPage} />
+                  </>
+                ) : (
+                  <div className="empty">{(deposits?.totalElements ?? 0) > 0 ? "No deposits on this page match your search." : "No deposit activity in this date range."}</div>
+                )}
+              </section>
+            )}
+            {(filter === "ALL" || filter === "PAYOUTS") && (
+              <section className="transaction-section">
+                <div className="sectiontitle">
+                  <h3>Outgoing payout transfers</h3>
+                  <span>{transfers?.totalElements ?? 0} RECORDS</span>
+                </div>
+                {filteredTransfers.length ? (
+                  <>
+                    <div className="tablewrap">
+                      <table>
+                        <thead><tr><th>Reference</th><th>Date</th><th>Destination / narration</th><th>Amount</th><th>Status</th></tr></thead>
+                        <tbody>{filteredTransfers.map((transfer) => (
+                          <tr key={transfer.id}>
+                            <td><Link className="text-action" href={\`/transfers/\${transfer.id}\`}>{transfer.reference}</Link></td>
+                            <td>{when(transfer.createdAt)}</td>
+                            <td>{transfer.narration}</td>
+                            <td>{money(transfer.amountMinor)}</td>
+                            <td><span className={transfer.status.toUpperCase().includes("SUCCESS") ? "badge success" : transfer.status.toUpperCase().includes("FAILED") ? "badge failed" : "badge pending"}>{transfer.status.replaceAll("_", " ")}</span></td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    </div>
+                    <Pagination page={transferPage} totalPages={transfers?.totalPages ?? 0} onChange={setTransferPage} />
+                  </>
+                ) : (
+                  <div className="empty">{(transfers?.totalElements ?? 0) > 0 ? "No payouts on this page match your search." : "No payout transfers in this date range."}</div>
+                )}
+              </section>
+            )}
+          </>
+        )}
+      </section>
+      <p className="hint" style={{ marginTop: 16 }}>
+        Statements contain wallet ledger entries for the last 30 days. Simulated deposits are test records only and do not credit wallet balances or represent a bank transfer. Raw bank account and identity information is excluded.
+      </p>
+    </WorkspaceShell>
+  );
 }
