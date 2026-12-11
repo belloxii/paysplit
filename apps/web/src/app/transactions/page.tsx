@@ -181,7 +181,6 @@ export default function TransactionsPage() {
               <Search size={15} />
               <input aria-label="Search current transaction page" placeholder="Search this page" value={query} onChange={(event) => setQuery(event.target.value)} />
             </label>
-            <label className="sr-only" htmlFor="transaction-status">Filter by status</label>
             <select id="transaction-status" aria-label="Filter by transaction status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
               <option value="ALL">All statuses</option>
               <option value="SUCCESSFUL">Successful</option>
