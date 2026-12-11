@@ -616,7 +616,7 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 
 
 /* Skippable three-step account onboarding, based on desktop reference page 13. */
-.onboarding-wizard{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.28fr);gap:16px;align-items:stretch}
+.onboarding-wizard{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.28fr);gap:16px;align-items:start}
 .onboarding-wizard-steps{padding:25px;background:linear-gradient(160deg,#edf7ff,#f8fbfe);display:flex;flex-direction:column;gap:0}
 .onboarding-wizard-step{display:flex;align-items:flex-start;gap:13px;padding:17px 8px;border-bottom:1px solid #e1ebf3;color:#8392a1}
 .onboarding-wizard-step:last-of-type{border-bottom:0}
@@ -724,32 +724,62 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 }
 
 
-/* Keep onboarding progress visible and consistent while each stage scrolls. */
+/* Shared onboarding progress rail: same card geometry on profile and KYC. */
 .onboarding-wizard-steps,
 .kyc-steps-card {
   position: sticky;
-  top: 24px;
-  align-self: start;
-}
-@media (max-width: 850px) {
-  .onboarding-wizard-steps,
-  .kyc-steps-card {
-    position: static;
-  }
-}
-
-
-/* Keep the onboarding progress rail anchored while the stage content scrolls. */
-.figma-shell .onboarding-wizard-steps,
-.figma-shell .kyc-steps-card {
-  position: sticky;
-  top: 112px;
+  top: 124px;
   align-self: start;
   height: fit-content;
 }
-@media (max-width: 680px) {
-  .figma-shell .onboarding-wizard-steps,
-  .figma-shell .kyc-steps-card {
+.kyc-steps-card {
+  padding: 25px;
+  background: linear-gradient(160deg,#edf7ff,#f8fbfe);
+  display: flex;
+  flex-direction: column;
+}
+.kyc-steps-card .sectiontitle {
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.kyc-steps-card .sectiontitle .badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.kyc-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 17px 8px;
+  border-top: 0;
+  border-bottom: 1px solid #e1ebf3;
+  color: #8392a1;
+}
+.kyc-step:last-of-type { border-bottom: 0; }
+.kyc-step > span {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 1px solid #c5d0db;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #8392a1;
+}
+.kyc-step.complete > span,
+.kyc-step.active > span {
+  border-color: #36a8ef;
+  background: #36a8ef;
+  color: #fff;
+}
+.kyc-step b { color: #536579; }
+.kyc-step.active b { color: #249fe8; }
+.kyc-step p { margin: 5px 0 0; }
+.kyc-steps-card .kyc-privacy-note { margin-top: auto; }
+@media (max-width: 850px) {
+  .onboarding-wizard-steps,
+  .kyc-steps-card {
     position: static;
     height: auto;
   }
