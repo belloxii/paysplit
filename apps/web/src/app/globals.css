@@ -946,3 +946,14 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
     padding-right: clamp(24px, 2.5vw, 48px) !important;
   }
 }
+
+
+/* Permanent salary collection account provisioning */
+.profile-account-help{font-size:10px;line-height:1.6;color:#8795a3;margin:8px 0 12px}
+.profile-account-generation-form{display:flex;flex-direction:column;gap:11px;margin-top:12px}
+.profile-account-generation-form>label:not(.profile-account-consent){display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:650;color:#5a6878}
+.profile-account-generation-form input:not([type=checkbox]),.profile-account-generation-form select{width:100%;height:39px;border:1px solid #e2e8ee;border-radius:8px;background:#fff;padding:0 11px;font-size:11px;color:#445366;outline:none}
+.profile-account-generation-form input:focus,.profile-account-generation-form select:focus{border-color:#72bfe9;box-shadow:0 0 0 3px #35a5ed18}
+.profile-account-consent{display:flex;align-items:flex-start;gap:8px;font-size:9px;line-height:1.55;color:#778596}
+.profile-account-consent input{margin:2px 0 0;flex:0 0 auto;accent-color:#2e9ddd}
+.profile-account-generation-form .profile-primary-button{width:100%;min-height:39px}
