@@ -917,3 +917,32 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .header-popover-footer{display:block;padding:12px 14px;text-align:center;border-top:1px solid #eef1f4;color:#168bd5;text-decoration:none;font-size:11px;font-weight:750}
 .header-popover-error{margin:10px 12px;padding:8px;border-radius:7px;background:#fff0f0;color:#b8323d;font-size:10px}
 @media(max-width:680px){.header-popover{right:-42px;top:calc(100% + 9px)}.header-search-wrap .header-popover{right:-85px}.header-notification-wrap .header-popover{right:-48px}}
+
+
+/* Desktop workspace: use the full available canvas and keep a consistent Figma-style inset. */
+@media (min-width: 1024px) {
+  .figma-main {
+    width: 100%;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .figma-page-context {
+    width: 100%;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: clamp(24px, 2.5vw, 48px) !important;
+    padding-right: clamp(24px, 2.5vw, 48px) !important;
+  }
+
+  .figma-main > .content {
+    width: 100%;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: clamp(24px, 2.5vw, 48px) !important;
+    padding-right: clamp(24px, 2.5vw, 48px) !important;
+  }
+}
