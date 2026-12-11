@@ -722,3 +722,18 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
   .landing-benefits article small,.landing-figma .landing-how article p{font-size:13px}
   .landing-figma .landing-how article h3{font-size:17px}
 }
+
+
+/* Keep onboarding progress visible and consistent while each stage scrolls. */
+.onboarding-wizard-steps,
+.kyc-steps-card {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+@media (max-width: 850px) {
+  .onboarding-wizard-steps,
+  .kyc-steps-card {
+    position: static;
+  }
+}
