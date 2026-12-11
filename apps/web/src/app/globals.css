@@ -640,20 +640,18 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 @media(max-width:760px){.onboarding-wizard{grid-template-columns:1fr}.onboarding-wizard-steps{padding:12px 18px}.onboarding-wizard-step{padding:12px 4px}.onboarding-wizard-steps>.hint{padding:10px 4px 4px}.onboarding-wizard-panel{padding:20px 16px}.onboarding-wizard-actions{margin-bottom:22px}}
 
 
-/* Shared PaySplit identity: the Figma mark is used in every branded surface. */
-.paysplit-brand{display:inline-flex;align-items:center;gap:9px;line-height:1;white-space:nowrap}
-.paysplit-brand__mark{display:block;width:var(--brand-mark-size,32px);height:var(--brand-mark-size,32px);flex:0 0 auto}
-.paysplit-brand__name{font-family:Manrope,'DM Sans',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.55px;color:#17334a}
+/* One shared logo mark + live text wordmark across the whole application. */
+.paysplit-brand{display:inline-flex!important;align-items:center;gap:9px;line-height:1;white-space:nowrap;flex:0 0 auto}
+.paysplit-brand__mark{display:block;width:var(--brand-mark-size,32px);height:var(--brand-mark-size,32px);flex:0 0 auto;object-fit:contain}
+.paysplit-brand__name{display:inline-block;font-family:Manrope,'DM Sans',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.55px;line-height:1;color:#17334a}
 .paysplit-brand--inverse .paysplit-brand__name{color:#fff}
-.paysplit-brand--sm{gap:5px}
-.paysplit-brand--sm .paysplit-brand__name{font-size:clamp(7px,.75vw,11px);letter-spacing:-.2px}
+.paysplit-brand--sm{gap:6px}
+.paysplit-brand--sm .paysplit-brand__name{font-size:15px;letter-spacing:-.3px}
+.paysplit-brand--md .paysplit-brand__name{font-size:19px}
+.paysplit-brand--lg{gap:11px}
 .paysplit-brand--lg .paysplit-brand__name{font-size:23px}
-.landing-brand .paysplit-brand__name{color:#123b58}
+.landing-brand .paysplit-brand__name{color:#fff}
 .authside .paysplit-brand__name{color:#fff}
-
-
-/* Keep the exported wordmark, but draw the hero laptop and dashboard in CSS. */
-.paysplit-brand{display:block;object-fit:contain;flex:0 0 auto}
 .landing-figma .landing-brand{display:flex;align-items:center}
 .device-tabs{display:flex;align-items:center;gap:clamp(7px,1.1vw,15px);font-size:clamp(6px,.58vw,8px);color:#718096}
 .device-tabs span:first-child{color:#168bd5;border-bottom:2px solid #35a5ed;padding:0 0 4px}
