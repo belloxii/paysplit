@@ -17,7 +17,7 @@ function HeroVisual() {
         <div className="device-dashboard-hero">
           <div><small>WELCOME BACK</small><h3>Good Afternoon, Paul!</h3><p>Saturday, December 25th, 2026</p></div>
           <div className="device-notice"><small>Notification</small><b>Keep your financial goals on track.</b><span>View all notifications →</span></div>
-          <button type="button">+ Create Wallet</button>
+          <span className="device-create">+ Create Wallet</span>
         </div>
         <div className="device-content">
           <div className="device-stats">
