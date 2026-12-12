@@ -171,7 +171,7 @@ export default function AdminPage() {
         </div>
         {showPayInForm && selected.user.eligibleForAdminPayIn && <section className="card" style={{marginTop:14}}>
           <h4>Initiate sandbox salary pay-in</h4>
-          <p className="hint">Flutterwave test checkout only. The verified payment uses the selected user's normal split workflow.</p>
+          <p className="hint">Flutterwave test checkout only. The verified payment follows the selected employee&apos;s normal split workflow.</p>
           <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
           <input id="admin-salary-amount" inputMode="decimal" value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00" style={{display:"block",width:"100%",marginTop:8}}/>
           <button className="primary" style={{marginTop:12}} disabled={payInLoading||!payInAmount.trim()} onClick={()=>void startSalaryPayIn()}>{payInLoading ? "Preparing checkout…" : "Continue to Flutterwave test checkout"}</button>
