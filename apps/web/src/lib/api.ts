@@ -182,7 +182,11 @@ export interface UserProfile {
   emailVerified: boolean;
   createdAt: string;
 }
-export function getUserDataExport() {\n  return request<Record<string, unknown>>("/profile/export");\n}\n\nexport function getProfile() {
+export function getUserDataExport() {
+  return request<Record<string, unknown>>("/profile/export");
+}
+
+export function getProfile() {
   return request<UserProfile>("/profile");
 }
 export function updateProfile(input: {
