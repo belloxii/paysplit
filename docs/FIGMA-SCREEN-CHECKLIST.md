@@ -3,6 +3,26 @@
 **Visual references:** the two uploaded PaySplit PDF exports (desktop/web and mobile).
 **Functional source of truth:** this repository's authenticated API client and the backend. The backend remains authoritative for identity, balances, eligibility, allocation, provider status and ledger history.
 
+## Audit update — 12 December 2026
+
+This checklist has been reconciled against the current `main` branches, the PaySplit PRD v1.2, the desktop/admin Figma export and the mobile Figma export.
+
+### Changes completed in this audit
+
+- Admin routes now verify the `ADMIN` role before rendering any admin workspace, including administrator settings; API authorization remains authoritative.
+- Admin overview panels follow the two-column desktop composition and stack on narrow screens.
+- Flutterwave customer checkout now returns to `/deposits/return`; administrator salary test pay-ins return to `/admin/salary-payins/return`.
+- Split priorities are restricted to 1–10 (1 is highest). A user cannot create a second split rule for the same wallet or beneficiary; create/update operations serialize per user.
+- Beneficiary management now supports category and narration, a detail page, edit, safe archival, linked-rule visibility and paginated transfer history. Historical transfers remain intact. Beneficiaries can be configured before KYC; actual payouts remain KYC-gated.
+- Split rules can be saved as drafts before KYC. Activation, manual split execution and automatic deposit allocation are blocked until the latest KYC session is approved. A verified deposit received before approval remains in Available and is not automatically split.
+- Split-rule search and creation dates have been added to the rules overview.
+
+### Explicitly deferred / provider-dependent
+
+- Wallet-to-salary-account movement is not exposed. The Figma includes a “Move” action, but the PRD conditions this on provider support; implement only after a supported, verifiable Flutterwave flow and safe ledger/reconciliation design are confirmed.
+- Native mobile app implementation is outside the Full Stack Engineer role brief. The mobile PDF is used as a responsive-web reference; screenshot parity still needs device testing.
+- Pixel-level screenshot comparison, accessibility/device QA, SMTP delivery and live Dojah/Flutterwave sandbox acceptance cannot be established by source changes alone.
+
 ## Active implementation work
 
 - Frontend onboarding and collection-account UI: merged through PaySplit PR #15.
@@ -50,13 +70,14 @@
 | TX-03 | Statement export | Date-bounded statement | Wallet CSV and PDF statements support caller-selected date ranges up to 366 days through authenticated backend endpoints. | Implemented; deployed endpoint verification pending |
 | DST-01 | Destinations | Wallets and Beneficiaries tabs | /destinations provides API-backed tabs and search; original management routes remain | Implemented; screenshot QA pending |
 | WAL-01 | Wallet list/cards | Category, balance, target progress and status | /wallets supports list, progress, create/edit/archive and detail links | Implemented; screenshot QA pending |
-| WAL-02 | Wallet details | Goal details, progress, linked rule and activity | /wallets/[id] shows wallet data, target, linked rules and the latest 100 ledger-sourced wallet activity entries | Partial; the detail screen shows recent ledger-sourced activity; confirm coverage of all manual wallet movements during acceptance. |
+| WAL-02 | Wallet details | Goal details, progress, linked rule and activity | /wallets/[id] shows wallet data, target, linked rules and the latest 100 ledger-sourced wallet activity entries | Implemented for available ledger data; wallet-to-salary movement remains deferred pending confirmed provider support. |
 | WAL-03 | Create/edit wallet | Name, category, target and description | /wallets is API-backed | Implemented; screenshot QA pending |
-| BEN-01 | Beneficiary list | Bank, masked account, name, search and empty state | /recipients lists and filters verified beneficiaries | Implemented; screenshot QA pending |
-| BEN-02 | Add beneficiary | Bank directory, resolution and confirmation | /recipients has bank lookup, account resolution, save confirmation and KYC approval gate | Implemented; screenshot QA pending |
-| RULE-01 | Split rules overview | Salary baseline, progress, remainder, destination breakdown and ordered rules | /allocations shows saved expected salary, next payday, active rules, destination mix and an API-calculated allocation preview | Implemented with expected-salary preview; screenshot QA pending |
-| RULE-02 | Create/edit rule | Name, priority, fixed/percentage, destination and enabled state | Create, edit, pause/reactivate and delete are wired to the existing authenticated API | Implemented; sandbox regression pending |
-| RULE-03 | Rule execution | Manual preview/result and automatic deposit allocation | Verified deposits and manual wallet/salary-cycle runs execute savings and beneficiary rules; beneficiary amounts are ring-fenced in Pending payouts and dispatched through the shared idempotent payout service | Implemented in code; migration V21 and sandbox payout regression verification pending |
+| BEN-01 | Beneficiary list | Bank, masked account, name, search and empty state | /recipients lists, filters and links to beneficiary detail pages | Implemented; screenshot QA pending |
+| BEN-02 | Add beneficiary | Bank directory, resolution and confirmation | /recipients resolves accounts, captures category/narration, saves and can continue directly to split-rule setup; KYC is not required for configuration | Implemented; screenshot QA pending |
+| BEN-03 | Beneficiary detail and management | Category, narration, linked rule, transfer history, edit and remove | `/recipients/[id]` shows masked bank details, supports category/narration updates, reconfiguration links, paginated transfer history and safe archival that retains history and blocks pending payouts | Implemented; screenshot and sandbox regression pending |
+| RULE-01 | Split rules overview | Salary baseline, progress, remainder, destination breakdown, search and ordered rules | /allocations shows saved expected salary, next payday, active rules, destination mix, API-calculated preview, All/Active/Paused filters, search, priority and creation date | Implemented with API-available fields; screenshot QA pending |
+| RULE-02 | Create/edit rule | Name, priority 1–10, fixed/percentage, destination and enabled state | Create, edit, pause/reactivate and delete are wired to the API; one rule per wallet/beneficiary is enforced; pre-KYC rules are saved as drafts and cannot be activated | Implemented; sandbox regression pending |
+| RULE-03 | Rule execution | Manual preview/result and automatic deposit allocation | Automatic and manual split execution require approved KYC; pre-approval verified deposits remain in Available without executing rules; beneficiary payouts are ring-fenced and dispatched through the shared idempotent payout service | Implemented in code; sandbox payout regression verification pending |
 | PROF-01 | Profile | Personal/contact details | /settings and /onboarding/profile read and update name, phone, country, currency and employer through the authenticated profile API | Implemented; backend PR #9 merged |
 | PROF-02 | Account details | Assigned collection account and salary source | /collection-account shows the provider-issued static account details and salary profile information | Implemented in frontend and backend; sandbox and migration verification pending |
 | SET-01 | Preferences | Notification and account settings | /settings persists in-app, email and SMS preference flags through the authenticated preferences API; delivery availability is clearly disclosed | In-app preferences are persisted; SMTP email delivery is implemented but needs relay credentials and delivery QA. SMS delivery is not connected. |
@@ -84,7 +105,7 @@
 ## Remaining backend dependencies
 
 1. SMTP email processor is merged; configure relay credentials in the backend host and test verification, password reset and opted-in notifications.
-2. Confirm the deployed database has applied all Flyway migrations, especially V19–V25 (V22 account ID sequence, V23 admin KYC review, V24 admin salary pay-in tracking, V25 safe Dojah review summary, V26 beneficiary categories, V27 safe KYC ID type).
+2. Confirm the deployed database has applied all Flyway migrations, especially V19–V28 (V22 account ID sequence, V23 admin KYC review, V24 admin salary pay-in tracking, V25 safe Dojah review summary, V26 beneficiary categories, V27 safe KYC ID type, V28 beneficiary narration and archival).
 3. Verify Dojah identity/liveness and Flutterwave static-account creation plus repeated incoming transfers in sandbox.
 4. Run end-to-end automatic and manual salary allocation (including beneficiary payouts), payout failure, retry, duplicate-webhook and reconciliation tests.
 5. Complete screenshot comparison against both supplied PDFs at desktop, tablet and mobile sizes.
