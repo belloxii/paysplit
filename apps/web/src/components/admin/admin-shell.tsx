@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { LogOut, UserRound, ShieldCheck } from "lucide-react";
 import { Brand } from "../ui/brand";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
-import { ApiError, getAdminOverview, getProfile } from "../../lib/api";
+import { ApiError, getAdminAccess, getProfile } from "../../lib/api";
 
 type AccessState = "checking" | "allowed" | "denied";
 
@@ -19,12 +19,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!getAccessToken()) {
-      router.replace("/login?next=" + encodeURIComponent(pathname));
+      router.replace("/login");
       return;
     }
     let active = true;
     setAccessState("checking");
-    Promise.all([getProfile(), getAdminOverview()])
+    Promise.all([getProfile(), getAdminAccess()])
       .then(([profile]) => {
         if (!active) return;
         setFullName(profile.fullName?.trim() || "Administrator");
@@ -44,7 +44,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         setAccessState("denied");
       });
     return () => { active = false; };
-  }, [pathname, router]);
+  }, [router]);
 
   function signOut() {
     clearAccessToken();
