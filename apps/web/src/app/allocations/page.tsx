@@ -30,6 +30,7 @@ export default function AllocationsPage() {
   const [value, setValue] = useState("");
   const [priority, setPriority] = useState("10");
   const [ruleFilter, setRuleFilter] = useState<"ALL" | "ACTIVE" | "PAUSED">("ALL");
+  const [ruleSearch, setRuleSearch] = useState("");
   const [destinationType, setDestinationType] = useState<"WALLET" | "BENEFICIARY">("WALLET");
   const [beneficiaryId, setBeneficiaryId] = useState("");
   const [walletId, setWalletId] = useState("");
@@ -157,6 +158,14 @@ export default function AllocationsPage() {
     finally { setManualBusy(false); }
   }
 
+  const visibleRules = rules.filter(rule => {
+    const matchesStatus = ruleFilter === "ALL" || rule.enabled === (ruleFilter === "ACTIVE");
+    const destinationName = rule.destinationType === "BENEFICIARY"
+      ? beneficiaries.find(item => item.id === rule.destinationReference)?.accountName ?? "Beneficiary"
+      : savingsWallets.find(item => item.id === rule.destinationReference)?.name ?? "Savings wallet";
+    const haystack = [rule.name, destinationName, rule.type, rule.destinationType].join(" ").toLowerCase();
+    return matchesStatus && haystack.includes(ruleSearch.trim().toLowerCase());
+  });
   function edit(rule: AllocationRule) {
     setEditingId(rule.id); setName(rule.name); setType(rule.type);
     setValue(String(rule.value / 100)); setPriority(String(rule.priority));
