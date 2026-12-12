@@ -8,7 +8,7 @@ import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 import {
   AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, ApiError,
-  getAdminOverview, getAdminUsers, getAdminUser,
+  getAdminOverview, getAdminUsers, getAdminUser, createAdminSalaryPayIn,
 } from "../../lib/api";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", {
@@ -29,6 +29,8 @@ export default function AdminPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [error, setError] = useState("");
   const [forbidden, setForbidden] = useState(false);
+  const [payInAmount, setPayInAmount] = useState("");
+  const [payInLoading, setPayInLoading] = useState(false);
 
   async function load(nextQuery = appliedQuery, nextPage = page) {
     setLoading(true); setError(""); setForbidden(false);
@@ -72,9 +74,36 @@ export default function AdminPage() {
     } finally { setDetailLoading(false); }
   }
 
+
+  function amountToMinor(value: string): number | null {
+    if (!/^\\d+(?:\\.\\d{1,2})?$/.test(value.trim())) return null;
+    const [whole, fraction = ""] = value.trim().split(".");
+    const amount = Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
+    return Number.isSafeInteger(amount) && amount >= 100 ? amount : null;
+  }
+
+  async function startSalaryPayIn() {
+    if (!selected) return;
+    const amountMinor = amountToMinor(payInAmount);
+    if (amountMinor === null) {
+      setError("Enter a valid salary test amount of at least ₦1.00.");
+      return;
+    }
+    setPayInLoading(true);
+    setError("");
+    try {
+      const checkout = await createAdminSalaryPayIn(selected.user.id, amountMinor, crypto.randomUUID());
+      if (!checkout.checkoutUrl) throw new Error("Flutterwave did not return a checkout URL.");
+      window.location.assign(checkout.checkoutUrl);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to start the salary test pay-in.");
+      setPayInLoading(false);
+    }
+  }
+
   return <WorkspaceShell>
-    <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Admin console" description="Platform-level visibility into onboarding, verified collections and payout operations." action={<div className="actions"><Link className="secondary" href="/admin/kyc">KYC review queue</Link><button className="secondary" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button></div>}/>
-    {forbidden ? <section className="card" role="alert"><div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div><p className="hint">Your account does not have the ADMIN role. Ask an authorised operator to provision access through the secured database procedure. Public registration cannot grant administrator privileges.</p><p className="hint">This console is read-only; it cannot approve KYC, adjust balances or initiate transfers.</p></section> :
+    <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Admin console" description="Platform-level visibility into onboarding, verified collections and payout operations." action={<div className="actions"><Link className="secondary" href="/admin/kyc">KYC review queue</Link><Link className="secondary" href="/admin/salary-payins">Salary test runs</Link><Link className="secondary" href="/admin/payments">Payment operations</Link><button className="secondary" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button></div>}/>
+    {forbidden ? <section className="card" role="alert"><div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div><p className="hint">Your account does not have the ADMIN role. Ask an authorised operator to provision access through the secured database procedure. Public registration cannot grant administrator privileges.</p><p className="hint">KYC decisions and payment reconciliation use dedicated audited workflows. Salary pay-ins are sandbox-only and require an eligible user.</p></section> :
     <>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="stats">
@@ -91,12 +120,13 @@ export default function AdminPage() {
           <button className="primary" type="submit">Search</button>
         </form>
         {loading ? <p className="hint">Loading platform data…</p> : users?.content.length ? <div className="tablewrap"><table>
-          <thead><tr><th>User</th><th>Registered</th><th>KYC</th><th>Temporary funding account</th><th> </th></tr></thead>
+          <thead><tr><th>User</th><th>Registered</th><th>KYC</th><th>Salary account</th><th>Salary test eligibility</th><th> </th></tr></thead>
           <tbody>{users.content.map(user=><tr key={user.id}>
             <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
             <td>{date(user.createdAt)}</td>
             <td><span className="badge pending">{user.kycStatus.replace(/_/g," ")}</span></td>
-            <td>{user.temporaryFundingAccountRecordExists ? "Record exists" : "No record"}</td>
+            <td>{user.salaryAccountBankName ? user.salaryAccountBankName + " · " + user.salaryAccountMaskedNumber : user.temporaryFundingAccountRecordExists ? "Account record" : "No account"}</td>
+            <td><span className={user.eligibleForAdminPayIn ? "badge success" : "badge pending"}>{user.eligibleForAdminPayIn ? "Eligible" : user.eligibilityReason}</span></td>
             <td><button className="secondary" onClick={()=>void openUser(user)}>Inspect</button></td>
           </tr>)}</tbody>
         </table></div> : <div className="empty">No users match this search.</div>}
@@ -111,17 +141,34 @@ export default function AdminPage() {
         <div className="sectiontitle"><div><h3>{selected.user.fullName}</h3><p className="hint">{selected.user.email} · {selected.user.id}</p></div><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
         <div className="stats" style={{marginTop:14}}>
           <div><small className="hint">KYC status</small><b>{selected.user.kycStatus.replace(/_/g," ")}</b></div>
-          <div><small className="hint">Temporary funding account record</small><b>{selected.user.temporaryFundingAccountRecordExists?"Record exists":"No record"}</b></div>
+          <div><small className="hint">Salary test eligibility</small><b>{selected.user.eligibleForAdminPayIn ? "Eligible" : selected.user.eligibilityReason}</b></div>
           <div><small className="hint">Registered</small><b>{date(selected.user.createdAt)}</b></div>
         </div>
+        <h4 style={{marginTop:22}}>Salary collection account</h4>
+        {selected.salaryAccount ? <p className="hint">{selected.salaryAccount.bankName} · {selected.salaryAccount.maskedAccountNumber} · {selected.salaryAccount.status}</p> : <p className="hint">No static salary collection account is provisioned.</p>}
+        {selected.kycReview && <p className="hint">Verification reference: {selected.kycReview.referenceId} · {selected.kycReview.status}{selected.kycReview.reviewedAt ? " · Reviewed " + date(selected.kycReview.reviewedAt) : ""}{selected.kycReview.reviewReason ? " · " + selected.kycReview.reviewReason : ""}</p>}
+        <h4 style={{marginTop:22}}>Active split rules</h4>
+        {selected.rules.length ? <div className="tablewrap"><table><thead><tr><th>Rule</th><th>Destination</th><th>Method</th><th>Priority</th><th>Status</th></tr></thead><tbody>{selected.rules.map(rule=><tr key={rule.id}><td>{rule.name}</td><td>{rule.destinationType} {rule.destinationReference ?? ""}</td><td>{rule.type === "FIXED" ? money(rule.value) : (rule.value/100).toFixed(2) + "%"}</td><td>{rule.priority}</td><td>{rule.enabled ? "Active" : "Paused"}</td></tr>)}</tbody></table></div>:<p className="hint">No split rules configured.</p>}
+        {selected.user.eligibleForAdminPayIn && <section className="card" style={{marginTop:18}}>
+          <h4>Initiate sandbox salary pay-in</h4>
+          <p className="hint">This creates a Flutterwave test checkout for the selected user's salary account. The confirmed provider event will use the same split processing path and will be labelled as an administrator test payment.</p>
+          <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
+          <input id="admin-salary-amount" inputMode="decimal" value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00" style={{display:"block",width:"100%",marginTop:8}}/>
+          <button className="primary" style={{marginTop:12}} disabled={payInLoading||!payInAmount.trim()} onClick={()=>void startSalaryPayIn()}>{payInLoading ? "Preparing checkout…" : "Continue to Flutterwave test checkout"}</button>
+        </section>}
         <h4 style={{marginTop:22}}>Wallet balances</h4>
         {selected.wallets.length ? <div className="tablewrap"><table><thead><tr><th>Wallet</th><th>Type</th><th>Balance</th></tr></thead><tbody>{selected.wallets.map(w=><tr key={w.id}><td>{w.name}</td><td>{w.type}</td><td>{money(w.balanceMinor)}</td></tr>)}</tbody></table></div>:<p className="hint">No wallets found.</p>}
         <h4 style={{marginTop:22}}>Recent deposits</h4>
         {selected.recentDeposits.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Source</th><th>Amount</th><th>Status</th></tr></thead><tbody>{selected.recentDeposits.map(d=><tr key={d.id}><td>{date(d.receivedAt)}</td><td>{d.source}</td><td>{money(d.amountMinor)}</td><td>{d.status}</td></tr>)}</tbody></table></div>:<p className="hint">No deposit records found.</p>}
+
+        <h4 style={{marginTop:22}}>Beneficiaries</h4>
+        {selected.beneficiaries.length ? <div className="tablewrap"><table><thead><tr><th>Account name</th><th>Bank</th><th>Account number</th></tr></thead><tbody>{selected.beneficiaries.map(item=><tr key={item.id}><td>{item.accountName}</td><td>{item.bankName}</td><td>{item.maskedAccountNumber}</td></tr>)}</tbody></table></div>:<p className="hint">No beneficiaries saved.</p>}
+        <h4 style={{marginTop:22}}>Recent split executions</h4>
+        {selected.splitRuns.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Salary</th><th>Allocated</th><th>Remaining</th><th>Status</th></tr></thead><tbody>{selected.splitRuns.map(run=><tr key={run.depositId}><td>{date(run.createdAt)}</td><td>{money(run.salaryAmountMinor)}</td><td>{money(run.allocatedMinor)}</td><td>{money(run.remainingMinor)}</td><td>{run.status}</td></tr>)}</tbody></table></div>:<p className="hint">No split execution history found.</p>}
         <h4 style={{marginTop:22}}>Recent transfers</h4>
         {selected.recentTransfers.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody>{selected.recentTransfers.map(t=><tr key={t.id}><td>{date(t.createdAt)}</td><td>{t.reference}</td><td>{money(t.amountMinor)}</td><td>{t.status}</td></tr>)}</tbody></table></div>:<p className="hint">No transfer records found.</p>}
       </section>}
-      <p className="hint" style={{marginTop:16}}>Operational safety: this view is read-only. KYC decisions, provider reconciliation, refunds and money movement remain in their dedicated verified workflows.</p>
+      <p className="hint" style={{marginTop:16}}>Operational safety: salary pay-ins are sandbox-only, require approved KYC and an active salary account, and are audited. Manual KYC decisions and payment reconciliation remain in their dedicated workflows.</p>
     </>}
   </WorkspaceShell>;
 }
