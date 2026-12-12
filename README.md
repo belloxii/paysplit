@@ -27,12 +27,14 @@ The written Talent Nation role brief and project requirements take priority over
 - Wallet-backed bank payouts, idempotent transfer references, provider verification, failure refunds and reconciliation support.
 - In-app notifications and configurable SMTP email delivery for account actions and enabled notification preferences.
 - API-backed dashboard, analytics, onboarding, collection account, salary, wallet, beneficiary, allocation, transaction, notification and settings screens.
+- Role-restricted administrator workspace with user eligibility, masked user detail, manual KYC decisions, sandbox-only salary test pay-ins, split-run breakdowns and payment reconciliation.
 - CSV wallet statements with caller-selected date ranges (up to 366 days), plus printable deposit receipts.
 
 ## Important safety boundaries
 
 - A salary is funded by transfer into the user's PaySplit collection account. PaySplit does not debit an external salary bank account.
 - Simulated deposits appear in history but never credit a wallet.
+- Administrator salary test pay-ins require a Flutterwave test secret key, are stored separately from live customer salary receipts, and do not advance the customer salary schedule.
 - A browser redirect or widget callback is not proof of payment or KYC approval.
 - Flutterwave transactions are verified server-to-server before deposits are recorded.
 - Dojah KYC is approved only after its signed webhook and returned verification checks pass.
