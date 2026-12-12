@@ -624,7 +624,7 @@ export interface AdminUserDetail {
   wallets: Array<{ id: string; name: string; type: string; currency: string; balanceMinor: number }>;
   beneficiaries: Array<{ id: string; accountName: string; bankName: string; maskedAccountNumber: string; createdAt: string }>;
   rules: Array<{ id: string; name: string; type: string; value: number; currency: string; priority: number; enabled: boolean; destinationType: string; destinationReference: string | null }>;
-  splitRuns: Array<{ depositId: string; salaryAmountMinor: number; allocatedMinor: number; remainingMinor: number; status: string; createdAt: string; allocations: Array<{ ruleId: string | null; destinationName: string; destinationType: string; amountMinor: number; currency: string; status: string; transferId: string | null }> }>;
+  splitRuns: Array<{ depositId: string; salaryAmountMinor: number; allocatedMinor: number; remainingMinor: number; status: string; createdAt: string; allocations: Array<{ ruleId: string | null; destinationName: string; destinationType: string; amountMinor: number; currency: string; status: string; transferId: string | null }>; skippedRules: Array<{ ruleId: string; name: string; requestedAmountMinor: number; reason: string }> }>;
 }
 export function getAdminOverview() {
   return request<AdminOverview>("/admin/overview");
@@ -684,6 +684,7 @@ export interface AdminSalaryPayIn {
   totalAllocatedMinor: number;
   remainingMinor: number;
   allocations: Array<{ ruleId: string | null; destinationName: string; destinationType: string; amountMinor: number; currency: string; status: string; transferId: string | null }>;
+  skippedRules: Array<{ ruleId: string; name: string; requestedAmountMinor: number; reason: string }>;
 }
 export interface AdminSalaryPayInPage {
   content: AdminSalaryPayIn[];
@@ -727,6 +728,7 @@ export interface AdminPaymentOperation {
   linkedDepositId: string | null;
   linkedDepositAmountMinor: number | null;
   linkedDepositStatus: string | null;
+  adminInitiatedBy: string | null;
 }
 export interface AdminPaymentPage {
   content: AdminPaymentOperation[];
