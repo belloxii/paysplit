@@ -154,11 +154,12 @@ export default function AdminPage() {
           <div><small className="hint">Registered</small><b>{date(selected.user.createdAt)}</b></div>
         </div>
         <div className="transaction-tabs admin-detail-tabs" role="tablist" aria-label="User details">
-          {[
-            ["OVERVIEW","Overview"],["PROFILE","Profile & verification"],["TRANSACTIONS","Transactions"],
-            ["SPLIT_RULES","Split rules"],["WALLETS","Wallets"],["BENEFICIARIES","Beneficiaries"],
-          ].map(([value,label])=><button key={value} type="button" role="tab" aria-selected={detailTab===value}
-            className={detailTab===value ? "active" : ""} onClick={()=>setDetailTab(value)}>{label}</button>)}
+          {([
+            {value:"OVERVIEW",label:"Overview"},{value:"PROFILE",label:"Profile & verification"},
+            {value:"TRANSACTIONS",label:"Transactions"},{value:"SPLIT_RULES",label:"Split rules"},
+            {value:"WALLETS",label:"Wallets"},{value:"BENEFICIARIES",label:"Beneficiaries"},
+          ] as const).map(tab=><button key={tab.value} type="button" role="tab" aria-selected={detailTab===tab.value}
+            className={detailTab===tab.value ? "active" : ""} onClick={()=>setDetailTab(tab.value)}>{tab.label}</button>)}
         </div>
         {detailTab === "OVERVIEW" && <>
           <h4 style={{marginTop:18}}>Salary collection account</h4>
