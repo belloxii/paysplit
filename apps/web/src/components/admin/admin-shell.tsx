@@ -39,8 +39,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <Link className="brand" href="/admin" aria-label="PaySplit admin overview"><Brand size="md"/></Link>
         <nav className="admin-nav" aria-label="Admin navigation">
           <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined} className={pathname === "/admin" ? "active" : ""}>Overview</Link>
-          <Link href="/admin#users" aria-current={pathname === "/admin" && typeof window !== "undefined" && window.location.hash === "#users" ? "page" : undefined} className={pathname === "/admin" ? "active" : ""}>Manage Users</Link>
-          <Link href="/settings" aria-current={pathname === "/settings" ? "page" : undefined} className={pathname === "/settings" ? "active" : ""}>Settings</Link>
+          <Link href="/admin#users" aria-current={pathname === "/admin" ? "page" : undefined} className={pathname === "/admin" ? "active" : ""}>Manage Users</Link>
+          <Link href="/admin/settings" aria-current={pathname === "/admin/settings" ? "page" : undefined} className={pathname === "/admin/settings" ? "active" : ""}>Settings</Link>
         </nav>
         <div className="admin-header-actions">
           <span className="admin-profile"><UserRound size={16}/>{fullName}</span>
