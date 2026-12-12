@@ -30,7 +30,7 @@ function HeroVisual() {
       <div className="device-glow" />
       <div className="device-screen">
         <div className="device-topbar">
-          <div className="device-logo"><i />Paysplit</div>
+          <div className="device-logo"><Brand size="sm" /></div>
           <div className="device-tabs"><span>Dashboard</span><span>Transactions</span><span>My Vaults</span><span>Split Rules</span></div>
           <div className="device-tools"><Search /><Bell /><span className="device-avatar">P</span></div>
         </div>
@@ -88,7 +88,7 @@ export default function Home() {
         </div>
         <div className="landing-card-stage" aria-label="Illustration of three overlapping PaySplit virtual payment cards">
           <div className="landing-card landing-card-back landing-card-back-blue">
-            <span className="landing-card-brand"><i/>PaySplit</span>
+            <Brand size="sm" tone="inverse" className="landing-card-brand" />
             <span className="landing-card-contactless">)))</span>
           </div>
           <div className="landing-card landing-card-back landing-card-back-dark">
@@ -96,7 +96,7 @@ export default function Home() {
           </div>
           <div className="landing-card landing-card-front">
             <div className="landing-card-top">
-              <span className="landing-card-brand"><i/>PaySplit</span>
+              <Brand size="sm" className="landing-card-brand" />
               <span className="landing-card-contactless">)))</span>
             </div>
             <div className="landing-card-chip"><i/><i/><i/><i/></div>
