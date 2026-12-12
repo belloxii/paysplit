@@ -745,9 +745,12 @@ export interface AdminPaymentReconciliation {
   initiatedIntents: number;
   failedIntents: number;
 }
-export function getAdminPayments(status = "", page = 0, size = 20) {
+export function getAdminPayments(status = "", page = 0, size = 20, query = "", from = "", to = "") {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
   if (status) params.set("status", status);
+  if (query.trim()) params.set("query", query.trim());
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
   return request<AdminPaymentPage>(`/admin/payments?${params.toString()}`);
 }
 export function getAdminPaymentReconciliation() {
