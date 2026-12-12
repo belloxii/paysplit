@@ -25,6 +25,7 @@ export default function KycPage() {
   const [session, setSession] = useState<KycSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [verificationStarted, setVerificationStarted] = useState(false);
   const [error, setError] = useState("");
   const [widgetMessage, setWidgetMessage] = useState("");
 
@@ -38,8 +39,6 @@ export default function KycPage() {
         // Do not create a provider session until the user explicitly starts verification.
         setSession(null);
       } else if (cause instanceof ApiError && cause.status === 401) {
-        // A protected API response does not prove the whole browser session should be
-        // destroyed. Keep the token so the user can inspect/retry without being bounced.
         setError("Your verification status could not be loaded because the API rejected this request (401). You have not been signed out. Please retry, and contact support if the problem continues.");
       } else {
         setError(cause instanceof Error ? cause.message : "Unable to load your verification status.");
@@ -72,8 +71,13 @@ export default function KycPage() {
 
   const onWidgetResponse = useCallback((event: string) => {
     if (event === "success") setWidgetMessage("The verification flow was submitted. Waiting for Dojah’s signed server notification.");
-    else if (event === "error") setWidgetMessage("The verification widget reported an error. You can retry the flow.");
-    else if (event === "close") setWidgetMessage("The verification window was closed. Your server-side status remains unchanged until Dojah confirms an outcome.");
+    else if (event === "error") {
+      setWidgetMessage("The verification widget reported an error. You can retry the flow.");
+      setVerificationStarted(false);
+    } else if (event === "close") {
+      setWidgetMessage("The verification window was closed. Your server-side status remains unchanged until Dojah confirms an outcome.");
+      setVerificationStarted(false);
+    }
   }, []);
 
   async function startVerification(newAttempt = false) {
@@ -81,8 +85,13 @@ export default function KycPage() {
     setError("");
     setWidgetMessage("");
     try {
-      if (!newAttempt && session) return;
-      setSession(await startKycSession());
+      if (session && !newAttempt) {
+        setVerificationStarted(true);
+        return;
+      }
+      const nextSession = await startKycSession();
+      setSession(nextSession);
+      setVerificationStarted(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Dojah verification could not be started.");
     } finally {
@@ -91,6 +100,7 @@ export default function KycPage() {
   }
 
   const approved = session?.status === "APPROVED";
+  const activeSession = Boolean(session && !terminal(session.status));
   const steps = [
     { title: "Profile Basics", description: "Your basic account profile is ready.", icon: CheckCircle2, done: true, active: false },
     { title: "Identity Verification", description: "Verify your identity using the provider’s secure BVN/NIN flow.", icon: IdCard, done: approved, active: Boolean(session && !approved) },
@@ -121,14 +131,19 @@ export default function KycPage() {
             <button className="secondary" disabled={busy} onClick={() => void loadExistingSession()}>Retry status check</button>
           </> : !session ? <>
             <div className="empty"><ShieldCheck size={24}/><div><b>Identity verification has not been started</b><p>You can complete this step now or skip it and return later. Beneficiary creation and payouts remain restricted until verification is approved.</p></div></div>
-            <button className="primary" disabled={busy} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Start identity verification"} <ArrowRight size={16}/></button>
+            <button className="primary" disabled={busy} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Start verification"} <ArrowRight size={16}/></button>
+          </> : approved ? <>
+            <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Verified</h2><p>Your verification was approved by the server after processing Dojah’s signed webhook.</p></div>
           </> : terminal(session.status) ? <>
-            <div className={approved ? "kyc-result approved" : "kyc-result"}>{approved ? <CheckCircle2 size={28}/> : <ShieldCheck size={28}/>}<h2>{statusText[session.status]}</h2><p>{approved ? "Your verification was approved by the server after processing Dojah’s signed webhook." : session.status === "NEEDS_REVIEW" ? "The flow completed, but one or more checks need manual review." : "This verification attempt did not complete successfully. You can start a new attempt."}</p></div>
-            {session.status !== "APPROVED" && <button className="secondary" disabled={busy} onClick={() => void startVerification(true)}>{busy ? "Preparing…" : "Start another verification"}</button>}
-          </> : <>
-            <p className="hint">Complete the provider instructions below. Closing the widget does not approve or reject your account.</p>
+            <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>{session.status === "NEEDS_REVIEW" ? "The flow completed, but one or more checks need manual review." : "This verification attempt did not complete successfully. You can start a new attempt."}</p></div>
+            <button className="secondary" disabled={busy} onClick={() => void startVerification(true)}>{busy ? "Preparing…" : "Start verification again"}</button>
+          </> : verificationStarted ? <>
+            <p className="hint">Complete the provider instructions. Closing the widget does not approve or reject your account.</p>
             <div className="dojah-widget-frame"><DojahWidget appId={session.appId} publicKey={session.publicKey} widgetId={session.widgetId} referenceId={session.referenceId} onResponse={onWidgetResponse}/></div>
             <p className="hint">Verification reference: {session.referenceId}</p>
+          </> : <>
+            <div className="empty"><ShieldCheck size={24}/><div><b>Your verification session is ready</b><p>Start the secure Dojah flow when you are ready. Your existing session will be resumed.</p></div></div>
+            <button className="primary" disabled={busy} onClick={() => void startVerification()}>{busy ? "Preparing…" : "Start verification"} <ArrowRight size={16}/></button>
           </>}
           {widgetMessage && <p className="feedback success-feedback" role="status">{widgetMessage}</p>}
         </section>
