@@ -14,6 +14,7 @@ import {
 const money = (minor: number) => new Intl.NumberFormat("en-NG", {
   style: "currency", currency: "NGN", maximumFractionDigits: 2,
 }).format(minor / 100);
+const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Failed" : "Unavailable";
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
   dateStyle: "medium", timeStyle: "short",
 }).format(new Date(value));
@@ -179,6 +180,10 @@ export default function AdminPage() {
           {selected.kycReview ? <div className="card" style={{marginTop:12}}>
             <p><b>Verification reference:</b> {selected.kycReview.referenceId}</p>
             <p><b>Status:</b> {selected.kycReview.status}</p>
+            <p><b>Provider status:</b> {selected.kycReview.providerStatus ?? "Unavailable"}</p>
+            <p><b>AML screening:</b> {checkLabel(selected.kycReview.amlStatus)}</p>
+            <p><b>Identity checks:</b> {checkLabel(selected.kycReview.identityChecksPassed)}</p>
+            <p><b>Liveness:</b> {checkLabel(selected.kycReview.livenessPassed)}</p>
             <p><b>Completed:</b> {selected.kycReview.completedAt ? date(selected.kycReview.completedAt) : "—"}</p>
             <p><b>Reviewed:</b> {selected.kycReview.reviewedAt ? date(selected.kycReview.reviewedAt) : "Not manually reviewed"}</p>
             {selected.kycReview.reviewReason && <p><b>Review reason:</b> {selected.kycReview.reviewReason}</p>}
