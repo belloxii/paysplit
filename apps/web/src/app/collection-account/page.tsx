@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Copy, Landmark, ShieldCheck } from "lucide-react";
@@ -48,8 +48,7 @@ export default function CollectionAccountPage() {
     return () => { active = false; };
   }, [router]);
 
-  async function provision(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function provision() {
     setError(""); setNotice("");
     if (!verified) { setError("Complete identity verification before creating a permanent collection account."); return; }
     setBusy(true);
@@ -89,7 +88,7 @@ export default function CollectionAccountPage() {
           ) : (
             <div className="rule-form" style={{ gridTemplateColumns: "1fr" }}>
               <p className="hint">Your NIN was captured securely during identity verification. You do not need to enter it again.</p>
-              <button className="primary" type="button" disabled={busy} onClick={() => void provision({ preventDefault() {} } as FormEvent<HTMLFormElement>)}>{busy ? "Creating account…" : "Generate Account"} <ArrowRight size={16}/></button>
+              <button className="primary" type="button" disabled={busy} onClick={() => void provision()}>{busy ? "Creating account…" : "Generate Account"} <ArrowRight size={16}/></button>
             </div>         )}
         </section>
       )}
