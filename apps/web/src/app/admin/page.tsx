@@ -23,6 +23,7 @@ export default function AdminPage() {
   const [users, setUsers] = useState<AdminUserPage | null>(null);
   const [recentPayments, setRecentPayments] = useState<AdminPaymentOperation[]>([]);
   const [selected, setSelected] = useState<AdminUserDetail | null>(null);
+  const [detailTab, setDetailTab] = useState("OVERVIEW");
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -67,7 +68,8 @@ export default function AdminPage() {
   }
 
   async function openUser(user: AdminUserSummary) {
-    setSelected(null); setDetailLoading(true); setError("");
+    setSelected(null);
+    setDetailTab("OVERVIEW"); setDetailLoading(true); setError("");
     try { setSelected(await getAdminUser(user.id)); }
     catch (reason) {
       if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
@@ -151,29 +153,62 @@ export default function AdminPage() {
           <div><small className="hint">Salary test eligibility</small><b>{selected.user.eligibleForAdminPayIn ? "Eligible" : selected.user.eligibilityReason}</b></div>
           <div><small className="hint">Registered</small><b>{date(selected.user.createdAt)}</b></div>
         </div>
-        <h4 style={{marginTop:22}}>Salary collection account</h4>
-        {selected.salaryAccount ? <p className="hint">{selected.salaryAccount.bankName} · {selected.salaryAccount.maskedAccountNumber} · {selected.salaryAccount.status}</p> : <p className="hint">No static salary collection account is provisioned.</p>}
-        {selected.kycReview && <p className="hint">Verification reference: {selected.kycReview.referenceId} · {selected.kycReview.status}{selected.kycReview.reviewedAt ? " · Reviewed " + date(selected.kycReview.reviewedAt) : ""}{selected.kycReview.reviewReason ? " · " + selected.kycReview.reviewReason : ""}</p>}
-        <h4 style={{marginTop:22}}>Active split rules</h4>
-        {selected.rules.length ? <div className="tablewrap"><table><thead><tr><th>Rule</th><th>Destination</th><th>Method</th><th>Priority</th><th>Status</th></tr></thead><tbody>{selected.rules.map(rule=><tr key={rule.id}><td>{rule.name}</td><td>{rule.destinationType} {rule.destinationReference ?? ""}</td><td>{rule.type === "FIXED" ? money(rule.value) : (rule.value/100).toFixed(2) + "%"}</td><td>{rule.priority}</td><td>{rule.enabled ? "Active" : "Paused"}</td></tr>)}</tbody></table></div>:<p className="hint">No split rules configured.</p>}
-        {selected.user.eligibleForAdminPayIn && <section className="card" style={{marginTop:18}}>
-          <h4>Initiate sandbox salary pay-in</h4>
-          <p className="hint">This creates a Flutterwave test checkout for the selected user&apos;s salary account. The confirmed provider event will use the same split processing path and will be labelled as an administrator test payment.</p>
-          <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
-          <input id="admin-salary-amount" inputMode="decimal" value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00" style={{display:"block",width:"100%",marginTop:8}}/>
-          <button className="primary" style={{marginTop:12}} disabled={payInLoading||!payInAmount.trim()} onClick={()=>void startSalaryPayIn()}>{payInLoading ? "Preparing checkout…" : "Continue to Flutterwave test checkout"}</button>
-        </section>}
-        <h4 style={{marginTop:22}}>Wallet balances</h4>
-        {selected.wallets.length ? <div className="tablewrap"><table><thead><tr><th>Wallet</th><th>Type</th><th>Balance</th></tr></thead><tbody>{selected.wallets.map(w=><tr key={w.id}><td>{w.name}</td><td>{w.type}</td><td>{money(w.balanceMinor)}</td></tr>)}</tbody></table></div>:<p className="hint">No wallets found.</p>}
-        <h4 style={{marginTop:22}}>Recent deposits</h4>
-        {selected.recentDeposits.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Source</th><th>Amount</th><th>Status</th></tr></thead><tbody>{selected.recentDeposits.map(d=><tr key={d.id}><td>{date(d.receivedAt)}</td><td>{d.source}</td><td>{money(d.amountMinor)}</td><td>{d.status}</td></tr>)}</tbody></table></div>:<p className="hint">No deposit records found.</p>}
-
-        <h4 style={{marginTop:22}}>Beneficiaries</h4>
-        {selected.beneficiaries.length ? <div className="tablewrap"><table><thead><tr><th>Account name</th><th>Bank</th><th>Account number</th></tr></thead><tbody>{selected.beneficiaries.map(item=><tr key={item.id}><td>{item.accountName}</td><td>{item.bankName}</td><td>{item.maskedAccountNumber}</td></tr>)}</tbody></table></div>:<p className="hint">No beneficiaries saved.</p>}
-        <h4 style={{marginTop:22}}>Recent split executions</h4>
-        {selected.splitRuns.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Salary</th><th>Allocated</th><th>Remaining</th><th>Status</th></tr></thead><tbody>{selected.splitRuns.map(run=><tr key={run.depositId}><td>{date(run.createdAt)}</td><td>{money(run.salaryAmountMinor)}</td><td>{money(run.allocatedMinor)}</td><td>{money(run.remainingMinor)}</td><td>{run.status}</td></tr>)}</tbody></table></div>:<p className="hint">No split execution history found.</p>}
-        <h4 style={{marginTop:22}}>Recent transfers</h4>
-        {selected.recentTransfers.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody>{selected.recentTransfers.map(t=><tr key={t.id}><td>{date(t.createdAt)}</td><td>{t.reference}</td><td>{money(t.amountMinor)}</td><td>{t.status}</td></tr>)}</tbody></table></div>:<p className="hint">No transfer records found.</p>}
+        <div className="transaction-tabs admin-detail-tabs" role="tablist" aria-label="User details">
+          {[
+            ["OVERVIEW","Overview"],["PROFILE","Profile & verification"],["TRANSACTIONS","Transactions"],
+            ["SPLIT_RULES","Split rules"],["WALLETS","Wallets"],["BENEFICIARIES","Beneficiaries"],
+          ].map(([value,label])=><button key={value} type="button" role="tab" aria-selected={detailTab===value}
+            className={detailTab===value ? "active" : ""} onClick={()=>setDetailTab(value)}>{label}</button>)}
+        </div>
+        {detailTab === "OVERVIEW" && <>
+          <h4 style={{marginTop:18}}>Salary collection account</h4>
+          {selected.salaryAccount ? <p className="hint">{selected.salaryAccount.bankName} · {selected.salaryAccount.maskedAccountNumber} · {selected.salaryAccount.status}</p> : <p className="hint">No static salary collection account is provisioned.</p>}
+          {selected.user.eligibleForAdminPayIn && <section className="card" style={{marginTop:18}}>
+            <h4>Initiate sandbox salary pay-in</h4>
+            <p className="hint">This creates a Flutterwave test checkout for the selected user. The confirmed provider event uses the normal split processing path and is recorded separately from customer salary receipts.</p>
+            <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
+            <input id="admin-salary-amount" inputMode="decimal" value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00" style={{display:"block",width:"100%",marginTop:8}}/>
+            <button className="primary" style={{marginTop:12}} disabled={payInLoading||!payInAmount.trim()} onClick={()=>void startSalaryPayIn()}>{payInLoading ? "Preparing checkout…" : "Continue to Flutterwave test checkout"}</button>
+          </section>}
+          {!selected.user.eligibleForAdminPayIn && <p className="hint" style={{marginTop:14}}>Salary test pay-in unavailable: {selected.user.eligibilityReason}.</p>}
+        </>}
+        {detailTab === "PROFILE" && <>
+          <h4 style={{marginTop:18}}>Profile and verification</h4>
+          <p className="hint">Account ID: {selected.user.id} · Email: {selected.user.email}</p>
+          {selected.kycReview ? <div className="card" style={{marginTop:12}}>
+            <p><b>Verification reference:</b> {selected.kycReview.referenceId}</p>
+            <p><b>Status:</b> {selected.kycReview.status}</p>
+            <p><b>Completed:</b> {selected.kycReview.completedAt ? date(selected.kycReview.completedAt) : "—"}</p>
+            <p><b>Reviewed:</b> {selected.kycReview.reviewedAt ? date(selected.kycReview.reviewedAt) : "Not manually reviewed"}</p>
+            {selected.kycReview.reviewReason && <p><b>Review reason:</b> {selected.kycReview.reviewReason}</p>}
+          </div> : <p className="hint">No KYC session has been created.</p>}
+          <p className="hint" style={{marginTop:12}}>Identity numbers, selfie images and provider document URLs are intentionally not exposed in this workspace.</p>
+        </>}
+        {detailTab === "TRANSACTIONS" && <>
+          <h4 style={{marginTop:18}}>Recent salary deposits</h4>
+          {selected.recentDeposits.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Source</th><th>Amount</th><th>Status</th></tr></thead><tbody>{selected.recentDeposits.map(d=><tr key={d.id}><td>{date(d.receivedAt)}</td><td>{d.source}</td><td>{money(d.amountMinor)}</td><td>{d.status}</td></tr>)}</tbody></table></div>:<p className="hint">No deposit records found.</p>}
+          <h4 style={{marginTop:22}}>Recent transfers</h4>
+          {selected.recentTransfers.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody>{selected.recentTransfers.map(t=><tr key={t.id}><td>{date(t.createdAt)}</td><td>{t.reference}</td><td>{money(t.amountMinor)}</td><td>{t.status}</td></tr>)}</tbody></table></div>:<p className="hint">No transfer records found.</p>}
+        </>}
+        {detailTab === "SPLIT_RULES" && <>
+          <h4 style={{marginTop:18}}>Active split rules</h4>
+          {selected.rules.length ? <div className="tablewrap"><table><thead><tr><th>Rule</th><th>Destination</th><th>Method</th><th>Priority</th><th>Status</th></tr></thead><tbody>{selected.rules.map(rule=><tr key={rule.id}><td>{rule.name}</td><td>{rule.destinationType} {rule.destinationReference ?? ""}</td><td>{rule.type === "FIXED" ? money(rule.value) : (rule.value/100).toFixed(2) + "%"}</td><td>{rule.priority}</td><td>{rule.enabled ? "Active" : "Paused"}</td></tr>)}</tbody></table></div>:<p className="hint">No split rules configured.</p>}
+          <h4 style={{marginTop:22}}>Recent split executions</h4>
+          {selected.splitRuns.length ? selected.splitRuns.map(run=><div className="card" key={run.depositId} style={{marginTop:10}}>
+            <div className="sectiontitle"><b>{date(run.createdAt)} · {run.status}</b><span>{money(run.salaryAmountMinor)} salary</span></div>
+            <p className="hint">Allocated {money(run.allocatedMinor)} · Remaining {money(run.remainingMinor)}</p>
+            {run.allocations.length ? <div className="tablewrap"><table><thead><tr><th>Destination</th><th>Amount</th><th>Status</th></tr></thead><tbody>{run.allocations.map((entry,index)=><tr key={entry.ruleId ?? index}><td>{entry.destinationName}</td><td>{money(entry.amountMinor)}</td><td>{entry.status}</td></tr>)}</tbody></table></div>:<p className="hint">No allocation entries.</p>}
+            {run.skippedRules.map((item,index)=><p className="hint" key={item.ruleId || index}>Skipped {item.name}: {item.reason} (requested {money(item.requestedAmountMinor)}).</p>)}
+          </div>):<p className="hint">No split execution history found.</p>}
+        </>}
+        {detailTab === "WALLETS" && <>
+          <h4 style={{marginTop:18}}>Wallet balances</h4>
+          {selected.wallets.length ? <div className="tablewrap"><table><thead><tr><th>Wallet</th><th>Type</th><th>Balance</th></tr></thead><tbody>{selected.wallets.map(w=><tr key={w.id}><td>{w.name}</td><td>{w.type}</td><td>{money(w.balanceMinor)}</td></tr>)}</tbody></table></div>:<p className="hint">No wallets found.</p>}
+        </>}
+        {detailTab === "BENEFICIARIES" && <>
+          <h4 style={{marginTop:18}}>Beneficiaries</h4>
+          {selected.beneficiaries.length ? <div className="tablewrap"><table><thead><tr><th>Account name</th><th>Bank</th><th>Account number</th></tr></thead><tbody>{selected.beneficiaries.map(item=><tr key={item.id}><td>{item.accountName}</td><td>{item.bankName}</td><td>{item.maskedAccountNumber}</td></tr>)}</tbody></table></div>:<p className="hint">No beneficiaries saved.</p>}
+        </>}
       </section>}
       <p className="hint" style={{marginTop:16}}>Operational safety: salary pay-ins are sandbox-only, require approved KYC and an active salary account, and are audited. Manual KYC decisions and payment reconciliation remain in their dedicated workflows.</p>
     </>}
