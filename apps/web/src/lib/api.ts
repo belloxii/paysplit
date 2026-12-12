@@ -362,7 +362,13 @@ export interface Beneficiary {
   accountName: string;
   maskedAccountNumber: string;
   category: string;
+  narration: string | null;
+  archived: boolean;
   createdAt: string;
+}
+export interface BeneficiaryDetail {
+  beneficiary: Beneficiary;
+  linkedRule: { id: string; name: string; type: string; value: number; currency: string; priority: number; enabled: boolean } | null;
 }
 export interface ResolvedBeneficiary {
   bankCode: string;
@@ -378,13 +384,28 @@ export function resolveBeneficiary(bankCode: string, accountNumber: string) {
     method: "POST", body: JSON.stringify({ bankCode, accountNumber }),
   });
 }
-export function createBeneficiary(bankCode: string, accountNumber: string, category = "OTHER") {
+export function createBeneficiary(bankCode: string, accountNumber: string, category = "OTHER", narration = "") {
   return request<Beneficiary>("/beneficiaries", {
-    method: "POST", body: JSON.stringify({ bankCode, accountNumber, category }),
+    method: "POST", body: JSON.stringify({ bankCode, accountNumber, category, narration }),
   });
 }
 export function getBeneficiaries() {
   return request<Beneficiary[]>("/beneficiaries");
+}
+export function getBeneficiary(id: string) {
+  return request<BeneficiaryDetail>(`/beneficiaries/${encodeURIComponent(id)}`);
+}
+export function updateBeneficiary(id: string, category: string, narration: string) {
+  return request<Beneficiary>(`/beneficiaries/${encodeURIComponent(id)}`, {
+    method: "PUT", body: JSON.stringify({ category, narration }),
+  });
+}
+export function archiveBeneficiary(id: string) {
+  return request<void>(`/beneficiaries/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+export function getBeneficiaryTransfers(id: string, page = 0, size = 10) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  return request<ApiPage<Transfer>>(`/beneficiaries/${encodeURIComponent(id)}/transfers?${params.toString()}`);
 }
 
 export interface WalletAccount {

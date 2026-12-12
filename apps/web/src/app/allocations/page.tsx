@@ -56,6 +56,26 @@ export default function AllocationsPage() {
       if (!active) return;
       setRules(ruleData); setWallets(walletData); setBeneficiaries(beneficiaryData); setSavingsWallets(savingsData);
       setSalarySchedule(scheduleData);
+      const requestedBeneficiaryId = new URLSearchParams(window.location.search).get("beneficiaryId");
+      if (requestedBeneficiaryId && beneficiaryData.some(item => item.id === requestedBeneficiaryId)) {
+        setDestinationType("BENEFICIARY");
+        setBeneficiaryId(requestedBeneficiaryId);
+        setWalletId("");
+        const existingRule = ruleData.find(rule => rule.destinationType === "BENEFICIARY"
+          && rule.destinationReference === requestedBeneficiaryId);
+        if (existingRule) {
+          setEditingId(existingRule.id);
+          setName(existingRule.name);
+          setType(existingRule.type);
+          setValue(String(existingRule.value / 100));
+          setPriority(String(existingRule.priority));
+          setNotice("This beneficiary already has a split rule. Review and update it below.");
+        } else {
+          const selected = beneficiaryData.find(item => item.id === requestedBeneficiaryId);
+          setName(selected?.accountName ?? "");
+          setNotice("Beneficiary selected. Configure its split rule below.");
+        }
+      }
       if (scheduleData?.expectedAmountMinor && scheduleData.expectedAmountMinor > 0) {
         try {
           const preview = await previewAllocation(scheduleData.expectedAmountMinor);
