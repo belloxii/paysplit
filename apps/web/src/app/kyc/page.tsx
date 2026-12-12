@@ -129,10 +129,6 @@ export default function KycPage() {
     setWidgetMessage("");
     setWidgetCanResume(false);
     try {
-      if (session && !newAttempt) {
-        setVerificationStarted(true);
-        return;
-      }
       if (!/^[0-9]{11}$/.test(nin)) { setError("Enter your valid 11-digit NIN before starting verification."); return; }
       if (!ninConsent) { setError("Please consent to secure NIN storage and its use for verification and account provisioning."); return; }
       const nextSession = await startKycSession(nin, ninConsent);
@@ -167,7 +163,7 @@ export default function KycPage() {
               <div><small>STEP {index + 1}</small><b>{step.title}</b><p>{step.description}</p></div>
             </article>;
           })}
-          <div className="kyc-privacy-note"><ShieldCheck size={17}/><p><b>Your information is handled securely.</b> Identity documents and liveness capture are collected by Dojah. PaySplit does not ask you to type NIN or BVN into this page.</p></div>
+          <div className="kyc-privacy-note"><ShieldCheck size={17}/><p><b>Your information is handled securely.</b> Your NIN is encrypted before storage and is never displayed again. Dojah separately performs identity and liveness checks.</p></div>
         </section>
         <section className="card kyc-widget-card">
           <div className="onboarding-wizard-actions"><Link href="/onboarding/profile"><ArrowLeft size={15}/>Previous</Link><Link href="/onboarding">Skip step <ArrowRight size={15}/></Link></div>
