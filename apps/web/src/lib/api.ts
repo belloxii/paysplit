@@ -361,6 +361,7 @@ export interface Beneficiary {
   bankName: string;
   accountName: string;
   maskedAccountNumber: string;
+  category: string;
   createdAt: string;
 }
 export interface ResolvedBeneficiary {
@@ -377,9 +378,9 @@ export function resolveBeneficiary(bankCode: string, accountNumber: string) {
     method: "POST", body: JSON.stringify({ bankCode, accountNumber }),
   });
 }
-export function createBeneficiary(bankCode: string, accountNumber: string) {
+export function createBeneficiary(bankCode: string, accountNumber: string, category = "OTHER") {
   return request<Beneficiary>("/beneficiaries", {
-    method: "POST", body: JSON.stringify({ bankCode, accountNumber }),
+    method: "POST", body: JSON.stringify({ bankCode, accountNumber, category }),
   });
 }
 export function getBeneficiaries() {
