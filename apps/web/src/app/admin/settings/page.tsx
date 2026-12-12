@@ -8,6 +8,8 @@ import { clearAccessToken, getAccessToken } from "../../../lib/auth";
 import { AdminShell } from "../../../components/admin/admin-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 
+const date = (value: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "long" }).format(new Date(value));
+
 export default function AdminSettingsPage() {
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -79,6 +81,11 @@ export default function AdminSettingsPage() {
       {loading ? <section className="card empty" style={{marginTop:18}}>Loading administrator settings…</section> : <>
         <section className="card" style={{marginTop:18}}>
           <div className="sectiontitle"><h3><UserRound size={17}/> Personal details</h3></div>
+          <div className="stats" style={{marginBottom:18}}>
+            <div><small className="hint">Administrator account ID</small><b>{profile?.accountId ?? "—"}</b></div>
+            <div><small className="hint">Account created</small><b>{profile?.createdAt ? date(profile.createdAt) : "—"}</b></div>
+            <div><small className="hint">Country and currency</small><b>{profile?.countryCode ?? "—"} · {profile?.currency ?? "—"}</b></div>
+          </div>
           <form className="settings-form" onSubmit={saveProfile}>
             <div className="tworow">
               <label>First name<input required maxLength={80} value={firstName} onChange={event=>setFirstName(event.target.value)}/></label>
