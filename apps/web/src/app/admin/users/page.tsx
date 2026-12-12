@@ -188,6 +188,7 @@ export default function AdminPage() {
             <p><b>Verification reference:</b> {selected.kycReview.referenceId}</p>
             <p><b>Status:</b> {selected.kycReview.status}</p>
             <p><b>Provider status:</b> {selected.kycReview.providerStatus ?? "Unavailable"}</p>
+            <p><b>Government ID type:</b> {selected.kycReview.idType ?? "Unavailable"}</p>
             <p><b>AML screening:</b> {checkLabel(selected.kycReview.amlStatus)}</p>
             <p><b>Identity checks:</b> {checkLabel(selected.kycReview.identityChecksPassed)}</p>
             <p><b>Liveness:</b> {checkLabel(selected.kycReview.livenessPassed)}</p>
