@@ -23,7 +23,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
-import { ApiError, AppNotification, getCurrentKycSession, getNotifications, markNotificationRead } from "../../lib/api";
+import { ApiError, AppNotification, getCurrentKycSession, getNotifications, getProfile, markNotificationRead } from "../../lib/api";
 import { Brand } from "./brand";
 
 const primaryLinks = [
@@ -48,6 +48,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [verificationStatus, setVerificationStatus] = useState<"checking" | "verified" | "unverified" | "unavailable">("checking");
+  const [profileFullName, setProfileFullName] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -55,6 +56,16 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
   const [markingNotification, setMarkingNotification] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getProfile().then(profile => {
+      if (active) setProfileFullName(profile.fullName?.trim() ?? "");
+    }).catch(() => {
+      // Keep the profile menu usable if the profile endpoint is temporarily unavailable.
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!getAccessToken()) {
@@ -142,6 +153,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
               <ChevronDown className="header-avatar-chevron" size={14} />
             </summary>
             <div className="header-profile-dropdown">
+              <div className="profile-menu-identity">{profileFullName || "Your PaySplit account"}</div>
               <Link href="/profile" className="profile-menu-item"><UserRound size={16}/>View profile</Link>
               <Link href="/settings" className="profile-menu-item"><Settings size={16} />Account settings</Link>
               <button type="button" className="profile-menu-item profile-menu-logout" onClick={signOut}><LogOut size={16} />Log out</button>
