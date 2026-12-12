@@ -89,10 +89,10 @@ export default function ProfilePage() {
   }, [router]);
 
   const nameParts = useMemo(() => {
-    const parts = (profile?.fullName ?? "").trim().split(/\\s+/).filter(Boolean);
+    const parts = (profile?.fullName ?? "").trim().split(/\s+/).filter(Boolean);
     return { first: parts[0] ?? "", last: parts.slice(1).join(" ") };
   }, [profile?.fullName]);
-  const initials = (profile?.fullName ?? "PaySplit").split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  const initials = (profile?.fullName ?? "PaySplit").split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
   const staticAccount = accounts.find(item => item.accountType === "STATIC") ?? null;
   const account = staticAccount ?? accounts[0] ?? null;
   const totalWalletBalance = wallets.reduce((sum, wallet) => sum + wallet.balanceMinor, 0);
