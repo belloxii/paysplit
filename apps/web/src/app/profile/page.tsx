@@ -41,6 +41,7 @@ export default function ProfilePage() {
   const [wallets, setWallets] = useState<SavingsWallet[]>([]);
   const [accounts, setAccounts] = useState<VirtualAccount[]>([]);
   const [kycStatus, setKycStatus] = useState("UNAVAILABLE");
+  const [kycIdentityType, setKycIdentityType] = useState<"NIN" | "BVN" | null>(null);
   const [creatingAccount, setCreatingAccount] = useState(false);
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -79,7 +80,7 @@ export default function ProfilePage() {
       else failures.push("wallet summaries");
       if (a.status === "fulfilled") setAccounts(a.value);
       else failures.push("account details");
-      if (k.status === "fulfilled") setKycStatus(k.value.status);
+      if (k.status === "fulfilled") { setKycStatus(k.value.status); setKycIdentityType(k.value.identityType); }
       else if (k.reason instanceof ApiError && k.reason.status === 404) setKycStatus("NOT_STARTED");
       else { setKycStatus("UNAVAILABLE"); failures.push("verification status"); }
       if (failures.length) setError("Some profile information could not be loaded: " + failures.join(", ") + ". Check your connection and refresh.");
@@ -221,7 +222,7 @@ export default function ProfilePage() {
                   {!verified ? <p className="profile-empty">Complete and pass identity verification to generate your permanent salary collection account.</p> : <>
                     <p className="profile-account-help">Generate your dedicated NGN account to receive salary payments. PaySplit will not debit your external bank account.</p>
                     <form className="profile-account-generation-form" onSubmit={submitPermanentAccount}>
-                      <p className="profile-account-help">Your NIN was securely captured during identity verification. Generate your dedicated NGN salary collection account without entering it again.</p>
+                      <p className="profile-account-help">Your {kycIdentityType ?? "NIN/BVN"} was securely captured during identity verification. Generate your dedicated NGN salary collection account without entering it again.</p>
                       <button className="profile-primary-button" type="submit" disabled={creatingAccount}>
                         <WalletCards size={15}/>{creatingAccount ? "Generating account…" : "Generate Account"}
                       </button>
