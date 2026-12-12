@@ -26,6 +26,8 @@ export default function AdminPaymentsPage() {
   const [appliedQuery, setAppliedQuery] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [appliedFrom, setAppliedFrom] = useState("");
+  const [appliedTo, setAppliedTo] = useState("");
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [reconciling, setReconciling] = useState<string | null>(null);
@@ -33,7 +35,7 @@ export default function AdminPaymentsPage() {
   const [forbidden, setForbidden] = useState(false);
   const [notice, setNotice] = useState("");
 
-  const load = useCallback(async (nextStatus = status, nextPage = page, nextQuery = appliedQuery, nextFrom = from, nextTo = to) => {
+  const load = useCallback(async (nextStatus = status, nextPage = page, nextQuery = appliedQuery, nextFrom = appliedFrom, nextTo = appliedTo) => {
     setLoading(true);
     setError("");
     setForbidden(false);
@@ -50,13 +52,19 @@ export default function AdminPaymentsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, status, appliedQuery, from, to]);
+  }, [page, status, appliedQuery, appliedFrom, appliedTo]);
 
   useEffect(() => { void load(status, page); }, [load, page, status]);
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (Boolean(from) !== Boolean(to)) {
+      setError("Select both a start date and an end date.");
+      return;
+    }
     setAppliedQuery(query.trim());
+    setAppliedFrom(from);
+    setAppliedTo(to);
     setPage(0);
     await load(status, 0, query.trim(), from, to);
   }
