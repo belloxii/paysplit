@@ -76,7 +76,7 @@ export default function AdminPage() {
 
 
   function amountToMinor(value: string): number | null {
-    if (!/^\\d+(?:\\.\\d{1,2})?$/.test(value.trim())) return null;
+    if (!/^\d+(?:\.\d{1,2})?$/.test(value.trim())) return null;
     const [whole, fraction = ""] = value.trim().split(".");
     const amount = Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
     return Number.isSafeInteger(amount) && amount >= 100 ? amount : null;
