@@ -10,12 +10,13 @@ import { DojahWidget } from "../../components/kyc/dojah-widget";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 
-const terminal = (status: KycSession["status"]) => ["APPROVED", "FAILED", "ABANDONED"].includes(status);
+const terminal = (status: KycSession["status"]) => ["APPROVED", "REJECTED", "FAILED", "ABANDONED"].includes(status);
 const awaitingDecision = (status: KycSession["status"]) => ["IN_PROGRESS", "PENDING", "NEEDS_REVIEW"].includes(status);
 const statusText: Record<KycSession["status"], string> = {
   IN_PROGRESS: "In progress",
   PENDING: "In review",
   APPROVED: "Passed",
+  REJECTED: "Not approved",
   NEEDS_REVIEW: "Needs manual review",
   FAILED: "Failed",
   ABANDONED: "Failed",
