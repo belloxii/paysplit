@@ -101,6 +101,7 @@ export default function AdminKycQueuePage() {
           <div className="card" style={{marginTop:16}}>
             <h4>Safe provider check summary</h4>
             <p><b>Provider status:</b> {selected.providerStatus ?? "Unavailable"}</p>
+            <p><b>Government ID type:</b> {selected.idType ?? "Unavailable"}</p>
             <p><b>Overall provider check:</b> {checkLabel(selected.providerOverallStatus)}</p>
             <p><b>AML screening:</b> {checkLabel(selected.amlStatus)}</p>
             <p><b>Identity checks:</b> {checkLabel(selected.identityChecksPassed)}</p>
