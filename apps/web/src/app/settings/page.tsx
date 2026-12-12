@@ -154,7 +154,7 @@ export default function SettingsPage() {
 
           <div className="settings-item">
             <span className="settings-item-icon"><Download size={18}/></span>
-            <span className="settings-item-copy"><b>Download your personal data</b><small>Export your profile, KYC status, salary schedule, wallets, beneficiaries, split rules, deposits and transfers as JSON. The file includes your salary-account and beneficiary account numbers.</small></span>
+            <span className="settings-item-copy"><b>Download your personal data</b><small>Export your profile, KYC status, salary schedule, notification preferences, wallets, beneficiaries, split rules, deposits and transfers as JSON. The file includes your salary-account and beneficiary account numbers.</small></span>
             <button type="button" className="secondary" disabled={exporting} onClick={()=>void exportPersonalData()}>{exporting ? "Preparing…" : "Download data"}</button>
           </div>
           <div className="settings-item unavailable"><span className="settings-item-icon"><ShieldCheck size={18}/></span><span className="settings-item-copy"><b>Two-factor authentication</b><small>Not available until an MFA provider and recovery workflow are configured.</small></span><span className="settings-unavailable">Unavailable</span></div>
