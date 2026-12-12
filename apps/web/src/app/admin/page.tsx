@@ -85,7 +85,7 @@ export default function AdminPage() {
         <section className="card" style={{marginTop:18}}>
           <div className="sectiontitle">
             <div><h3>Recent salary payments</h3><p className="hint">Latest confirmed customer salary collections. Administrator test pay-ins are tracked separately.</p></div>
-            <Link className="secondary" href="/admin/payments">View payment operations</Link>
+            <Link className="secondary" href="/admin/salary-transactions">View all salary transactions</Link><Link className="secondary" href="/admin/payments">Payment operations</Link>
           </div>
           {loading ? <p className="hint">Loading recent salary payments…</p> : salaryPayments?.content.length ? <div className="tablewrap">
             <table><thead><tr><th>Employee</th><th>Pay ID</th><th>Status</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
