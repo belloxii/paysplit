@@ -186,6 +186,7 @@ export default function AdminPage() {
             <p><b>Liveness:</b> {checkLabel(selected.kycReview.livenessPassed)}</p>
             <p><b>Completed:</b> {selected.kycReview.completedAt ? date(selected.kycReview.completedAt) : "—"}</p>
             <p><b>Reviewed:</b> {selected.kycReview.reviewedAt ? date(selected.kycReview.reviewedAt) : "Not manually reviewed"}</p>
+            <p><b>Reviewed by:</b> {selected.kycReview.reviewedBy ? selected.kycReview.reviewedBy.slice(0,8) : "—"}</p>
             {selected.kycReview.reviewReason && <p><b>Review reason:</b> {selected.kycReview.reviewReason}</p>}
           </div> : <p className="hint">No KYC session has been created.</p>}
           <p className="hint" style={{marginTop:12}}>Identity numbers, selfie images and provider document URLs are intentionally not exposed in this workspace.</p>
