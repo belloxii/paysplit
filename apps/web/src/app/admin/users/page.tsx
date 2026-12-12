@@ -63,11 +63,11 @@ export default function AdminPage() {
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [statusFilter]);
+  }, [statusFilter, appliedQuery]);
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setAppliedQuery(query.trim()); setPage(0);
-    await load(query.trim(), 0);
+
   }
 
   async function openUser(user: AdminUserSummary, openPayIn = false) {
