@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { KeyRound, Save, ShieldCheck, UserRound } from "lucide-react";
 import { ApiError, changePassword, getProfile, updateProfile, UserProfile } from "../../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../../lib/auth";
-import { AdminShell } from "../../../components/admin/admin-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "long" }).format(new Date(value));
@@ -74,7 +73,7 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <AdminShell>
+    
       <PageHeading eyebrow="ADMINISTRATOR ACCOUNT" title="Settings" description="Manage your administrator profile and sign-in security."/>
       {error && <p className="error" role="alert" style={{marginTop:14}}>{error}</p>}
       {notice && <p className="feedback success-feedback" role="status" style={{marginTop:14}}>{notice}</p>}
@@ -111,6 +110,6 @@ export default function AdminSettingsPage() {
           </form>
         </section>
       </>}
-    </AdminShell>
+    
   );
 }
