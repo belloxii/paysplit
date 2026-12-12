@@ -21,6 +21,10 @@ export default function AdminPaymentsPage() {
   const [data, setData] = useState<AdminPaymentPage | null>(null);
   const [summary, setSummary] = useState<AdminPaymentReconciliation | null>(null);
   const [status, setStatus] = useState("");
+  const [query, setQuery] = useState("");
+  const [appliedQuery, setAppliedQuery] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [reconciling, setReconciling] = useState<string | null>(null);
@@ -28,13 +32,13 @@ export default function AdminPaymentsPage() {
   const [forbidden, setForbidden] = useState(false);
   const [notice, setNotice] = useState("");
 
-  const load = useCallback(async (nextStatus = status, nextPage = page) => {
+  const load = useCallback(async (nextStatus = status, nextPage = page, nextQuery = appliedQuery, nextFrom = from, nextTo = to) => {
     setLoading(true);
     setError("");
     setForbidden(false);
     try {
       const [payments, reconciliation] = await Promise.all([
-        getAdminPayments(nextStatus, nextPage, 20),
+        getAdminPayments(nextStatus, nextPage, 20, nextQuery, nextFrom, nextTo),
         getAdminPaymentReconciliation(),
       ]);
       setData(payments);
@@ -45,11 +49,11 @@ export default function AdminPaymentsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, status]);
+  }, [page, status, appliedQuery, from, to]);
 
   useEffect(() => { void load(status, page); }, [load, page, status]);
 
-  async function reconcile(payment: AdminPaymentOperation) {
+  async function search(event: React.FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    setAppliedQuery(query.trim());\n    setPage(0);\n    await load(status, 0, query.trim(), from, to);\n  }\n\n  async function reconcile(payment: AdminPaymentOperation) {
     setReconciling(payment.id);
     setError("");
     setNotice("");
@@ -86,15 +90,15 @@ export default function AdminPaymentsPage() {
           <div><h3>Flutterwave payment ledger</h3><p className="hint">Local reconciliation is keyed by the immutable transaction reference.</p></div>
           <span className="badge pending">{data?.totalElements ?? 0} records</span>
         </div>
-        <div className="actions" style={{margin:"16px 0"}}>
-          <label className="hint" htmlFor="payment-status">Filter status</label>
-          <select id="payment-status" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
-            <option value="">All statuses</option>
-            <option value="INITIATED">Initiated</option>
-            <option value="SUCCESSFUL">Successful</option>
-            <option value="FAILED">Failed</option>
-          </select>
-        </div>
+        <form onSubmit={search} className="actions" style={{margin:"16px 0",alignItems:"end",flexWrap:"wrap"}}>
+          <label style={{display:"grid",gap:6,flex:"1 1 220px"}}>Search user or reference<input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Name, email or transaction reference"/></label>
+          <label style={{display:"grid",gap:6}}>Status<select id="payment-status" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
+            <option value="">All statuses</option><option value="INITIATED">Initiated</option><option value="SUCCESSFUL">Successful</option><option value="FAILED">Failed</option>
+          </select></label>
+          <label style={{display:"grid",gap:6}}>From<input type="date" value={from} onChange={event=>setFrom(event.target.value)}/></label>
+          <label style={{display:"grid",gap:6}}>To<input type="date" value={to} onChange={event=>setTo(event.target.value)}/></label>
+          <button className="primary" type="submit">Apply filters</button>
+        </form>
         {loading ? <p className="hint">Loading payment records…</p> : data?.content.length ? <div className="tablewrap"><table>
           <thead><tr><th>Payment</th><th>Type</th><th>Amount</th><th>Provider status</th><th>Local reconciliation</th><th>Deposit record</th><th>Action</th></tr></thead>
           <tbody>{data.content.map(payment => <tr key={payment.id}>
