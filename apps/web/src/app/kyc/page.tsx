@@ -123,7 +123,7 @@ export default function KycPage() {
     }
   }, []);
 
-  async function startVerification(newAttempt = false) {
+  async function startVerification() {
     setBusy(true);
     setError("");
     setWidgetMessage("");
@@ -209,7 +209,11 @@ export default function KycPage() {
             </div>
           </> : terminal(session.status) ? <>
             <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>This verification attempt was not successful. You can start a new attempt if Dojah permits another submission.</p></div>
-            <button className="secondary" disabled={busy} onClick={() => void startVerification(true)}>{busy ? "Preparing…" : "Start verification again"}</button>
+            <label className="profile-form-label">11-digit National Identification Number (NIN)
+              <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={nin} onChange={event => setNin(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder="Enter your 11-digit NIN" />
+            </label>
+            <label className="profile-account-consent"><input type="checkbox" checked={ninConsent} onChange={event => setNinConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my NIN and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+            <button className="secondary" disabled={busy || nin.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Preparing…" : "Start verification again"}</button>
           </> : verificationStarted ? <>
             <p className="hint">Complete the provider instructions. Closing the widget does not approve or reject your account.</p>
             <div className="dojah-widget-frame"><DojahWidget appId={session.appId} publicKey={session.publicKey} widgetId={session.widgetId} referenceId={session.referenceId} onResponse={onWidgetResponse}/></div>
