@@ -69,10 +69,39 @@ export default function KycPage() {
     return () => window.clearInterval(timer);
   }, [sessionId, sessionStatus]);
 
-  const onWidgetResponse = useCallback((event: string) => {
+  const onWidgetResponse = useCallback((event: string, data?: unknown) => {
     if (event === "success") setWidgetMessage("The verification flow was submitted. Waiting for Dojah’s signed server notification.");
     else if (event === "error") {
-      setWidgetMessage("The verification widget reported an error. You can retry the flow.");
+      const sensitiveKey = /(^|_)(bvn|nin|token|secret|authorization|password|selfie|image|photo|document|face|signature|phone|email|address|dob|date_of_birth)(_|$)/i;
+      const redact = (value: unknown, depth = 0): unknown => {
+        if (depth > 5) return "[nested response omitted]";
+        if (Array.isArray(value)) return value.slice(0, 20).map(item => redact(item, depth + 1));
+        if (value && typeof value === "object") {
+          return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([key, item]) => [
+            key,
+            sensitiveKey.test(key) ? "[redacted]" : redact(item, depth + 1),
+          ]));
+        }
+        if (typeof value === "string") return value.length > 500 ? `${value.slice(0, 500)}…` : value;
+        return value;
+      };
+
+      let details = "";
+      if (data instanceof Error) {
+        details = data.message;
+      } else if (typeof data === "string") {
+        details = data;
+      } else if (data !== undefined && data !== null) {
+        try {
+          details = JSON.stringify(redact(data), null, 2);
+        } catch {
+          details = String(data);
+        }
+      }
+      details = details?.trim().slice(0, 1500) ?? "";
+      setWidgetMessage(details
+        ? `Dojah verification error: ${details}`
+        : "Dojah returned an error callback without a response body. Check the Dojah dashboard using this verification reference.");
       setVerificationStarted(false);
     } else if (event === "close") {
       setWidgetMessage("The verification window was closed. Your server-side status remains unchanged until Dojah confirms an outcome.");
