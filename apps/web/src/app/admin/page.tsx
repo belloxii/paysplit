@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowDownToLine, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -22,41 +22,38 @@ export default function AdminPage() {
   const [salaryPayments, setSalaryPayments] = useState<AdminRecentSalaryPaymentPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [salaryPaymentsError, setSalaryPaymentsError] = useState("");
   const [forbidden, setForbidden] = useState(false);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
+    setSalaryPaymentsError("");
     setForbidden(false);
-    try {
-      const [summary, directory, payments] = await Promise.all([
-        getAdminOverview(), getAdminUsers("", 0, 5), getAdminSalaryDeposits(0, 5),
-      ]);
-      setOverview(summary);
-      setUsers(directory);
-      setSalaryPayments(payments);
-    } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 403) setForbidden(true);
-      else setError(cause instanceof Error ? cause.message : "Unable to load the admin dashboard.");
-    } finally {
-      setLoading(false);
+    const [summary, directory, payments] = await Promise.allSettled([
+      getAdminOverview(), getAdminUsers("", 0, 5), getAdminSalaryDeposits(0, 5),
+    ]);
+    const failures: string[] = [];
+    if (summary.status === "fulfilled") setOverview(summary.value);
+    else {
+      if (summary.reason instanceof ApiError && summary.reason.status === 403) setForbidden(true);
+      else failures.push(summary.reason instanceof Error ? summary.reason.message : "Unable to load platform overview.");
     }
-  }
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([getAdminOverview(), getAdminUsers("", 0, 5), getAdminSalaryDeposits(0, 5)])
-      .then(([summary, directory, payments]) => {
-        if (active) { setOverview(summary); setUsers(directory); setSalaryPayments(payments); }
-      })
-      .catch(cause => {
-        if (!active) return;
-        if (cause instanceof ApiError && cause.status === 403) setForbidden(true);
-        else setError(cause instanceof Error ? cause.message : "Unable to load the admin dashboard.");
-      })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    if (directory.status === "fulfilled") setUsers(directory.value);
+    else {
+      if (directory.reason instanceof ApiError && directory.reason.status === 403) setForbidden(true);
+      else failures.push(directory.reason instanceof Error ? directory.reason.message : "Unable to load users.");
+    }
+    if (payments.status === "fulfilled") setSalaryPayments(payments.value);
+    else {
+      if (payments.reason instanceof ApiError && payments.reason.status === 403) setForbidden(true);
+      else setSalaryPaymentsError(payments.reason instanceof Error ? payments.reason.message : "Unable to load salary payments.");
+    }
+    if (failures.length) setError(failures.join(" "));
+    setLoading(false);
   }, []);
+
+  useEffect(() => { void load(); }, [load]);
 
   return (
     
@@ -86,7 +83,7 @@ export default function AdminPage() {
             <div><h3>Recent salary payments</h3><p className="hint">Latest confirmed customer salary collections. Administrator test pay-ins are tracked separately.</p></div>
             <Link className="secondary" href="/admin/salary-transactions">View all salary transactions</Link><Link className="secondary" href="/admin/payments">Payment operations</Link>
           </div>
-          {loading ? <p className="hint">Loading recent salary payments…</p> : salaryPayments?.content.length ? <div className="tablewrap">
+          {salaryPaymentsError ? <div className="empty"><p className="error" role="alert">Salary payments could not be loaded: {salaryPaymentsError}</p><button className="secondary" onClick={() => void load()} disabled={loading}><RefreshCw size={15}/> Retry</button></div> : loading ? <p className="hint">Loading recent salary payments…</p> : salaryPayments?.content.length ? <div className="tablewrap">
             <table><thead><tr><th>Employee</th><th>Pay ID</th><th>Status</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
               <tbody>{salaryPayments.content.map(payment=><tr key={payment.depositId}>
                 <td><b>{payment.userName}</b><small className="subline">{payment.userEmail}</small></td>
