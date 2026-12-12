@@ -115,6 +115,22 @@ export default function AdminPage() {
     }
   }
 
+
+  const activityRows = selected ? [
+    ...selected.recentDeposits.map(item => ({
+      id: item.id, reference: item.externalReference ?? item.id, destination: "Salary collection",
+      category: "WALLET", date: item.receivedAt, status: item.status, amountMinor: item.amountMinor,
+    })),
+    ...selected.recentTransfers.map(item => ({
+      id: item.id, reference: item.reference, destination: "Beneficiary payout",
+      category: "BENEFICIARY", date: item.createdAt, status: item.status, amountMinor: item.amountMinor,
+    })),
+  ].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()) : [];
+  const visibleActivityRows = activityRows.filter(item =>
+    (activityType === "ALL" || item.category === activityType)
+    && [item.reference,item.destination,item.category].some(value => value.toLowerCase().includes(activityQuery.toLowerCase()))
+  );
+
   return <AdminShell>
     <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Manage users" description="Search employees, inspect verification and salary information, and initiate eligible sandbox salary pay-ins." action={<div className="actions"><Link className="secondary" href="/admin/kyc">KYC review queue</Link><Link className="secondary" href="/admin/salary-payins">Salary test runs</Link><Link className="secondary" href="/admin/payments">Payment operations</Link><button className="secondary" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button></div>}/>
     {forbidden ? <section className="card" role="alert"><div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div><p className="hint">Your account does not have the ADMIN role. Ask an authorised operator to provision access through the secured database procedure. Public registration cannot grant administrator privileges.</p><p className="hint">KYC decisions and payment reconciliation use dedicated audited workflows. Salary pay-ins are sandbox-only and require an eligible user.</p></section> :
