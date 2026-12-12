@@ -153,7 +153,7 @@ export default function AdminPage() {
       {selected && <section className="card" style={{marginTop:18}}>
         <div className="sectiontitle"><div><h3>{selected.user.fullName}</h3><p className="hint">{selected.user.email} · {selected.user.countryCode} · Joined {date(selected.user.createdAt)}</p></div><div className="actions"><button className="primary" disabled={!selected.user.eligibleForAdminPayIn} title={selected.user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>setShowPayInForm(value=>!value)}>Pay salary</button><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div></div>
         <div className="stats" style={{marginTop:14}}>
-          <div><small className="hint">Active wallets</small><b>{selected.wallets.length}</b></div>
+          <div><small className="hint">Active wallets</small><b>{selected.wallets.filter(wallet=>wallet.type==="SAVINGS").length}</b></div>
           <div><small className="hint">Saved beneficiaries</small><b>{selected.beneficiaries.length}</b></div>
           <div><small className="hint">Active split rules</small><b>{selected.rules.filter(rule=>rule.enabled).length}</b></div>
           <div><small className="hint">Expected salary date</small><b>{selected.user.expectedSalaryDate ?? "Not set"}</b></div>
@@ -216,12 +216,29 @@ export default function AdminPage() {
           </div>):<p className="hint">No split execution history found.</p>}
         </>}
         {detailTab === "WALLETS" && <>
-          <h4 style={{marginTop:18}}>Wallet balances</h4>
-          {selected.wallets.length ? <div className="tablewrap"><table><thead><tr><th>Wallet</th><th>Type</th><th>Balance</th></tr></thead><tbody>{selected.wallets.map(w=><tr key={w.id}><td>{w.name}</td><td>{w.type}</td><td>{money(w.balanceMinor)}</td></tr>)}</tbody></table></div>:<p className="hint">No wallets found.</p>}
+          <h4 style={{marginTop:18}}>Savings wallets and goals</h4>
+          {selected.wallets.filter(wallet=>wallet.type==="SAVINGS").length ? <div className="grid-two">
+            {selected.wallets.filter(wallet=>wallet.type==="SAVINGS").map(wallet=>{
+              const progress = wallet.targetMinor && wallet.targetMinor > 0 ? Math.min(100,Math.round(wallet.balanceMinor / wallet.targetMinor * 100)) : 0;
+              return <div className="card" key={wallet.id}>
+                <div className="sectiontitle"><b>{wallet.name}</b><span className="badge pending">{wallet.category ?? "SAVINGS"}</span></div>
+                <h3>{money(wallet.balanceMinor)}</h3>
+                <p className="hint">{wallet.description ?? "Savings destination"}</p>
+                {wallet.targetMinor ? <>
+                  <div className="sectiontitle"><small className="hint">Target {money(wallet.targetMinor)}</small><b>{progress}%</b></div>
+                  <div className="admin-progress-track"><div className="admin-progress-fill" style={{width:progress+"%"}}/></div>
+                </> : <p className="hint">No target set</p>}
+              </div>;
+            })}
+          </div> : <p className="hint">No savings wallets found.</p>}
+          <h4 style={{marginTop:22}}>Available and pending balances</h4>
+          {selected.wallets.filter(wallet=>wallet.type!=="SAVINGS").length ? <div className="tablewrap"><table><thead><tr><th>Account</th><th>Type</th><th>Balance</th></tr></thead><tbody>{selected.wallets.filter(wallet=>wallet.type!=="SAVINGS").map(wallet=><tr key={wallet.id}><td>{wallet.name}</td><td>{wallet.type}</td><td>{money(wallet.balanceMinor)}</td></tr>)}</tbody></table></div> : <p className="hint">No operational wallet accounts found.</p>}
+          <h4 style={{marginTop:22}}>Recent wallet activity</h4>
+          {selected.walletActivity.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Wallet</th><th>Activity</th><th>Amount</th><th>Reference</th></tr></thead><tbody>{selected.walletActivity.map(entry=><tr key={entry.id}><td>{date(entry.createdAt)}</td><td>{entry.walletName}</td><td>{entry.description || entry.entryType}</td><td>{money(entry.amountMinor)}</td><td>{entry.referenceType}</td></tr>)}</tbody></table></div> : <p className="hint">No wallet ledger activity found.</p>}
         </>}
         {detailTab === "BENEFICIARIES" && <>
           <h4 style={{marginTop:18}}>Beneficiaries</h4>
-          {selected.beneficiaries.length ? <div className="tablewrap"><table><thead><tr><th>Account name</th><th>Bank</th><th>Account number</th></tr></thead><tbody>{selected.beneficiaries.map(item=><tr key={item.id}><td>{item.accountName}</td><td>{item.bankName}</td><td>{item.maskedAccountNumber}</td></tr>)}</tbody></table></div>:<p className="hint">No beneficiaries saved.</p>}
+          {selected.beneficiaries.length ? <div className="tablewrap"><table><thead><tr><th>Account name</th><th>Bank</th><th>Account number</th><th>Category</th><th>Next split</th></tr></thead><tbody>{selected.beneficiaries.map(item=><tr key={item.id}><td>{item.accountName}</td><td>{item.bankName}</td><td>{item.maskedAccountNumber}</td><td>{item.category}</td><td>{item.nextSplitDate ?? "Not linked to a split rule"}</td></tr>)}</tbody></table></div>:<p className="hint">No beneficiaries saved.</p>}
         </>}
       </section>}
       <p className="hint" style={{marginTop:16}}>Operational safety: salary pay-ins are sandbox-only, require approved KYC and an active salary account, and are audited. Manual KYC decisions and payment reconciliation remain in their dedicated workflows.</p>
