@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { FormEvent } from "react";
-import { Search, Users, ShieldCheck, ArrowDownToLine, AlertTriangle, RefreshCw } from "lucide-react";
+import { Search, Users, ShieldCheck, ArrowDownToLine, AlertTriangle, RefreshCw, UserRound, MapPin, CalendarDays, Wallet, GitBranch, CalendarClock } from "lucide-react";
 import { PageHeading } from "../../../components/ui/page-heading";
 import {
   AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, AdminUserWalletActivityPage, ApiError,
@@ -293,15 +293,45 @@ export default function AdminPage() {
       }}>
       <section className="card admin-user-modal" role="dialog" aria-modal="true" aria-labelledby="admin-user-modal-title">
         <header className="admin-modal-header">
-          <div><h3 id="admin-user-modal-title">{selected.user.fullName} <span className={selected.user.kycStatus==="APPROVED" ? "badge success" : "badge pending"}>{selected.user.kycStatus.replace(/_/g," ")}</span></h3><p className="hint">{selected.user.email} · {countryName(selected.user.countryCode)} · Joined {date(selected.user.createdAt)}</p></div>
+          <div className="admin-user-modal-heading"><h3 id="admin-user-modal-title">User profile</h3><p className="hint">Account overview and financial activity</p></div>
           <div className="actions"><button type="button" className="primary" disabled={!selected.user.eligibleForAdminPayIn} title={selected.user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>{setPayInFromRow(false);setError("");setShowPayInForm(true);}}>Pay salary</button><button type="button" className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
         </header>
         {error && <p className="error" role="alert">{error}</p>}
-        <div className="stats admin-modal-stats">
-          <div><small className="hint">Active wallets</small><b>{selected.wallets.filter(wallet=>wallet.type==="SAVINGS").length}</b></div>
-          <div><small className="hint">Saved beneficiaries</small><b>{selected.beneficiaries.length}</b></div>
-          <div><small className="hint">Active split rules</small><b>{selected.rules.filter(rule=>rule.enabled).length}</b></div>
-          <div><small className="hint">Expected salary date</small><b>{selected.user.expectedSalaryDate ?? "Not set"}</b></div>
+        <section className="admin-user-profile-card" aria-label="Employee profile">
+          <div className="admin-user-avatar" aria-hidden="true">{selected.user.fullName.trim().split(/\\s+/).slice(0,2).map(part=>part[0] ?? "").join("").toUpperCase() || <UserRound size={24}/>}</div>
+          <div className="admin-user-profile-main">
+            <div className="admin-user-profile-name">
+              <h3>{selected.user.fullName}</h3>
+              <span className={selected.user.kycStatus==="APPROVED" ? "badge success" : selected.user.kycStatus==="FAILED" || selected.user.kycStatus==="REJECTED" ? "badge failed" : "badge pending"}>{selected.user.kycStatus.replace(/_/g," ")}</span>
+            </div>
+            <p className="admin-user-profile-email">{selected.user.email}</p>
+            <div className="admin-user-profile-meta">
+              <span><MapPin size={14}/>{countryName(selected.user.countryCode)}</span>
+              <span><CalendarDays size={14}/>Joined {date(selected.user.createdAt)}</span>
+            </div>
+          </div>
+        </section>
+        <div className="stats admin-modal-stats admin-user-profile-stats">
+          <article className="card">
+            <div className="admin-profile-stat-heading"><span>Active wallets</span><Wallet size={17}/></div>
+            <strong>{selected.wallets.filter(wallet=>wallet.type==="SAVINGS").length}</strong>
+            <small className="hint">Cumulative balance: {money(selected.wallets.filter(wallet=>wallet.type==="SAVINGS").reduce((total,wallet)=>total+wallet.balanceMinor,0))}</small>
+          </article>
+          <article className="card">
+            <div className="admin-profile-stat-heading"><span>Saved beneficiaries</span><Users size={17}/></div>
+            <strong>{selected.beneficiaries.length}</strong>
+            <small className="hint">Across {new Set(selected.beneficiaries.map(item=>item.category).filter(Boolean)).size} categories</small>
+          </article>
+          <article className="card">
+            <div className="admin-profile-stat-heading"><span>Active split rules</span><GitBranch size={17}/></div>
+            <strong>{selected.rules.filter(rule=>rule.enabled).length}</strong>
+            <small className="hint">Currently enabled rules</small>
+          </article>
+          <article className="card">
+            <div className="admin-profile-stat-heading"><span>Expected salary date</span><CalendarClock size={17}/></div>
+            <strong>{selected.user.expectedSalaryDate ?? "Not set"}</strong>
+            <small className="hint">Monthly salary schedule</small>
+          </article>
         </div>
         <div className="admin-modal-account">
           <div><b>Salary collection account</b><p className="hint">{selected.salaryAccount ? selected.salaryAccount.bankName + " · " + selected.salaryAccount.maskedAccountNumber + " · " + selected.salaryAccount.status : "No static salary collection account is provisioned."}</p></div>
