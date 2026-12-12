@@ -106,13 +106,14 @@ export default function AdminPage() {
             <Link className="secondary" href="/admin/users">Manage users</Link>
           </div>
           {loading ? <p className="hint">Loading recent users…</p> : users?.content.length ? <div className="tablewrap">
-            <table><thead><tr><th>Employee</th><th>Country</th><th>Date joined</th><th>Verification</th><th>Salary account</th></tr></thead>
+            <table><thead><tr><th>Employee</th><th>Country</th><th>Date joined</th><th>Verification</th><th>Salary account</th><th>Action</th></tr></thead>
               <tbody>{users.content.map(user=><tr key={user.id}>
                 <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
                 <td>{user.countryCode}</td>
                 <td>{date(user.createdAt)}</td>
                 <td><span className="badge pending">{user.kycStatus.replace(/_/g," ")}</span></td>
                 <td>{user.salaryAccountBankName ? <>{user.salaryAccountBankName}<small className="subline">{user.salaryAccountMaskedNumber}</small></> : "Not provisioned"}</td>
+                <td><Link className="secondary" href={`/admin/users?query=${encodeURIComponent(user.email)}`}>View user</Link></td>
               </tr>)}</tbody>
             </table>
           </div> : <div className="empty">No users have registered yet.</div>}
