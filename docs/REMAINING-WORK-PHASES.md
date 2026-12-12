@@ -93,5 +93,7 @@ Scope:
 
 ## Status
 
-- Phase 1: automated regression tests added; CI execution and sandbox acceptance pending.
-- Phases 2–6: not started as closure phases. Existing implementation remains in place but is not considered fully accepted until the relevant exit criteria pass.
+- Phase 1: regression tests are present, but the initial CI run exposed a provider-response fixture mismatch; the corrected fixture is included in the cumulative backend Phase 3 branch and must be verified before closure. Sandbox acceptance remains pending.
+- Phase 2: payout webhook reconciliation locking and a regression guard are in the backend Phase 2 pull request; CI and Flutterwave sandbox outcome testing remain pending.
+- Phase 3: salary-cycle idempotency, verified-deposit cycle deduplication, schedule advancement and existing allocation-calculation invariants have regression coverage in the backend Phase 3 pull request; CI and sandbox acceptance remain pending.
+- Phases 4–6: not started as closure phases. Existing implementation remains in place but is not considered fully accepted until the relevant exit criteria pass.
