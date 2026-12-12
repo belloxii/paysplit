@@ -125,16 +125,22 @@ export default function AdminPage() {
         <form onSubmit={search} className="actions" style={{margin:"16px 0"}}>
           <label className="searchbox" style={{display:"flex",alignItems:"center",gap:8,flex:1}}><Search size={17}/><input aria-label="Search users" placeholder="Search name or email" value={query} onChange={e=>setQuery(e.target.value)}/></label>
           <button className="primary" type="submit">Search</button>
+          <select aria-label="Filter verification status" value={statusFilter} onChange={event=>{setStatusFilter(event.target.value);setPage(0);}}>
+            <option value="">All users</option><option value="VERIFIED">Verified</option><option value="UNVERIFIED">Unverified</option>
+          </select>
         </form>
         {loading ? <p className="hint">Loading platform data…</p> : users?.content.length ? <div className="tablewrap"><table>
-          <thead><tr><th>User</th><th>Registered</th><th>KYC</th><th>Salary account</th><th>Salary test eligibility</th><th> </th></tr></thead>
+          <thead><tr><th>Employee</th><th>Country</th><th>Date joined</th><th>Verification</th><th>Salary account</th><th>Total amount paid</th><th>Pay date</th><th>Salary amount</th><th>Action</th></tr></thead>
           <tbody>{users.content.map(user=><tr key={user.id}>
             <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
+            <td>{user.countryCode}</td>
             <td>{date(user.createdAt)}</td>
             <td><span className="badge pending">{user.kycStatus.replace(/_/g," ")}</span></td>
-            <td>{user.salaryAccountBankName ? user.salaryAccountBankName + " · " + user.salaryAccountMaskedNumber : "No static salary account"}</td>
-            <td><span className={user.eligibleForAdminPayIn ? "badge success" : "badge pending"}>{user.eligibleForAdminPayIn ? "Eligible" : user.eligibilityReason}</span></td>
-            <td><button className="secondary" onClick={()=>void openUser(user)}>Inspect</button></td>
+            <td>{user.salaryAccountBankName ? <><b>{user.salaryAccountBankName}</b><small className="subline">{user.salaryAccountMaskedNumber} · {user.salaryAccountStatus}</small></> : "Not provisioned"}</td>
+            <td>{money(user.totalSalaryPaidMinor)}</td>
+            <td>{user.expectedSalaryDate ?? "—"}</td>
+            <td>{user.expectedSalaryAmountMinor == null ? "—" : money(user.expectedSalaryAmountMinor)}</td>
+            <td><div className="actions"><button className="secondary" onClick={()=>void openUser(user)}>Inspect</button><button className="primary" disabled={!user.eligibleForAdminPayIn} title={user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>void openUser(user,true)}>Pay salary</button></div></td>
           </tr>)}</tbody>
         </table></div> : <div className="empty">No users match this search.</div>}
         {users && users.totalPages > 1 && <div className="actions" style={{justifyContent:"space-between",marginTop:16}}>
