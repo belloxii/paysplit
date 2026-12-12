@@ -718,6 +718,20 @@ export function getAdminUser(id: string) {
 
 
 
+export interface AdminUserWalletActivityPage {
+  content: Array<{ id: string; walletName: string; entryType: string; amountMinor: number; referenceType: string; description: string; createdAt: string }>;
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+export function getAdminUserWalletActivity(userId: string, page = 0, size = 10, query = "", entryType = "") {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  if (query.trim()) params.set("query", query.trim());
+  if (entryType) params.set("entryType", entryType);
+  return request<AdminUserWalletActivityPage>(`/admin/users/${encodeURIComponent(userId)}/wallet-activity?${params.toString()}`);
+}
+
 export interface AdminKycReviewItem {
   sessionId: string;
   userId: string;
