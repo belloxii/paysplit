@@ -77,9 +77,10 @@ export default function TransactionsPage() {
     setLoading(true);
     setError("");
     const range = validRange ? { from, to } : {};
+    const status = statusFilter === "ALL" ? {} : { status: statusFilter };
     Promise.all([
-      getDepositsPage({ ...range, query: appliedQuery, status: statusFilter === "ALL" ? undefined : statusFilter, page: depositPage, size: PAGE_SIZE }),
-      getTransfersPage({ ...range, query: appliedQuery, status: statusFilter === "ALL" ? undefined : statusFilter, page: transferPage, size: PAGE_SIZE }),
+      getDepositsPage({ ...range, ...status, query: appliedQuery, page: depositPage, size: PAGE_SIZE }),
+      getTransfersPage({ ...range, ...status, query: appliedQuery, page: transferPage, size: PAGE_SIZE }),
     ])
       .then(([depositResult, transferResult]) => {
         if (active) {
