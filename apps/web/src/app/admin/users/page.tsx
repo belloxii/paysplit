@@ -217,7 +217,7 @@ export default function AdminPage() {
         </>}
         {detailTab === "WALLETS" && <>
           <h4 style={{marginTop:18}}>Savings wallets and goals</h4>
-          {selected.wallets.filter(wallet=>wallet.type==="SAVINGS").length ? <div className="grid-two">
+          {selected.wallets.filter(wallet=>wallet.type==="SAVINGS").length ? <div className="admin-wallet-grid">
             {selected.wallets.filter(wallet=>wallet.type==="SAVINGS").map(wallet=>{
               const progress = wallet.targetMinor && wallet.targetMinor > 0 ? Math.min(100,Math.round(wallet.balanceMinor / wallet.targetMinor * 100)) : 0;
               return <div className="card" key={wallet.id}>
