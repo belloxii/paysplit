@@ -42,6 +42,7 @@ export default function AdminPage() {
   const [detailTab, setDetailTab] = useState("TRANSACTIONS");
   const [statusFilter, setStatusFilter] = useState("");
   const [showPayInForm, setShowPayInForm] = useState(false);
+  const [payInFromRow, setPayInFromRow] = useState(false);
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -112,7 +113,7 @@ export default function AdminPage() {
   async function openUser(user: AdminUserSummary, openPayIn = false) {
     setSelected(null);
     setWalletActivity(null); setWalletActivityPage(0); setWalletActivityQuery(""); setWalletActivityType(""); setRuleQuery(""); setRuleStatus("ALL"); setBeneficiaryQuery(""); setBeneficiaryStatus("ALL");
-    setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setDetailLoading(true); setError("");
+    setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setPayInFromRow(openPayIn); setDetailLoading(true); setError("");
     try {
       const detail = await getAdminUser(user.id);
       // Older or partially populated API responses may omit collection fields.
@@ -169,6 +170,11 @@ export default function AdminPage() {
 
 
 
+
+  function closePayIn() {
+    setShowPayInForm(false); setError(""); setPayInAmount("");
+    if (payInFromRow) setSelected(null);
+  }
 
   const visibleRules = selected?.rules.filter(rule =>
     (ruleStatus === "ALL" || (ruleStatus === "ACTIVE" ? rule.enabled : !rule.enabled))
@@ -253,28 +259,52 @@ export default function AdminPage() {
           <p className="hint">Loading user details…</p>
         </section>
       </div>}
-      {selected && <div className="admin-user-modal-backdrop" onMouseDown={event => {
+      {selected && showPayInForm && <div className="admin-user-modal-backdrop" onMouseDown={event => {
+        if (event.target === event.currentTarget && !payInLoading) closePayIn();
+      }}>
+        <section className="card admin-user-modal admin-payin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-payin-title">
+          <header className="admin-modal-header">
+            <div><h3 id="admin-payin-title">Pay salary</h3><p className="hint">Flutterwave test checkout only</p></div>
+            <button type="button" className="secondary" disabled={payInLoading} onClick={closePayIn}>Close</button>
+          </header>
+          <dl className="admin-detail-list admin-payin-summary">
+            <div><dt>Employee</dt><dd>{selected.user.fullName}<small>{selected.user.email}</small></dd></div>
+            <div><dt>Salary account</dt><dd>{selected.salaryAccount ? <>{selected.salaryAccount.bankName}<small>{selected.salaryAccount.maskedAccountNumber} · {selected.salaryAccount.status}</small></> : "Not provisioned"}</dd></div>
+          </dl>
+          <form onSubmit={event => { event.preventDefault(); void startSalaryPayIn(); }}>
+            <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
+            <input id="admin-salary-amount" inputMode="decimal" autoFocus value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00"/>
+            <div className="admin-payin-presets" role="group" aria-label="Quick amounts">
+              {[200000, 500000, 750000].map(value => <button key={value} type="button" className={payInAmount === String(value) ? "active" : ""} aria-pressed={payInAmount === String(value)} disabled={payInLoading} onClick={() => { setPayInAmount(String(value)); setError(""); }}>₦{value.toLocaleString("en-NG")}</button>)}
+            </div>
+            <p className="hint">The verified payment follows this employee&apos;s normal split rules.</p>
+            {error && <p className="error" role="alert">{error}</p>}
+            <div className="admin-modal-footer">
+              <button type="button" className="secondary" disabled={payInLoading} onClick={closePayIn}>Cancel</button>
+              <button type="submit" className="primary" disabled={payInLoading||!payInAmount.trim()}>{payInLoading ? "Preparing checkout…" : "Continue to checkout"}</button>
+            </div>
+          </form>
+        </section>
+      </div>}
+      {selected && !showPayInForm && <div className="admin-user-modal-backdrop" onMouseDown={event => {
         if (event.target === event.currentTarget) setSelected(null);
       }}>
       <section className="card admin-user-modal" role="dialog" aria-modal="true" aria-labelledby="admin-user-modal-title">
-        <div className="sectiontitle"><div><h3 id="admin-user-modal-title">{selected.user.fullName} <span className={selected.user.kycStatus==="APPROVED" ? "badge success" : "badge pending"}>{selected.user.kycStatus.replace(/_/g," ")}</span></h3><p className="hint">{selected.user.email} · {countryName(selected.user.countryCode)} · Joined {date(selected.user.createdAt)}</p></div><div className="actions"><button className="primary" disabled={!selected.user.eligibleForAdminPayIn} title={selected.user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>setShowPayInForm(value=>!value)}>Pay salary</button><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div></div>
-        <div className="stats" style={{marginTop:14}}>
+        <header className="admin-modal-header">
+          <div><h3 id="admin-user-modal-title">{selected.user.fullName} <span className={selected.user.kycStatus==="APPROVED" ? "badge success" : "badge pending"}>{selected.user.kycStatus.replace(/_/g," ")}</span></h3><p className="hint">{selected.user.email} · {countryName(selected.user.countryCode)} · Joined {date(selected.user.createdAt)}</p></div>
+          <div className="actions"><button type="button" className="primary" disabled={!selected.user.eligibleForAdminPayIn} title={selected.user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>{setPayInFromRow(false);setError("");setShowPayInForm(true);}}>Pay salary</button><button type="button" className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
+        </header>
+        {error && <p className="error" role="alert">{error}</p>}
+        <div className="stats admin-modal-stats">
           <div><small className="hint">Active wallets</small><b>{selected.wallets.filter(wallet=>wallet.type==="SAVINGS").length}</b></div>
           <div><small className="hint">Saved beneficiaries</small><b>{selected.beneficiaries.length}</b></div>
           <div><small className="hint">Active split rules</small><b>{selected.rules.filter(rule=>rule.enabled).length}</b></div>
           <div><small className="hint">Expected salary date</small><b>{selected.user.expectedSalaryDate ?? "Not set"}</b></div>
         </div>
-        <div className="sectiontitle" style={{marginTop:18}}>
+        <div className="admin-modal-account">
           <div><b>Salary collection account</b><p className="hint">{selected.salaryAccount ? selected.salaryAccount.bankName + " · " + selected.salaryAccount.maskedAccountNumber + " · " + selected.salaryAccount.status : "No static salary collection account is provisioned."}</p></div>
         </div>
-        {showPayInForm && selected.user.eligibleForAdminPayIn && <section className="card" style={{marginTop:14}}>
-          <h4>Initiate sandbox salary pay-in</h4>
-          <p className="hint">Flutterwave test checkout only. The verified payment follows the selected employee&apos;s normal split workflow.</p>
-          <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
-          <input id="admin-salary-amount" inputMode="decimal" value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00" style={{display:"block",width:"100%",marginTop:8}}/>
-          <button className="primary" style={{marginTop:12}} disabled={payInLoading||!payInAmount.trim()} onClick={()=>void startSalaryPayIn()}>{payInLoading ? "Preparing checkout…" : "Continue to Flutterwave test checkout"}</button>
-        </section>}
-        <div className="transaction-tabs admin-detail-tabs" role="tablist" aria-label="User details">
+        <div className="admin-detail-tabs" role="tablist" aria-label="User details">
           {([
             {value:"TRANSACTIONS",label:"Transactions"},{value:"SPLIT_RULES",label:"Split"},
             {value:"WALLETS",label:"Wallets"},{value:"BENEFICIARIES",label:"Beneficiary"},
@@ -283,26 +313,29 @@ export default function AdminPage() {
             className={detailTab===tab.value ? "active" : ""} onClick={()=>setDetailTab(tab.value)}>{tab.label}</button>)}
         </div>
         {detailTab === "PROFILE" && <>
-          <h4 style={{marginTop:18}}>Profile and verification</h4>
-          <p className="hint">Account ID: {selected.user.id}</p>
-          <p><b>Full name:</b> {selected.user.fullName}</p>
-          <p><b>Email:</b> {selected.user.email}</p>
-          <p><b>Phone:</b> {selected.user.phone ?? "Not provided"}</p>
-          <p><b>Country:</b> {countryName(selected.user.countryCode)}</p>
-          <p><b>Salary account:</b> {selected.salaryAccount ? selected.salaryAccount.bankName + " · " + selected.salaryAccount.maskedAccountNumber : "Not provisioned"}</p>
-          {selected.kycReview ? <div className="card" style={{marginTop:12}}>
-            <p><b>Verification reference:</b> {selected.kycReview.referenceId}</p>
-            <p><b>Status:</b> {selected.kycReview.status}</p>
-            <p><b>Provider status:</b> {selected.kycReview.providerStatus ?? "Unavailable"}</p>
-            <p><b>Government ID type:</b> {selected.kycReview.idType ?? "Unavailable"}</p>
-            <p><b>AML screening:</b> {checkLabel(selected.kycReview.amlStatus)}</p>
-            <p><b>Identity checks:</b> {checkLabel(selected.kycReview.identityChecksPassed)}</p>
-            <p><b>Liveness:</b> {checkLabel(selected.kycReview.livenessPassed)}</p>
-            <p><b>Completed:</b> {selected.kycReview.completedAt ? date(selected.kycReview.completedAt) : "—"}</p>
-            <p><b>Reviewed:</b> {selected.kycReview.reviewedAt ? date(selected.kycReview.reviewedAt) : "Not manually reviewed"}</p>
-            <p><b>Reviewed by:</b> {selected.kycReview.reviewedBy ? selected.kycReview.reviewedBy.slice(0,8) : "—"}</p>
-            {selected.kycReview.reviewReason && <p><b>Review reason:</b> {selected.kycReview.reviewReason}</p>}
-          </div> : <p className="hint">No KYC session has been created.</p>}
+          <h4>Profile</h4>
+          <dl className="admin-detail-list">
+            <div><dt>Full name</dt><dd>{selected.user.fullName}</dd></div>
+            <div><dt>Email</dt><dd>{selected.user.email}</dd></div>
+            <div><dt>Phone</dt><dd>{selected.user.phone ?? "Not provided"}</dd></div>
+            <div><dt>Country</dt><dd>{countryName(selected.user.countryCode)}</dd></div>
+            <div><dt>Salary account</dt><dd>{selected.salaryAccount ? selected.salaryAccount.bankName + " · " + selected.salaryAccount.maskedAccountNumber : "Not provisioned"}</dd></div>
+            <div><dt>Account ID</dt><dd>{selected.user.id}</dd></div>
+          </dl>
+          <h4>Identity verification</h4>
+          {selected.kycReview ? <dl className="admin-detail-list">
+            <div><dt>Status</dt><dd>{selected.kycReview.status.replace(/_/g," ")}</dd></div>
+            <div><dt>Provider status</dt><dd>{selected.kycReview.providerStatus ?? "Unavailable"}</dd></div>
+            <div><dt>Government ID type</dt><dd>{selected.kycReview.idType ?? "Unavailable"}</dd></div>
+            <div><dt>AML screening</dt><dd>{checkLabel(selected.kycReview.amlStatus)}</dd></div>
+            <div><dt>Identity checks</dt><dd>{checkLabel(selected.kycReview.identityChecksPassed)}</dd></div>
+            <div><dt>Liveness</dt><dd>{checkLabel(selected.kycReview.livenessPassed)}</dd></div>
+            <div><dt>Completed</dt><dd>{selected.kycReview.completedAt ? date(selected.kycReview.completedAt) : "—"}</dd></div>
+            <div><dt>Reviewed</dt><dd>{selected.kycReview.reviewedAt ? date(selected.kycReview.reviewedAt) : "Not manually reviewed"}</dd></div>
+            <div><dt>Reviewed by</dt><dd>{selected.kycReview.reviewedBy ? selected.kycReview.reviewedBy.slice(0,8) : "—"}</dd></div>
+            <div><dt>Verification reference</dt><dd>{selected.kycReview.referenceId}</dd></div>
+            {selected.kycReview.reviewReason && <div><dt>Review reason</dt><dd>{selected.kycReview.reviewReason}</dd></div>}
+          </dl> : <p className="hint">No KYC session has been created.</p>}
           <p className="hint" style={{marginTop:12}}>Identity numbers, selfie images and provider document URLs are intentionally not exposed in this workspace.</p>
         </>}
         {detailTab === "TRANSACTIONS" && <>
