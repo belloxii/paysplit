@@ -95,7 +95,7 @@ export default function AdminPaymentsPage() {
       {error && <p className="error" role="alert">{error}</p>}
       {notice && <p className="hint" role="status">{notice}</p>}
       <div className="stats">
-        <article className="card"><div className="sectiontitle"><span>Payment intents</span></div><h2>{summary?.totalPaymentIntents ?? "—"}</h2><p className="hint">All hosted checkout attempts</p></article>
+        <article className="card"><div className="sectiontitle"><span>Customer payment intents</span></div><h2>{summary?.totalPaymentIntents ?? "—"}</h2><p className="hint">All hosted checkout attempts</p></article>
         <article className="card"><div className="sectiontitle"><span>Successful intents</span><CheckCircle2 size={18}/></div><h2>{summary?.successfulIntents ?? "—"}</h2><p className="hint">Provider-verified payments</p></article>
         <article className="card"><div className="sectiontitle"><span>Verified deposits</span></div><h2>{summary?.successfulFlutterwaveDeposits ?? "—"}</h2><p className="hint">Flutterwave deposits recorded</p></article>
         <article className="card"><div className="sectiontitle"><span>Missing deposit links</span><AlertTriangle size={18}/></div><h2>{summary?.successfulIntentsMissingDeposit ?? "—"}</h2><p className="hint">Successful intents needing investigation</p></article>
