@@ -717,6 +717,10 @@ export function createAdminSalaryPayIn(userId: string, amountMinor: number, idem
     body: JSON.stringify({ userId, amountMinor }),
   });
 }
+export function verifyAdminSalaryPayIn(txRef: string, transactionId: number) {
+  const params = new URLSearchParams({ txRef, transactionId: String(transactionId) });
+  return request<FlutterwaveCheckout>(`/admin/salary-payins/verify?${params.toString()}`);
+}
 export function getAdminSalaryPayIns(page = 0, size = 20) {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
   return request<AdminSalaryPayInPage>(`/admin/salary-payins?${params.toString()}`);
