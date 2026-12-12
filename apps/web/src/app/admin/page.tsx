@@ -56,6 +56,7 @@ export default function AdminPage() {
   useEffect(() => { void load(); }, [load]);
 
   return (
+    <>
     
       <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Admin dashboard"
         description="Platform overview, salary collections and employee verification."
@@ -118,5 +119,6 @@ export default function AdminPage() {
         </div>
       </>}
     
+    </>
   );
 }
