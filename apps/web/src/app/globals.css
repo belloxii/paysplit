@@ -1347,3 +1347,15 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
     top: 15px;
   }
 }
+
+
+.header-profile-dropdown .profile-menu-identity {
+  padding: 10px 10px 12px;
+  margin: 0 0 4px;
+  border-bottom: 1px solid #edf1f5;
+  color: #17334a;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
