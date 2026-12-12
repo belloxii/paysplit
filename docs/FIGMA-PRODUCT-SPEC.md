@@ -1,9 +1,8 @@
 # PaySplit — Complete Figma Product Specification & Gap Audit
 
-**Status:** Audit baseline; implementation must not be declared complete from route existence alone.  
-**References reviewed:** `PaySplit (5).pdf` (desktop/web, 64 pages) and `PaySplit.pdf` (mobile, 75 pages).  
-**Frontend candidate audited:** `belloxii/paysplit`, branch `fix/figma-visual-parity`, HEAD `3c7266394e431bad0ebfbd632f98e35c40a45f11`.  
-**Backend audited:** `belloxii/paysplit-api`, main HEAD `48c3e6548b2d57db66d5001de44c1b81c6bcfcf2`.
+**Status:** Historical design-to-code baseline. The current implementation and remaining acceptance status are maintained in [FIGMA-SCREEN-CHECKLIST.md](FIGMA-SCREEN-CHECKLIST.md); the detailed assessment below should not be read as the live status of `main`.  
+**Current audit:** 12 December 2026, against frontend `main` at `425d59ede47cff6e877d9256d474bdaeb13d2153` and backend `main` at `dee7ffff0f03c8aba8ee3f96b470517c973111c0`.  
+**References reviewed:** `PaySplit (5).pdf` (desktop/web, 64 pages) and `PaySplit.pdf` (mobile, 75 pages).
 
 This document inventories unique screens and meaningful states/interactions across both exports. Repeated/blurred transition frames are called out as state variants rather than duplicated as separate pages. Sample people, account numbers, balances, dates, salary values and transaction rows in the PDFs are design placeholders and must never become signed-in customer data.
 
@@ -14,7 +13,7 @@ This document inventories unique screens and meaningful states/interactions acro
 3. A verified deposit must be provider-verified and webhook-confirmed before ledger credit/allocation. Simulated deposits are test records only; they are not cash and must not be represented as successful bank transfers.
 4. The role brief's funding model is a dedicated PaySplit collection account funded by incoming salary/pay-in. Do not debit an external salary bank account. The mobile card-entry and desktop card/bank-link screens below conflict with that rule; do not store card PAN/CVV or implement direct debit as a shortcut. Resolve the intended payment-method semantics before implementation. The safe product interpretation is to provision/show the user's dedicated collection account.
 5. Identity and liveness are server/provider decisions. A browser callback, screenshot or local flag cannot approve KYC. Keep raw BVN/NIN and identity documents out of logs and ordinary application records.
-6. KYC may be skipped during initial setup, but restricted actions (beneficiary creation, payouts, account provisioning where required) remain blocked until the backend reports approval.
+6. KYC may be skipped during initial setup. Beneficiary details and draft split rules may be configured before approval; account provisioning where required, split-rule activation, automatic/manual split execution and external payouts remain blocked until the latest backend KYC session is APPROVED.
 7. All financial operations need idempotency, explicit pending/failed/review states, ledger reconciliation and clear sandbox labels.
 8. Screens must support loading, empty, error, success, validation and permission/eligibility states where applicable.
 9. Desktop and mobile are first-class layouts. A desktop route rendered in a narrow viewport is not by itself proof of mobile parity.
