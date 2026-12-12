@@ -43,6 +43,8 @@ export default function AdminPage() {
   const [walletActivityType, setWalletActivityType] = useState("");
   const [ruleQuery, setRuleQuery] = useState("");
   const [ruleStatus, setRuleStatus] = useState("ALL");
+  const [beneficiaryQuery, setBeneficiaryQuery] = useState("");
+  const [beneficiaryStatus, setBeneficiaryStatus] = useState("ALL");
 
   async function load(nextQuery = appliedQuery, nextPage = page) {
     setLoading(true); setError(""); setForbidden(false);
@@ -95,7 +97,7 @@ export default function AdminPage() {
 
   async function openUser(user: AdminUserSummary, openPayIn = false) {
     setSelected(null);
-    setWalletActivity(null); setWalletActivityPage(0); setWalletActivityQuery(""); setWalletActivityType(""); setRuleQuery(""); setRuleStatus("ALL");
+    setWalletActivity(null); setWalletActivityPage(0); setWalletActivityQuery(""); setWalletActivityType(""); setRuleQuery(""); setRuleStatus("ALL"); setBeneficiaryQuery(""); setBeneficiaryStatus("ALL");
     setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setDetailLoading(true); setError("");
     try { setSelected(await getAdminUser(user.id)); }
     catch (reason) {
@@ -139,6 +141,18 @@ export default function AdminPage() {
     && [rule.name, rule.destinationType, rule.destinationReference ?? ""]
       .some(value => value.toLowerCase().includes(ruleQuery.toLowerCase()))
   ) ?? [];
+
+  const visibleBeneficiaries = selected?.beneficiaries.filter(item => {
+    const linkedRule = selected.rules.find(rule =>
+      rule.destinationType === "BENEFICIARY" && rule.destinationReference === item.id
+    );
+    const statusMatches = beneficiaryStatus === "ALL"
+      || (beneficiaryStatus === "ACTIVE" && Boolean(linkedRule?.enabled))
+      || (beneficiaryStatus === "PAUSED" && Boolean(linkedRule && !linkedRule.enabled));
+    const queryMatches = [item.accountName, item.bankName, item.category, item.maskedAccountNumber]
+      .some(value => value.toLowerCase().includes(beneficiaryQuery.toLowerCase()));
+    return statusMatches && queryMatches;
+  }) ?? [];
 
   return <AdminShell>
     <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Manage users" description="Search employees, inspect verification and salary information, and initiate eligible sandbox salary pay-ins." action={<div className="actions"><Link className="secondary" href="/admin/kyc">KYC review queue</Link><Link className="secondary" href="/admin/salary-transactions">Salary transactions</Link><Link className="secondary" href="/admin/salary-payins">Salary test runs</Link><Link className="secondary" href="/admin/payments">Payment operations</Link><button className="secondary" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button></div>}/>
@@ -326,8 +340,19 @@ export default function AdminPage() {
           </> : <p className="hint">No wallet ledger activity matches these filters.</p>}
         </>}
         {detailTab === "BENEFICIARIES" && <>
-          <h4 style={{marginTop:18}}>Beneficiaries</h4>
-          {selected.beneficiaries.length ? <div className="tablewrap"><table><thead><tr><th>Account name</th><th>Bank</th><th>Account number</th><th>Category</th><th>Next split</th></tr></thead><tbody>{selected.beneficiaries.map(item=><tr key={item.id}><td>{item.accountName}</td><td>{item.bankName}</td><td>{item.maskedAccountNumber}</td><td>{item.category}</td><td>{item.nextSplitDate ?? "Not linked to a split rule"}</td></tr>)}</tbody></table></div>:<p className="hint">No beneficiaries saved.</p>}
+          <div className="sectiontitle" style={{marginTop:18}}>
+            <div><h4>All beneficiaries</h4><p className="hint">{selected.beneficiaries.length} saved beneficiaries · account numbers are masked.</p></div>
+            <div className="actions">
+              <input aria-label="Search beneficiaries" placeholder="Search recipient, bank or category" value={beneficiaryQuery} onChange={event=>setBeneficiaryQuery(event.target.value)}/>
+              <select aria-label="Filter beneficiary split status" value={beneficiaryStatus} onChange={event=>setBeneficiaryStatus(event.target.value)}>
+                <option value="ALL">All</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option>
+              </select>
+            </div>
+          </div>
+          {visibleBeneficiaries.length ? <div className="tablewrap"><table><thead><tr><th>Account name</th><th>Bank</th><th>Account number</th><th>Category</th><th>Next split</th><th>Rule status</th></tr></thead><tbody>{visibleBeneficiaries.map(item=>{
+            const linkedRule = selected.rules.find(rule => rule.destinationType==="BENEFICIARY" && rule.destinationReference===item.id);
+            return <tr key={item.id}><td>{item.accountName}</td><td>{item.bankName}</td><td>{item.maskedAccountNumber}</td><td>{item.category}</td><td>{item.nextSplitDate ?? "Not scheduled"}</td><td>{linkedRule ? (linkedRule.enabled ? "Active" : "Paused") : "No rule"}</td></tr>;
+          })}</tbody></table></div>:<p className="hint">{selected.beneficiaries.length ? "No beneficiaries match these filters." : "No beneficiaries saved."}</p>}
         </>}
       </section>}
       <p className="hint" style={{marginTop:16}}>Operational safety: salary pay-ins are sandbox-only, require approved KYC and an active salary account, and are audited. Manual KYC decisions and payment reconciliation remain in their dedicated workflows.</p>
