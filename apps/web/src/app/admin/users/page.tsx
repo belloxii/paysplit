@@ -247,9 +247,17 @@ export default function AdminPage() {
         </div>}
       </section>
 
-      {detailLoading && <section className="card" style={{marginTop:18}}><p className="hint">Loading user details…</p></section>}
-      {selected && <section className="card" style={{marginTop:18}}>
-        <div className="sectiontitle"><div><h3>{selected.user.fullName} <span className={selected.user.kycStatus==="APPROVED" ? "badge success" : "badge pending"}>{selected.user.kycStatus.replace(/_/g," ")}</span></h3><p className="hint">{selected.user.email} · {countryName(selected.user.countryCode)} · Joined {date(selected.user.createdAt)}</p></div><div className="actions"><button className="primary" disabled={!selected.user.eligibleForAdminPayIn} title={selected.user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>setShowPayInForm(value=>!value)}>Pay salary</button><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div></div>
+      {detailLoading && <div className="admin-user-modal-backdrop" role="presentation">
+        <section className="admin-user-modal admin-user-modal-loading" role="dialog" aria-modal="true" aria-label="Loading user details">
+          <RefreshCw size={20} className="admin-user-modal-spinner"/>
+          <p className="hint">Loading user details…</p>
+        </section>
+      </div>}
+      {selected && <div className="admin-user-modal-backdrop" onMouseDown={event => {
+        if (event.target === event.currentTarget) setSelected(null);
+      }}>
+      <section className="card admin-user-modal" role="dialog" aria-modal="true" aria-labelledby="admin-user-modal-title">
+        <div className="sectiontitle"><div><h3 id="admin-user-modal-title">{selected.user.fullName} <span className={selected.user.kycStatus==="APPROVED" ? "badge success" : "badge pending"}>{selected.user.kycStatus.replace(/_/g," ")}</span></h3><p className="hint">{selected.user.email} · {countryName(selected.user.countryCode)} · Joined {date(selected.user.createdAt)}</p></div><div className="actions"><button className="primary" disabled={!selected.user.eligibleForAdminPayIn} title={selected.user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>setShowPayInForm(value=>!value)}>Pay salary</button><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div></div>
         <div className="stats" style={{marginTop:14}}>
           <div><small className="hint">Active wallets</small><b>{selected.wallets.filter(wallet=>wallet.type==="SAVINGS").length}</b></div>
           <div><small className="hint">Saved beneficiaries</small><b>{selected.beneficiaries.length}</b></div>
@@ -405,7 +413,8 @@ export default function AdminPage() {
             return <tr key={item.id}><td>{item.accountName}</td><td>{item.bankName}</td><td>{item.maskedAccountNumber}</td><td>{item.category}</td><td>{item.nextSplitDate ?? "Not scheduled"}</td><td>{linkedRule ? (linkedRule.enabled ? "Active" : "Paused") : "No rule"}</td></tr>;
           })}</tbody></table></div>:<p className="hint">{selected.beneficiaries.length ? "No beneficiaries match these filters." : "No beneficiaries saved."}</p>}
         </>}
-      </section>}
+      </section>
+      </div>}
       <p className="hint" style={{marginTop:16}}>Operational safety: salary pay-ins are sandbox-only, require approved KYC and an active salary account, and are audited. Manual KYC decisions and payment reconciliation remain in their dedicated workflows.</p>
     </>}
     </>
