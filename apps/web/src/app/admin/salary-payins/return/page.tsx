@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Clock3, ShieldCheck, XCircle } from "lucide-react";
+import { CheckCircle2, Clock3, XCircle } from "lucide-react";
 import { ApiError, FlutterwaveCheckout, verifyAdminSalaryPayIn } from "../../../../lib/api";
 import { AdminShell } from "../../../../components/admin/admin-shell";
 import { PageHeading } from "../../../../components/ui/page-heading";
@@ -44,7 +44,7 @@ export default function AdminSalaryPayInReturnPage() {
           {successful ? <CheckCircle2 size={30}/> : failed ? <XCircle size={30}/> : <Clock3 size={30}/>}
           <h3 style={{marginTop:10}}>{successful ? "Test salary payment confirmed" : failed ? "Test salary payment failed" : "Payment is awaiting confirmation"}</h3>
           <p className="hint">{money(payment.amountMinor)} · {payment.txRef} · {payment.status}</p>
-          <p className="hint">{successful ? "The provider payment has been verified and PaySplit has processed it through the target user's split workflow. Open the run history to inspect allocations and skipped rules." : "The provider status is not yet successful. Refresh the run history before initiating another test payment."}</p>
+          <p className="hint">{successful ? "The provider payment has been verified and PaySplit has processed it through the target user&apos;s split workflow. Open the run history to inspect allocations and skipped rules." : "The provider status is not yet successful. Refresh the run history before initiating another test payment."}</p>
         </div> : null}
         <div className="actions" style={{marginTop:18}}>
           <Link className="primary" href="/admin/salary-payins">View salary test runs</Link>
