@@ -120,11 +120,6 @@ export default function AdminPage() {
       </div>
 
 
-      <section className="card" style={{marginTop:18}}>
-        <div className="sectiontitle"><div><h3>Recent salary payments</h3><p className="hint">Latest provider payment intents across the platform.</p></div><Link className="secondary" href="/admin/payments">View payment operations</Link></div>
-        {loading ? <p className="hint">Loading recent payments…</p> : recentPayments.length ? <div className="tablewrap"><table><thead><tr><th>Reference</th><th>Amount</th><th>Type</th><th>Status</th><th>Date</th></tr></thead><tbody>{recentPayments.map(payment=><tr key={payment.id}><td>{payment.txRef}</td><td>{money(payment.amountMinor)}</td><td>{payment.adminInitiatedBy ? "Admin test pay-in" : "Customer checkout"}</td><td>{payment.status.replace(/_/g," ")}</td><td>{date(payment.createdAt)}</td></tr>)}</tbody></table></div> : <div className="empty">No payment activity yet.</div>}
-      </section>
-
       <section id="users" className="card" style={{marginTop:18}}>
         <div className="sectiontitle"><div><h3>User directory</h3><p className="hint">Search by name or email. Select a user to inspect safe operational details.</p></div><span className="badge pending">{users?.totalElements ?? 0} accounts</span></div>
         <form onSubmit={search} className="actions" style={{margin:"16px 0"}}>
