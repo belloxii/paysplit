@@ -62,6 +62,10 @@
 | SET-01 | Preferences | Notification and account settings | /settings persists in-app, email and SMS preference flags through the authenticated preferences API; delivery availability is clearly disclosed | In-app preferences are persisted; SMTP email delivery is implemented but needs relay credentials and delivery QA. SMS delivery is not connected. |
 | SET-02 | Security | Password, MFA, devices and biometrics | /settings supports current-password-verified password change; backend revokes all prior bearer sessions. MFA and per-device session listing remain unavailable | Partial; password change implemented, MFA/device management blocked |
 | NOT-01 | Notifications | All/Unread/Read, read state and empty states | /notifications provides filters and API-backed mark-read action | Implemented; screenshot QA pending |
+| SEC-01 | Abuse protection | Authentication and sensitive-operation rate limits | Backend applies per-IP fixed-window limits: 10/min auth, 30/min transfers/payments/KYC, 60/min admin; provider webhooks and health probes are exempt | Implemented in-process; shared-store/distributed production limiter pending |
+| PRIV-01 | Personal data export | Export profile and financial records securely | Authenticated GET /api/v1/profile/export returns profile, KYC status, salary schedule/account, wallets, beneficiaries, split rules, deposits and transfers; export is audited and excludes credentials/raw provider payloads | Implemented; verify encrypted-field key configuration and download in deployed environment |
+| API-01 | API documentation | OpenAPI contract and interactive API reference | Springdoc exposes /api-docs and /swagger-ui.html; protected operations require JWT and provider webhooks retain signature verification | Implemented; verify deployed access and endpoint coverage |
+| OBS-01 | Health and readiness | Application health/readiness checks | Spring Boot Actuator health, liveness and readiness probes are enabled | Implemented; external error tracking and structured log aggregation remain deployment work |
 | ADMIN-01 | Admin overview and user management | Overview, users, eligibility, salary account and user-detail tabs | /admin shows platform totals, recent payment activity and a searchable user directory; user detail includes masked salary account and beneficiary data, KYC review metadata, wallets, split rules, deposits, transfers and split outcomes | Implemented; screenshot and role QA pending |
 | ADMIN-02 | Manual KYC review | Pending verification queue, decision reason, approve/reject and notification | /admin/kyc lists NEEDS_REVIEW sessions; only ADMIN can approve/reject with a mandatory reason; reviewer, time and reason are persisted and audited; user is notified; raw BVN/NIN/selfie payloads are not exposed | Implemented; provider and role QA pending |
 | ADMIN-03 | Salary pay-in and run history | Eligible-user pay-in, provider checkout, split breakdown and run history | Eligible users require APPROVED KYC and an active static salary account; /admin initiates a Flutterwave test checkout only with a test secret key; verified pay-ins use the existing split/ledger path, are labelled FLUTTERWAVE_ADMIN_TEST, excluded from live salary totals and shown in /admin/salary-payins with allocation and skipped-rule reasons | Implemented in code; sandbox round-trip QA pending |
@@ -80,12 +84,13 @@
 ## Remaining backend dependencies
 
 1. SMTP email processor is merged; configure relay credentials in the backend host and test verification, password reset and opted-in notifications.
-2. Confirm the deployed database has applied all Flyway migrations, especially V19, V20 and V21.
+2. Confirm the deployed database has applied all Flyway migrations, especially V19–V24 (V22 account ID sequence, V23 admin KYC review, V24 admin salary pay-in tracking).
 3. Verify Dojah identity/liveness and Flutterwave static-account creation plus repeated incoming transfers in sandbox.
 4. Run end-to-end automatic and manual salary allocation (including beneficiary payouts), payout failure, retry, duplicate-webhook and reconciliation tests.
 5. Complete screenshot comparison against both supplied PDFs at desktop, tablet and mobile sizes.
 6. Complete keyboard, focus, contrast, screen-reader, overflow and touch-target QA.
 7. MFA, per-device session management and SMS delivery are not currently implemented; treat as secondary unless required by the final assessment rubric. CSV and PDF statements are implemented, subject to deployed endpoint verification.
 8. CSV statements support caller-selected date ranges up to 366 days; wallet activity is sourced from the ledger.
+9. The application rate limiter is process-local; use a shared store and trusted proxy configuration before horizontal production scaling.
 
 **A screen is not complete from appearance alone.** The API states and relevant security/financial workflow must also pass acceptance. Visual parity remains subject to screenshot comparison against the two uploaded PDFs.
