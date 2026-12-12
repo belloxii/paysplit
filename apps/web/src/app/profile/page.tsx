@@ -41,9 +41,6 @@ export default function ProfilePage() {
   const [wallets, setWallets] = useState<SavingsWallet[]>([]);
   const [accounts, setAccounts] = useState<VirtualAccount[]>([]);
   const [kycStatus, setKycStatus] = useState("UNAVAILABLE");
-  const [identityType, setIdentityType] = useState<"BVN" | "NIN">("BVN");
-  const [identityNumber, setIdentityNumber] = useState("");
-  const [identityConsent, setIdentityConsent] = useState(false);
   const [creatingAccount, setCreatingAccount] = useState(false);
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -165,14 +162,10 @@ export default function ProfilePage() {
     event.preventDefault();
     setError(""); setNotice("");
     if (!verified) { setError("Complete identity verification before generating your salary collection account."); return; }
-    if (!/^\\d{11}$/.test(identityNumber)) { setError("Enter a valid 11-digit BVN or NIN."); return; }
-    if (!identityConsent) { setError("You must provide consent before your identity number is sent to Flutterwave."); return; }
     setCreatingAccount(true);
     try {
-      const created = await createPermanentVirtualAccount(identityType, identityNumber, crypto.randomUUID());
+      const created = await createPermanentVirtualAccount(crypto.randomUUID());
       setAccounts(current => [created, ...current.filter(item => item.id !== created.id && item.accountType !== "STATIC")]);
-      setIdentityNumber("");
-      setIdentityConsent(false);
       setNotice("Your salary collection account has been created.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to generate your salary collection account. Please try again.");
@@ -228,19 +221,8 @@ export default function ProfilePage() {
                   {!verified ? <p className="profile-empty">Complete and pass identity verification to generate your permanent salary collection account.</p> : <>
                     <p className="profile-account-help">Generate your dedicated NGN account to receive salary payments. PaySplit will not debit your external bank account.</p>
                     <form className="profile-account-generation-form" onSubmit={submitPermanentAccount}>
-                      <label>Identity document
-                        <select value={identityType} onChange={event => setIdentityType(event.target.value as "BVN" | "NIN")}>
-                          <option value="BVN">BVN</option><option value="NIN">NIN</option>
-                        </select>
-                      </label>
-                      <label>{identityType} number
-                        <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} minLength={11} pattern="[0-9]{11}" required value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\\D/g, "").slice(0, 11))} placeholder="Enter 11-digit number"/>
-                      </label>
-                      <label className="profile-account-consent">
-                        <input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} required/>
-                        <span>I consent to PaySplit sending this BVN/NIN to Flutterwave only to provision my dedicated account. PaySplit does not store this identity number.</span>
-                      </label>
-                      <button className="profile-primary-button" type="submit" disabled={creatingAccount || !identityConsent || identityNumber.length !== 11}>
+                      <p className="profile-account-help">Your NIN was securely captured during identity verification. Generate your dedicated NGN salary collection account without entering it again.</p>
+                      <button className="profile-primary-button" type="submit" disabled={creatingAccount}>
                         <WalletCards size={15}/>{creatingAccount ? "Generating account…" : "Generate Account"}
                       </button>
                     </form>
