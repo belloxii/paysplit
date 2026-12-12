@@ -83,7 +83,8 @@ export default function AdminPaymentsPage() {
     }
   }
 
-  return 
+  return (
+    <>
     <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Payment operations"
       description="Investigate Flutterwave payment intents and compare provider-verified collections with PaySplit deposit records."
       action={<button className="secondary" onClick={() => void load()} disabled={loading}><RefreshCw size={15}/> Refresh</button>} />
@@ -144,5 +145,6 @@ export default function AdminPaymentsPage() {
         <p className="hint">This console cannot create payments, mark payments successful by hand, edit wallet balances, issue refunds or initiate payouts.</p>
       </section>
     </>}
-  ;
+    </>
+  );
 }
