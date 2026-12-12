@@ -253,10 +253,12 @@ export interface ApiPage<T> {
   last: boolean;
 }
 
-export function getDepositsPage(input: { from?: string; to?: string; page: number; size: number }) {
+export function getDepositsPage(input: { from?: string; to?: string; query?: string; status?: string; page: number; size: number }) {
   const params = new URLSearchParams({ page: String(input.page), size: String(input.size) });
   if (input.from) params.set("from", input.from);
   if (input.to) params.set("to", input.to);
+  if (input.query) params.set("query", input.query);
+  if (input.status) params.set("status", input.status);
   return request<ApiPage<Deposit>>(`/deposits/page?${params.toString()}`);
 }
 
@@ -499,10 +501,12 @@ export function createTransfer(input: { beneficiaryId: string; walletAccountId: 
     body: JSON.stringify(input),
   });
 }
-export function getTransfersPage(input: { from?: string; to?: string; page: number; size: number }) {
+export function getTransfersPage(input: { from?: string; to?: string; query?: string; status?: string; page: number; size: number }) {
   const params = new URLSearchParams({ page: String(input.page), size: String(input.size) });
   if (input.from) params.set("from", input.from);
   if (input.to) params.set("to", input.to);
+  if (input.query) params.set("query", input.query);
+  if (input.status) params.set("status", input.status);
   return request<ApiPage<Transfer>>(`/transfers/page?${params.toString()}`);
 }
 export function getTransfers() {
