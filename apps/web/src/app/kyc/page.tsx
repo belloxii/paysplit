@@ -32,6 +32,8 @@ export default function KycPage() {
   const [widgetCanResume, setWidgetCanResume] = useState(false);
   const [error, setError] = useState("");
   const [widgetMessage, setWidgetMessage] = useState("");
+  const [nin, setNin] = useState("");
+  const [ninConsent, setNinConsent] = useState(false);
 
   const loadExistingSession = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -131,7 +133,9 @@ export default function KycPage() {
         setVerificationStarted(true);
         return;
       }
-      const nextSession = await startKycSession();
+      if (!/^[0-9]{11}$/.test(nin)) { setError("Enter your valid 11-digit NIN before starting verification."); return; }
+      if (!ninConsent) { setError("Please consent to secure NIN storage and its use for verification and account provisioning."); return; }
+      const nextSession = await startKycSession(nin, ninConsent);
       setSession(nextSession);
       setVerificationStarted(true);
     } catch (cause) {
@@ -173,10 +177,14 @@ export default function KycPage() {
             <p className="error" role="alert">{error}</p>
             <button className="secondary" disabled={busy} onClick={() => void loadExistingSession()}>Retry status check</button>
           </> : !session ? <>
-            <div className="empty"><ShieldCheck size={24}/><div><b>Identity verification has not been started</b><p>You can complete this step now or skip it and return later. Beneficiary creation and payouts remain restricted until verification is approved.</p></div></div>
-            <button className="primary" disabled={busy} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Start verification"} <ArrowRight size={16}/></button>
+            <div className="empty"><ShieldCheck size={24}/><div><b>Enter your NIN to begin</b><p>Use the same NIN you will submit in Dojah. PaySplit encrypts it for account setup and checks whether Dojah returns a matching value.</p></div></div>
+            <label className="profile-form-label">11-digit National Identification Number (NIN)
+              <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={nin} onChange={event => setNin(event.target.value.replace(/\\D/g, "").slice(0, 11))} placeholder="Enter your 11-digit NIN" />
+            </label>
+            <label className="profile-account-consent"><input type="checkbox" checked={ninConsent} onChange={event => setNinConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my NIN for identity verification and, after approval, sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+            <button className="primary" disabled={busy || nin.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Continue to Dojah"} <ArrowRight size={16}/></button>
           </> : approved ? <>
-            <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Passed</h2><p>Your identity verification was approved by the server after processing Dojah’s signed webhook.</p></div>
+            <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Passed</h2><p>Your identity verification was approved by the server after processing Dojah’s signed webhook.</p><p>Visit your Profile to generate your permanent salary collection account.</p><Link className="primary" href="/profile">Go to Profile <ArrowRight size={16}/></Link></div>
           </> : processing && !verificationStarted ? <>
             <div className="kyc-result"><ShieldCheck size={28}/><h2>{needsManualReview ? "Manual review required" : widgetCanResume ? "Verification window closed" : "Verification in progress"}</h2><p>{needsManualReview ? "Dojah completed the verification flow, but one or more identity, liveness or AML checks require manual review. PaySplit will not approve this account automatically. You cannot submit another verification while this review is pending." : widgetCanResume ? "Your verification was not marked as complete. Resume the same Dojah session to continue; this will not create a duplicate verification." : "Your details may have been submitted or the secure session may still be active. Refresh to check whether Dojah has returned a decision."}</p></div>
             <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
