@@ -667,8 +667,9 @@ export function getAdminSalaryDeposits(page = 0, size = 5) {
 export function getAdminOverview() {
   return request<AdminOverview>("/admin/overview");
 }
-export function getAdminUsers(query = "", page = 0, size = 20) {
+export function getAdminUsers(query = "", page = 0, size = 20, status = "") {
   const params = new URLSearchParams({ query, page: String(page), size: String(size) });
+  if (status) params.set("status", status);
   return request<AdminUserPage>(`/admin/users?${params.toString()}`);
 }
 export function getAdminUser(id: string) {
