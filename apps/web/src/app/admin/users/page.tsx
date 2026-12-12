@@ -7,8 +7,8 @@ import { Search, Users, ShieldCheck, CreditCard, ArrowDownToLine, AlertTriangle,
 import { AdminShell } from "../../../components/admin/admin-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 import {
-  AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, AdminPaymentOperation, ApiError,
-  getAdminOverview, getAdminUsers, getAdminUser, getAdminPayments, createAdminSalaryPayIn,
+  AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, ApiError,
+  getAdminOverview, getAdminUsers, getAdminUser, createAdminSalaryPayIn,
 } from "../../../lib/api";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", {
@@ -22,9 +22,11 @@ const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
 export default function AdminPage() {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [users, setUsers] = useState<AdminUserPage | null>(null);
-  const [recentPayments, setRecentPayments] = useState<AdminPaymentOperation[]>([]);
+
   const [selected, setSelected] = useState<AdminUserDetail | null>(null);
-  const [detailTab, setDetailTab] = useState("OVERVIEW");
+  const [detailTab, setDetailTab] = useState("TRANSACTIONS");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [showPayInForm, setShowPayInForm] = useState(false);
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -38,10 +40,10 @@ export default function AdminPage() {
   async function load(nextQuery = appliedQuery, nextPage = page) {
     setLoading(true); setError(""); setForbidden(false);
     try {
-      const [summary, directory, payments] = await Promise.all([
-        getAdminOverview(), getAdminUsers(nextQuery, nextPage, 20), getAdminPayments("", 0, 5),
+      const [summary, directory] = await Promise.all([
+        getAdminOverview(), getAdminUsers(nextQuery, nextPage, 20, statusFilter),
       ]);
-      setOverview(summary); setUsers(directory); setRecentPayments(payments.content);
+      setOverview(summary); setUsers(directory);
     } catch (reason) {
       if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
       else setError(reason instanceof Error ? reason.message : "Unable to load admin data.");
@@ -50,9 +52,9 @@ export default function AdminPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getAdminOverview(), getAdminUsers("", 0, 20), getAdminPayments("", 0, 5)])
-      .then(([summary, directory, payments]) => {
-        if (active) { setOverview(summary); setUsers(directory); setRecentPayments(payments.content); }
+    Promise.all([getAdminOverview(), getAdminUsers("", 0, 20, statusFilter)])
+      .then(([summary, directory]) => {
+        if (active) { setOverview(summary); setUsers(directory); }
       })
       .catch(reason => {
         if (!active) return;
@@ -61,16 +63,16 @@ export default function AdminPage() {
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [statusFilter]);
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setAppliedQuery(query.trim()); setPage(0);
     await load(query.trim(), 0);
   }
 
-  async function openUser(user: AdminUserSummary) {
+  async function openUser(user: AdminUserSummary, openPayIn = false) {
     setSelected(null);
-    setDetailTab("OVERVIEW"); setDetailLoading(true); setError("");
+    setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setDetailLoading(true); setError("");
     try { setSelected(await getAdminUser(user.id)); }
     catch (reason) {
       if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
