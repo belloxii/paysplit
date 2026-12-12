@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import {
   ApiError, changePassword, getCurrentKycSession, getNotificationPreferences,
-  getProfile, getSavingsWallets, getSalarySchedule, getVirtualAccounts,
+  getProfile, getSavingsWallets, getSalarySchedule, getVirtualAccounts, getWallets, WalletAccount,
   createPermanentVirtualAccount, NotificationPreferences, SalaryFrequency, SavingsWallet,
   UserProfile, VirtualAccount, updateNotificationPreferences, updateProfile,
   saveSalarySchedule
@@ -40,6 +40,7 @@ export default function ProfilePage() {
   });
   const [wallets, setWallets] = useState<SavingsWallet[]>([]);
   const [accounts, setAccounts] = useState<VirtualAccount[]>([]);
+  const [balances, setBalances] = useState<WalletAccount[] | null>(null);
   const [kycStatus, setKycStatus] = useState("UNAVAILABLE");
   const [kycIdentityType, setKycIdentityType] = useState<"NIN" | "BVN" | null>(null);
   const [creatingAccount, setCreatingAccount] = useState(false);
@@ -59,10 +60,10 @@ export default function ProfilePage() {
     let active = true;
     Promise.allSettled([
       getProfile(), getNotificationPreferences(), getSalarySchedule(),
-      getSavingsWallets(), getVirtualAccounts(), getCurrentKycSession()
+      getSavingsWallets(), getVirtualAccounts(), getCurrentKycSession(), getWallets()
     ] as const).then(results => {
       if (!active) return;
-      const [p, n, s, w, a, k] = results;
+      const [p, n, s, w, a, k, b] = results;
       const failures: string[] = [];
       if (p.status === "fulfilled") setProfile(p.value);
       else failures.push("profile");
@@ -78,6 +79,8 @@ export default function ProfilePage() {
       } else if (s.status === "rejected") failures.push("salary schedule");
       if (w.status === "fulfilled") setWallets(w.value.filter(item => !item.archived));
       else failures.push("wallet summaries");
+      if (b.status === "fulfilled") setBalances(b.value);
+      else failures.push("account balance");
       if (a.status === "fulfilled") setAccounts(a.value);
       else failures.push("account details");
       if (k.status === "fulfilled") { setKycStatus(k.value.status); setKycIdentityType(k.value.identityType); }
@@ -229,6 +232,17 @@ export default function ProfilePage() {
                     </form>
                   </>}
                 </>}
+              </section>
+
+              <section className="profile-card profile-account-card">
+                <h3><Wallet size={17}/>Account Balance</h3>
+                {balances ? <>
+                  <span className="profile-field-label">Available balance</span>
+                  <div className="profile-account-number"><strong>{money(balances.find(item => item.type === "AVAILABLE")?.balanceMinor ?? 0, "NGN")}</strong></div>
+                  <span className="profile-field-label">Total including savings and pending payouts</span>
+                  <b>{money(balances.reduce((sum, item) => sum + item.balanceMinor, 0), "NGN")}</b>
+                  <p className="profile-account-help">Money split into savings or payouts is not part of your available balance.</p>
+                </> : <p className="profile-empty">Your balance could not be loaded.</p>}
               </section>
 
               <section className="profile-wallets">
