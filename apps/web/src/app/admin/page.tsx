@@ -113,7 +113,7 @@ export default function AdminPage() {
         <article className="card"><div className="sectiontitle"><span>Transfers needing attention</span><AlertTriangle size={18}/></div><h2>{loading ? "—" : overview?.pendingTransfers ?? 0}</h2><p className="hint">{overview?.failedTransfers ?? 0} failed transfers</p></article>
       </div>
 
-      <section className="card" style={{marginTop:18}}>
+      <section id="users" className="card" style={{marginTop:18}}>
         <div className="sectiontitle"><div><h3>User directory</h3><p className="hint">Search by name or email. Select a user to inspect safe operational details.</p></div><span className="badge pending">{users?.totalElements ?? 0} accounts</span></div>
         <form onSubmit={search} className="actions" style={{margin:"16px 0"}}>
           <label className="searchbox" style={{display:"flex",alignItems:"center",gap:8,flex:1}}><Search size={17}/><input aria-label="Search users" placeholder="Search name or email" value={query} onChange={e=>setQuery(e.target.value)}/></label>
