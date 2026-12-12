@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
 import { ApiError, AdminKycReviewItem, AdminKycReviewPage, getAdminKycReviews, decideAdminKycReview } from "../../../lib/api";
-import { WorkspaceShell } from "../../../components/ui/workspace-shell";
+import { AdminShell } from "../../../components/admin/admin-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
@@ -61,7 +61,7 @@ export default function AdminKycQueuePage() {
   }
 
   return (
-    <WorkspaceShell>
+    <AdminShell>
       <PageHeading eyebrow="RESTRICTED OPERATIONS" title="KYC review queue"
         description="Review completed Dojah checks that require a human compliance decision."
         action={<Link className="secondary" href="/admin"><ArrowLeft size={15}/> Admin console</Link>} />
@@ -105,6 +105,6 @@ export default function AdminKycQueuePage() {
           </div>
         </section>}
       </>}
-    </WorkspaceShell>
+    </AdminShell>
   );
 }
