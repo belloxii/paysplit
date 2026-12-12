@@ -114,9 +114,9 @@ export default function AdminPage() {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="stats">
         <article className="card"><div className="sectiontitle"><span>Total users</span><Users size={18}/></div><h2>{loading ? "—" : overview?.totalUsers ?? 0}</h2><p className="hint">Registered accounts</p></article>
-        <article className="card"><div className="sectiontitle"><span>KYC approved</span><ShieldCheck size={18}/></div><h2>{loading ? "—" : overview?.approvedUsers ?? 0}</h2><p className="hint">{overview?.unverifiedUsers ?? 0} not yet approved</p></article>
-        <article className="card"><div className="sectiontitle"><span>Verified collections</span><ArrowDownToLine size={18}/></div><h2>{loading ? "—" : overview?.successfulDeposits ?? 0}</h2><p className="hint">{money(overview?.verifiedSalaryTotalMinor ?? 0)} confirmed</p></article>
-        <article className="card"><div className="sectiontitle"><span>Transfers needing attention</span><AlertTriangle size={18}/></div><h2>{loading ? "—" : overview?.pendingTransfers ?? 0}</h2><p className="hint">{overview?.failedTransfers ?? 0} failed transfers</p></article>
+        <article className="card"><div className="sectiontitle"><span>Verified users</span><ShieldCheck size={18}/></div><h2>{loading ? "—" : overview?.approvedUsers ?? 0}</h2><p className="hint">KYC approved</p></article>
+        <article className="card"><div className="sectiontitle"><span>Pending verification</span><AlertTriangle size={18}/></div><h2>{loading ? "—" : overview?.pendingVerification ?? 0}</h2><p className="hint">Awaiting provider or manual review</p></article>
+        <article className="card"><div className="sectiontitle"><span>Total salary paid</span><ArrowDownToLine size={18}/></div><h2>{loading ? "—" : money(overview?.verifiedSalaryTotalMinor ?? 0)}</h2><p className="hint">{overview?.salaryRecipients ?? 0} employees with confirmed pay-ins</p></article>
       </div>
 
 
