@@ -115,7 +115,13 @@ export function DojahWidget({ appId, publicKey, widgetId, referenceId, onRespons
         if (openedReferences.has(referenceId)) return;
 
         openedReferences.add(referenceId);
+        // Dojah may invoke onClose after onSuccess when the modal dismisses.
+        // Accept only the first terminal callback so a late close cannot turn
+        // a submitted verification back into a resumable/retryable session.
+        let finished = false;
         const finish = (event: "success" | "error" | "close", data?: unknown) => {
+          if (finished) return;
+          finished = true;
           openedReferences.delete(referenceId);
           onResponse(event, data);
         };
