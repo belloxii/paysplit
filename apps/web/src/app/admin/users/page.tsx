@@ -15,7 +15,22 @@ const money = (minor: number) => new Intl.NumberFormat("en-NG", {
   style: "currency", currency: "NGN", maximumFractionDigits: 2,
 }).format(minor / 100);
 const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Needs review" : "Unavailable";
-const countryName = (code: string) => new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+const countryName = (code: string | null | undefined) => {
+  const value = code?.trim();
+  if (!value) return "Unknown";
+
+  // Region display names accept ISO 3166-1 alpha-2 codes, not names,
+  // currencies, or three-letter country identifiers.
+  const normalized = value.toUpperCase();
+  if (!/^[A-Z]{2}$/.test(normalized)) return value;
+
+  try {
+    return regionNames.of(normalized) ?? value;
+  } catch {
+    return value;
+  }
+};
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
   dateStyle: "medium", timeStyle: "short",
 }).format(new Date(value));
