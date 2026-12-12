@@ -24,6 +24,7 @@ export interface AllocationRule {
   destinationType: string;
   destinationReference: string | null;
   createdAt: string;
+  allocatedThisMonthMinor: number;
 }
 
 export interface AllocationLine {
