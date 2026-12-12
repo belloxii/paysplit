@@ -178,7 +178,12 @@ export default function AdminPage() {
         </div>
         {detailTab === "PROFILE" && <>
           <h4 style={{marginTop:18}}>Profile and verification</h4>
-          <p className="hint">Account ID: {selected.user.id} · Email: {selected.user.email}</p>
+          <p className="hint">Account ID: {selected.user.id}</p>
+          <p><b>Full name:</b> {selected.user.fullName}</p>
+          <p><b>Email:</b> {selected.user.email}</p>
+          <p><b>Phone:</b> {selected.user.phone ?? "Not provided"}</p>
+          <p><b>Country:</b> {selected.user.countryCode}</p>
+          <p><b>Salary account:</b> {selected.salaryAccount ? selected.salaryAccount.bankName + " · " + selected.salaryAccount.maskedAccountNumber : "Not provisioned"}</p>
           {selected.kycReview ? <div className="card" style={{marginTop:12}}>
             <p><b>Verification reference:</b> {selected.kycReview.referenceId}</p>
             <p><b>Status:</b> {selected.kycReview.status}</p>
