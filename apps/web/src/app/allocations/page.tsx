@@ -75,8 +75,8 @@ export default function AllocationsPage() {
     event.preventDefault(); setError(""); setNotice("");
     const amount = Number(value);
     const priorityValue = Number(priority);
-    if (!name.trim() || !Number.isFinite(amount) || amount <= 0 || (type === "PERCENTAGE" && amount > 100) || !Number.isSafeInteger(priorityValue) || priorityValue < 0 || priorityValue > 1000) {
-      setError(type === "PERCENTAGE" ? "Enter a percentage greater than zero and no more than 100, and a valid priority." : "Enter a name, valid amount and priority.");
+    if (!name.trim() || !Number.isFinite(amount) || amount <= 0 || (type === "PERCENTAGE" && amount > 100) || !Number.isSafeInteger(priorityValue) || priorityValue < 1 || priorityValue > 10) {
+      setError(type === "PERCENTAGE" ? "Enter a percentage greater than zero and no more than 100, and a priority from 1 to 10." : "Enter a name, valid amount and a priority from 1 to 10.");
       return;
     }
     if (destinationType === "BENEFICIARY" && !beneficiaryId) {
@@ -171,7 +171,7 @@ export default function AllocationsPage() {
       <section className="card"><div className="panel-heading"><b>{editingId ? "Edit allocation rule" : "Add a rule"}</b><span>CONFIGURATION</span></div>
         <form className="rule-form" style={{ gridTemplateColumns: "1fr" }} onSubmit={submit}>
           <div><label htmlFor="rule-name">Rule name</label><input id="rule-name" required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Emergency savings or family support" /></div>
-          <div><label htmlFor="rule-priority">Priority</label><input id="rule-priority" type="number" min="0" max="1000" step="1" required value={priority} onChange={e => setPriority(e.target.value)} /></div>
+          <div><label htmlFor="rule-priority">Priority</label><input id="rule-priority" type="number" min="1" max="10" step="1" required value={priority} onChange={e => setPriority(e.target.value)} /></div>
           <div><label htmlFor="rule-destination">Destination</label><select id="rule-destination" value={destinationType} onChange={e => { setDestinationType(e.target.value as "WALLET" | "BENEFICIARY"); setBeneficiaryId(""); setWalletId(""); }}><option value="WALLET">Savings wallet</option><option value="BENEFICIARY">Bank beneficiary payout</option></select></div>
           {destinationType === "WALLET" && <div><label htmlFor="rule-wallet">Savings wallet</label><select id="rule-wallet" required value={walletId} onChange={e => { setWalletId(e.target.value); const selected = savingsWallets.find(item => item.id === e.target.value); if (selected && !name.trim()) setName(selected.name); }}><option value="">Choose a savings wallet</option>{savingsWallets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.category}</option>)}</select>{savingsWallets.length === 0 && <small className="helper-text">Create a savings wallet before adding a savings allocation rule. <Link href="/wallets">Manage wallets</Link>.</small>}</div>}
           {destinationType === "BENEFICIARY" && <div><label htmlFor="rule-beneficiary">Saved beneficiary</label><select id="rule-beneficiary" required value={beneficiaryId} onChange={e => { setBeneficiaryId(e.target.value); const selected = beneficiaries.find(item => item.id === e.target.value); if (selected && !name.trim()) setName(selected.accountName); }}><option value="">Choose a beneficiary</option>{beneficiaries.map(item => <option key={item.id} value={item.id}>{item.accountName} · {item.bankName} · {item.maskedAccountNumber}</option>)}</select>{beneficiaries.length === 0 && <small className="helper-text">Add a bank beneficiary before creating a payout rule.</small>}</div>}
