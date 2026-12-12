@@ -1,0 +1,109 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { KeyRound, Save, ShieldCheck, UserRound } from "lucide-react";
+import { ApiError, changePassword, getProfile, updateProfile, UserProfile } from "../../../lib/api";
+import { clearAccessToken, getAccessToken } from "../../../lib/auth";
+import { AdminShell } from "../../../components/admin/admin-shell";
+import { PageHeading } from "../../../components/ui/page-heading";
+
+export default function AdminSettingsPage() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!getAccessToken()) { router.replace("/login"); return; }
+    let active = true;
+    getProfile().then(value => {
+      if (!active) return;
+      setProfile(value);
+      const parts = (value.fullName ?? "").trim().split(/\s+/);
+      setFirstName(parts.shift() ?? "");
+      setLastName(parts.join(" "));
+      setPhone(value.phone ?? "");
+    }).catch(cause => {
+      if (active) setError(cause instanceof Error ? cause.message : "Unable to load administrator profile.");
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [router]);
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!profile) return;
+    const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
+    if (!fullName) { setError("Enter your first and last name."); return; }
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const updated = await updateProfile({
+        fullName, phone: phone.trim() || null, countryCode: profile.countryCode,
+        currency: profile.currency, employerName: profile.employerName,
+      });
+      setProfile(updated);
+      setNotice("Administrator profile updated. The change was recorded in the audit log.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to update administrator profile.");
+    } finally { setSaving(false); }
+  }
+
+  async function savePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(""); setNotice("");
+    if (newPassword !== confirmPassword) { setError("The new password and confirmation do not match."); return; }
+    if (newPassword.length < 12) { setError("Use at least 12 characters for your new password."); return; }
+    setChangingPassword(true);
+    try {
+      await changePassword({ currentPassword, newPassword });
+      clearAccessToken();
+      router.replace("/login?passwordChanged=1");
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : "Unable to change your password.");
+    } finally { setChangingPassword(false); }
+  }
+
+  return (
+    <AdminShell>
+      <PageHeading eyebrow="ADMINISTRATOR ACCOUNT" title="Settings" description="Manage your administrator profile and sign-in security."/>
+      {error && <p className="error" role="alert" style={{marginTop:14}}>{error}</p>}
+      {notice && <p className="feedback success-feedback" role="status" style={{marginTop:14}}>{notice}</p>}
+      {loading ? <section className="card empty" style={{marginTop:18}}>Loading administrator settings…</section> : <>
+        <section className="card" style={{marginTop:18}}>
+          <div className="sectiontitle"><h3><UserRound size={17}/> Personal details</h3></div>
+          <form className="settings-form" onSubmit={saveProfile}>
+            <div className="tworow">
+              <label>First name<input required maxLength={80} value={firstName} onChange={event=>setFirstName(event.target.value)}/></label>
+              <label>Last name<input required maxLength={80} value={lastName} onChange={event=>setLastName(event.target.value)}/></label>
+            </div>
+            <div className="tworow">
+              <label>Email address<input value={profile?.email ?? ""} disabled readOnly/></label>
+              <label>Phone number<input autoComplete="tel" maxLength={30} value={phone} onChange={event=>setPhone(event.target.value)} placeholder="+234…"/></label>
+            </div>
+            <button className="primary" disabled={saving}><Save size={15}/>{saving ? "Saving…" : "Save profile"}</button>
+          </form>
+        </section>
+        <section className="card" style={{marginTop:18}}>
+          <div className="sectiontitle"><h3><ShieldCheck size={17}/> Security</h3></div>
+          <form className="settings-form" onSubmit={savePassword}>
+            <p className="hint">Changing your password revokes existing bearer-token sessions. You will be asked to sign in again.</p>
+            <label>Current password<input type="password" autoComplete="current-password" required value={currentPassword} onChange={event=>setCurrentPassword(event.target.value)}/></label>
+            <div className="tworow">
+              <label>New password<input type="password" autoComplete="new-password" minLength={12} maxLength={72} required value={newPassword} onChange={event=>setNewPassword(event.target.value)}/></label>
+              <label>Confirm new password<input type="password" autoComplete="new-password" minLength={12} maxLength={72} required value={confirmPassword} onChange={event=>setConfirmPassword(event.target.value)}/></label>
+            </div>
+            <button className="primary" disabled={changingPassword}><KeyRound size={15}/>{changingPassword ? "Updating…" : "Change password"}</button>
+          </form>
+        </section>
+      </>}
+    </AdminShell>
+  );
+}
