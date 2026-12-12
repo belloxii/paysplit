@@ -204,11 +204,27 @@ export default function AdminPage() {
 
       <section id="users" className="card" style={{marginTop:18}}>
         <div className="sectiontitle"><div><h3>User directory</h3><p className="hint">Search by name or email. Select a user to inspect safe operational details.</p></div><span className="badge pending">{users?.totalElements ?? 0} accounts</span></div>
-        <form onSubmit={search} className="actions" style={{margin:"16px 0"}}>
-          <label className="searchbox" style={{display:"flex",alignItems:"center",gap:8,flex:1}}><Search size={17}/><input aria-label="Search users" placeholder="Search name or email" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-          <button className="primary" type="submit">Search</button>
-          <select aria-label="Filter verification status" value={statusFilter} onChange={event=>{setStatusFilter(event.target.value);setPage(0);}}>
-            <option value="">All users</option><option value="VERIFIED">Verified</option><option value="UNVERIFIED">Unverified</option>
+        <form onSubmit={search} className="admin-user-search-form">
+          <label className="admin-user-search-field">
+            <Search size={18} aria-hidden="true"/>
+            <input
+              aria-label="Search users"
+              placeholder="Search by name or email"
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+            />
+          </label>
+          <button className="primary" type="submit">
+            <Search size={15} aria-hidden="true"/> Search
+          </button>
+          <select
+            aria-label="Filter verification status"
+            value={statusFilter}
+            onChange={event => { setStatusFilter(event.target.value); setPage(0); }}
+          >
+            <option value="">All users</option>
+            <option value="VERIFIED">Verified</option>
+            <option value="UNVERIFIED">Unverified</option>
           </select>
         </form>
         {loading ? <p className="hint">Loading platform data…</p> : users?.content.length ? <div className="tablewrap"><table>
