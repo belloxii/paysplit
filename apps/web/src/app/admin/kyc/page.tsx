@@ -7,7 +7,7 @@ import { ApiError, AdminKycReviewItem, AdminKycReviewPage, getAdminKycReviews, d
 import { AdminShell } from "../../../components/admin/admin-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 
-const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Failed" : "Unavailable";
+const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Needs review" : "Unavailable";
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
   dateStyle: "medium", timeStyle: "short",
 }).format(new Date(value));
