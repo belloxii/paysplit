@@ -16,7 +16,7 @@ const statusText: Record<KycSession["status"], string> = {
   IN_PROGRESS: "In progress",
   PENDING: "In review",
   APPROVED: "Passed",
-  NEEDS_REVIEW: "In review",
+  NEEDS_REVIEW: "Needs manual review",
   FAILED: "Failed",
   ABANDONED: "Failed",
 };
@@ -142,6 +142,7 @@ export default function KycPage() {
 
   const approved = session?.status === "APPROVED";
   const processing = Boolean(session && awaitingDecision(session.status));
+  const needsManualReview = session?.status === "NEEDS_REVIEW";
   const steps = [
     { title: "Profile Basics", description: "Your basic account profile is ready.", icon: CheckCircle2, done: true, active: false },
     { title: "Identity Verification", description: "Verify your identity using the provider’s secure BVN/NIN flow.", icon: IdCard, done: approved, active: Boolean(session && !approved) },
@@ -176,11 +177,11 @@ export default function KycPage() {
           </> : approved ? <>
             <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Passed</h2><p>Your identity verification was approved by the server after processing Dojah’s signed webhook.</p></div>
           </> : processing && !verificationStarted ? <>
-            <div className="kyc-result"><ShieldCheck size={28}/><h2>{widgetCanResume ? "Verification window closed" : "Verification in progress"}</h2><p>{widgetCanResume ? "Your verification was not marked as complete. Resume the same Dojah session to continue; this will not create a duplicate verification." : "Your details may have been submitted or the secure session may still be active. Refresh to check whether Dojah has returned a decision."}</p></div>
+            <div className="kyc-result"><ShieldCheck size={28}/><h2>{needsManualReview ? "Manual review required" : widgetCanResume ? "Verification window closed" : "Verification in progress"}</h2><p>{needsManualReview ? "Dojah completed the verification flow, but its AML screening result requires review. PaySplit will not approve this account automatically. You cannot submit another verification while this review is pending." : widgetCanResume ? "Your verification was not marked as complete. Resume the same Dojah session to continue; this will not create a duplicate verification." : "Your details may have been submitted or the secure session may still be active. Refresh to check whether Dojah has returned a decision."}</p></div>
             <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
-              {widgetCanResume
+              {widgetCanResume && !needsManualReview
                 ? <button className="primary" disabled={busy} onClick={() => { setWidgetCanResume(false); setWidgetMessage(""); setVerificationStarted(true); }}>Resume verification <ArrowRight size={16}/></button>
-                : <button className="primary" disabled aria-disabled="true">Start verification</button>}
+                : <button className="primary" disabled aria-disabled="true">{needsManualReview ? "Awaiting manual review" : "Start verification"}</button>}
               <button className="secondary" disabled={refreshing} onClick={() => void loadExistingSession(true)}>{refreshing ? "Refreshing…" : "Refresh status"} <span aria-hidden="true">↻</span></button>
             </div>
           </> : terminal(session.status) ? <>
