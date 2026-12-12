@@ -41,6 +41,8 @@ export default function AdminPage() {
   const [walletActivityPage, setWalletActivityPage] = useState(0);
   const [walletActivityQuery, setWalletActivityQuery] = useState("");
   const [walletActivityType, setWalletActivityType] = useState("");
+  const [ruleQuery, setRuleQuery] = useState("");
+  const [ruleStatus, setRuleStatus] = useState("ALL");
 
   async function load(nextQuery = appliedQuery, nextPage = page) {
     setLoading(true); setError(""); setForbidden(false);
@@ -93,7 +95,7 @@ export default function AdminPage() {
 
   async function openUser(user: AdminUserSummary, openPayIn = false) {
     setSelected(null);
-    setWalletActivity(null); setWalletActivityPage(0); setWalletActivityQuery(""); setWalletActivityType("");
+    setWalletActivity(null); setWalletActivityPage(0); setWalletActivityQuery(""); setWalletActivityType(""); setRuleQuery(""); setRuleStatus("ALL");
     setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setDetailLoading(true); setError("");
     try { setSelected(await getAdminUser(user.id)); }
     catch (reason) {
@@ -131,6 +133,12 @@ export default function AdminPage() {
 
 
 
+
+  const visibleRules = selected?.rules.filter(rule =>
+    (ruleStatus === "ALL" || (ruleStatus === "ACTIVE" ? rule.enabled : !rule.enabled))
+    && [rule.name, rule.destinationType, rule.destinationReference ?? ""]
+      .some(value => value.toLowerCase().includes(ruleQuery.toLowerCase()))
+  ) ?? [];
 
   return <AdminShell>
     <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Manage users" description="Search employees, inspect verification and salary information, and initiate eligible sandbox salary pay-ins." action={<div className="actions"><Link className="secondary" href="/admin/kyc">KYC review queue</Link><Link className="secondary" href="/admin/salary-transactions">Salary transactions</Link><Link className="secondary" href="/admin/salary-payins">Salary test runs</Link><Link className="secondary" href="/admin/payments">Payment operations</Link><button className="secondary" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button></div>}/>
@@ -250,8 +258,24 @@ export default function AdminPage() {
           </> : <p className="hint">No financial activity matches these filters.</p>}
         </>}
         {detailTab === "SPLIT_RULES" && <>
-          <h4 style={{marginTop:18}}>Active split rules</h4>
-          {selected.rules.length ? <div className="tablewrap"><table><thead><tr><th>Rule</th><th>Destination</th><th>Method</th><th>Priority</th><th>Status</th></tr></thead><tbody>{selected.rules.map(rule=><tr key={rule.id}><td>{rule.name}</td><td>{rule.destinationType} {rule.destinationReference ?? ""}</td><td>{rule.type === "FIXED" ? money(rule.value) : (rule.value/100).toFixed(2) + "%"}</td><td>{rule.priority}</td><td>{rule.enabled ? "Active" : "Paused"}</td></tr>)}</tbody></table></div>:<p className="hint">No split rules configured.</p>}
+          <div className="sectiontitle" style={{marginTop:18}}>
+            <div><h4>All split rules</h4><p className="hint">{selected.rules.length} configured rules</p></div>
+            <div className="actions">
+              <input aria-label="Search split rules" placeholder="Search rule or destination" value={ruleQuery} onChange={event=>setRuleQuery(event.target.value)}/>
+              <select aria-label="Filter split rule status" value={ruleStatus} onChange={event=>setRuleStatus(event.target.value)}>
+                <option value="ALL">All</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option>
+              </select>
+            </div>
+          </div>
+          {visibleRules.length ? <div className="tablewrap"><table><thead><tr><th>Rule</th><th>Destination</th><th>Method</th><th>Priority</th><th>Date created</th><th>Allocated this month</th><th>Status</th></tr></thead><tbody>{visibleRules.map(rule=>{
+            const destinationName = rule.destinationType==="WALLET"
+              ? selected.wallets.find(wallet=>wallet.id===rule.destinationReference)?.name
+              : selected.beneficiaries.find(item=>item.id===rule.destinationReference)?.accountName;
+            return <tr key={rule.id}><td>{rule.name}</td><td>{destinationName ?? rule.destinationType}</td>
+              <td>{rule.type === "FIXED" ? money(rule.value) : (rule.value/100).toFixed(2) + "%"}</td>
+              <td>{rule.priority}</td><td>{date(rule.createdAt)}</td><td>{money(rule.allocatedThisMonthMinor)}</td>
+              <td>{rule.enabled ? "Active" : "Paused"}</td></tr>;
+          })}</tbody></table></div>:<p className="hint">{selected.rules.length ? "No split rules match these filters." : "No split rules configured."}</p>}
           <h4 style={{marginTop:22}}>Recent split executions</h4>
           {selected.splitRuns.length ? selected.splitRuns.map(run=><div className="card" key={run.depositId} style={{marginTop:10}}>
             <div className="sectiontitle"><b>{date(run.createdAt)} · {run.status}</b><span>{money(run.salaryAmountMinor)} salary</span></div>
