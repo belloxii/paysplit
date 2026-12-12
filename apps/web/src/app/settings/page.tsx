@@ -3,8 +3,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, KeyRound, ShieldCheck, UserRound, Save, LogOut } from "lucide-react";
-import { ApiError, changePassword, getNotificationPreferences, getProfile, NotificationPreferences, updateNotificationPreferences, updateProfile, UserProfile } from "../../lib/api";
+import { Bell, KeyRound, ShieldCheck, UserRound, Save, LogOut, Download } from "lucide-react";
+import { ApiError, changePassword, getNotificationPreferences, getProfile, NotificationPreferences, updateNotificationPreferences, updateProfile, UserProfile, getUserDataExport } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -16,7 +16,7 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPreferences, setSavingPreferences] = useState(false);
-  const [changingPassword, setChangingPassword] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);\n  const [exporting, setExporting] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -61,6 +61,28 @@ export default function SettingsPage() {
       setPreferences(updated); setNotice("Notification preferences saved. Email and SMS delivery will activate when those channels are configured.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save preferences."); }
     finally { setSavingPreferences(false); }
+  }
+
+
+  async function exportPersonalData() {
+    setError(""); setNotice(""); setExporting(true);
+    try {
+      const data = await getUserDataExport();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "paysplit-personal-data-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      setNotice("Your personal data export has been prepared. Keep the downloaded file secure; it includes beneficiary account numbers.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to export your personal data.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   async function submitPassword(event: FormEvent<HTMLFormElement>) {
@@ -128,6 +150,12 @@ export default function SettingsPage() {
             </div>
             <button className="primary" disabled={changingPassword}><KeyRound size={15}/>{changingPassword ? "Updating…" : "Change password"}</button>
           </form>
+
+          <div className="settings-item">
+            <span className="settings-item-icon"><Download size={18}/></span>
+            <span className="settings-item-copy"><b>Download your personal data</b><small>Export your profile, KYC status, salary schedule, wallets, beneficiaries, split rules, deposits and transfers as JSON. The file includes your saved beneficiary account numbers.</small></span>
+            <button type="button" className="secondary" disabled={exporting} onClick={()=>void exportPersonalData()}>{exporting ? "Preparing…" : "Download data"}</button>
+          </div>
           <div className="settings-item unavailable"><span className="settings-item-icon"><ShieldCheck size={18}/></span><span className="settings-item-copy"><b>Two-factor authentication</b><small>Not available until an MFA provider and recovery workflow are configured.</small></span><span className="settings-unavailable">Unavailable</span></div>
           <div className="settings-item unavailable"><span className="settings-item-icon"><LogOut size={18}/></span><span className="settings-item-copy"><b>Device management</b><small>Individual device/session listing and selective revocation are not available; password change revokes all existing sessions.</small></span><span className="settings-unavailable">Unavailable</span></div>
         </section>
