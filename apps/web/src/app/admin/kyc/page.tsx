@@ -11,7 +11,7 @@ const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
   dateStyle: "medium", timeStyle: "short",
 }).format(new Date(value));
 
-export default function AdminKycReviewPage() {
+export default function AdminKycQueuePage() {
   const [data, setData] = useState<AdminKycReviewPage | null>(null);
   const [selected, setSelected] = useState<AdminKycReviewItem | null>(null);
   const [reason, setReason] = useState("");
