@@ -158,7 +158,7 @@ export default function AdminPage() {
         {selected.rules.length ? <div className="tablewrap"><table><thead><tr><th>Rule</th><th>Destination</th><th>Method</th><th>Priority</th><th>Status</th></tr></thead><tbody>{selected.rules.map(rule=><tr key={rule.id}><td>{rule.name}</td><td>{rule.destinationType} {rule.destinationReference ?? ""}</td><td>{rule.type === "FIXED" ? money(rule.value) : (rule.value/100).toFixed(2) + "%"}</td><td>{rule.priority}</td><td>{rule.enabled ? "Active" : "Paused"}</td></tr>)}</tbody></table></div>:<p className="hint">No split rules configured.</p>}
         {selected.user.eligibleForAdminPayIn && <section className="card" style={{marginTop:18}}>
           <h4>Initiate sandbox salary pay-in</h4>
-          <p className="hint">This creates a Flutterwave test checkout for the selected user's salary account. The confirmed provider event will use the same split processing path and will be labelled as an administrator test payment.</p>
+          <p className="hint">This creates a Flutterwave test checkout for the selected user&apos;s salary account. The confirmed provider event will use the same split processing path and will be labelled as an administrator test payment.</p>
           <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
           <input id="admin-salary-amount" inputMode="decimal" value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00" style={{display:"block",width:"100%",marginTop:8}}/>
           <button className="primary" style={{marginTop:12}} disabled={payInLoading||!payInAmount.trim()} onClick={()=>void startSalaryPayIn()}>{payInLoading ? "Preparing checkout…" : "Continue to Flutterwave test checkout"}</button>
