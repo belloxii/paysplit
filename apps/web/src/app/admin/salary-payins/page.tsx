@@ -54,7 +54,7 @@ export default function AdminSalaryPayInsPage() {
           {loading ? <p className="hint">Loading salary test runs…</p> : data?.content.length ? <div className="tablewrap">
             <table><thead><tr><th>Target user</th><th>Reference</th><th>Amount</th><th>Provider status</th><th>Split status</th><th>Date</th><th> </th></tr></thead>
               <tbody>{data.content.map(run=><tr key={run.payment.id}>
-                <td><b>{run.targetUserName}</b><small className="subline">{run.targetUserEmail}</small></td>
+                <td><b>{run.targetUserName}</b><small className="subline">{run.targetUserEmail}</small><small className="subline">By {run.initiatedByAdminName}</small></td>
                 <td>{run.payment.txRef}</td>
                 <td>{money(run.payment.amountMinor)}</td>
                 <td>{label(run.payment.status)}</td>
@@ -70,7 +70,7 @@ export default function AdminSalaryPayInsPage() {
           </div>}
         </section>
         {selected && <section className="card" style={{marginTop:18}}>
-          <div className="sectiontitle"><div><h3>Split breakdown</h3><p className="hint">{selected.targetUserName} · {selected.payment.txRef}</p></div><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
+          <div className="sectiontitle"><div><h3>Split breakdown</h3><p className="hint">{selected.targetUserName} · {selected.payment.txRef} · Initiated by {selected.initiatedByAdminName} ({selected.initiatedByAdminEmail})</p></div><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
           <div className="stats" style={{marginTop:14}}>
             <div><small className="hint">Provider status</small><b>{label(selected.payment.status)}</b></div>
             <div><small className="hint">Split status</small><b>{label(selected.runStatus)}</b></div>
