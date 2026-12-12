@@ -133,6 +133,8 @@ export default function KycPage() {
       if (!ninConsent) { setError("Please consent to secure NIN storage and its use for verification and account provisioning."); return; }
       const nextSession = await startKycSession(nin, ninConsent);
       setSession(nextSession);
+      setNin("");
+      setNinConsent(false);
       setVerificationStarted(nextSession.status !== "APPROVED");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Dojah verification could not be started.");
