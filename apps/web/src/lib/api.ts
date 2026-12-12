@@ -661,7 +661,7 @@ export interface AdminUserDetail {
   recentDeposits: Array<{ id: string; externalReference: string | null; amountMinor: number; currency: string; source: string; status: string; receivedAt: string }>;
   recentTransfers: Array<{ id: string; amountMinor: number; currency: string; status: string; reference: string; createdAt: string }>;
   wallets: Array<{ id: string; name: string; type: string; currency: string; balanceMinor: number; category: string | null; targetMinor: number | null; description: string | null }>;
-  walletActivity: Array<{ id: string; walletName: string; entryType: string; amountMinor: number; referenceType: string; description: string; createdAt: string }>;
+  walletActivity: Array<{ id: string; referenceId: string; walletName: string; entryType: string; amountMinor: number; referenceType: string; description: string; createdAt: string }>;
   beneficiaries: Array<{ id: string; accountName: string; bankName: string; maskedAccountNumber: string; category: string; nextSplitDate: string | null; createdAt: string }>;
   rules: Array<{ id: string; name: string; type: string; value: number; currency: string; priority: number; enabled: boolean; destinationType: string; destinationReference: string | null }>;
   splitRuns: Array<{ depositId: string; salaryAmountMinor: number; allocatedMinor: number; remainingMinor: number; status: string; createdAt: string; allocations: Array<{ ruleId: string | null; destinationName: string; destinationType: string; amountMinor: number; currency: string; status: string; transferId: string | null }>; skippedRules: Array<{ ruleId: string; name: string; requestedAmountMinor: number; reason: string }> }>;
@@ -719,7 +719,7 @@ export function getAdminUser(id: string) {
 
 
 export interface AdminUserWalletActivityPage {
-  content: Array<{ id: string; walletName: string; entryType: string; amountMinor: number; referenceType: string; description: string; createdAt: string }>;
+  content: Array<{ id: string; referenceId: string; walletName: string; entryType: string; amountMinor: number; referenceType: string; description: string; createdAt: string }>;
   page: number;
   size: number;
   totalElements: number;
