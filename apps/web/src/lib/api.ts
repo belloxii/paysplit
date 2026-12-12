@@ -703,6 +703,10 @@ export function getAdminSalaryDeposit(id: string) {
   return request<AdminSalaryDepositDetail>(`/admin/salary-deposits/${encodeURIComponent(id)}`);
 }
 
+export function getAdminAccess() {
+  return request<{ allowed: boolean }>("/admin/access");
+}
+
 export function getAdminOverview() {
   return request<AdminOverview>("/admin/overview");
 }
