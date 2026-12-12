@@ -61,7 +61,8 @@ export default function AdminSalaryTransactionsPage() {
     finally { setDetailLoading(false); }
   }
 
-  return 
+  return (
+    <>
     <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Salary transactions"
       description="Search confirmed customer salary receipts and inspect their recorded split outcomes."
       action={<div className="actions"><Link className="secondary" href="/admin"><ArrowLeft size={15}/> Admin overview</Link><button className="secondary" onClick={() => void load(page)} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>} />
@@ -108,5 +109,6 @@ export default function AdminSalaryTransactionsPage() {
         {detail.skippedRules.length ? <div className="tablewrap"><table><thead><tr><th>Rule</th><th>Requested</th><th>Reason</th></tr></thead><tbody>{detail.skippedRules.map((item,index)=><tr key={item.ruleId||index}><td>{item.name}</td><td>{money(item.requestedAmountMinor,detail.payment.currency)}</td><td>{item.reason}</td></tr>)}</tbody></table></div> : <p className="hint">No rules were skipped.</p>}
       </section>}
     </>}
-  ;
+    </>
+  );
 }
