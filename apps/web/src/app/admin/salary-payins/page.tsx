@@ -39,6 +39,7 @@ export default function AdminSalaryPayInsPage() {
   useEffect(() => { void load(page); }, [load, page]);
 
   return (
+    <>
     
       <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Salary test runs"
         description="Audit administrator-initiated sandbox salary payments and inspect the confirmed split outcomes."
@@ -86,5 +87,6 @@ export default function AdminSalaryPayInsPage() {
         </section>}
       </>}
     
+    </>
   );
 }
