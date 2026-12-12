@@ -159,7 +159,7 @@ export default function AdminPage() {
             <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
             <td>{countryName(user.countryCode)}</td>
             <td>{date(user.createdAt)}</td>
-            <td><span className="badge pending">{user.kycStatus.replace(/_/g," ")}</span></td>
+            <td><span className={user.kycStatus === "APPROVED" ? "badge" : user.kycStatus === "FAILED" || user.kycStatus === "REJECTED" ? "badge failed" : "badge pending"}>{user.kycStatus.replace(/_/g," ")}</span></td>
             <td>{user.salaryAccountBankName ? <><b>{user.salaryAccountBankName}</b><small className="subline">{user.salaryAccountMaskedNumber} · {user.salaryAccountStatus}</small></> : "Not provisioned"}</td>
             <td>{money(user.totalSalaryPaidMinor)}</td>
             <td>{user.expectedSalaryDate ?? "—"}</td>
