@@ -635,7 +635,7 @@ export interface AdminUserDetail {
   user: AdminUserSummary;
   salaryAccount: { bankName: string; maskedAccountNumber: string; status: string } | null;
   kycReview: { referenceId: string; status: string; completedAt: string | null; reviewedAt: string | null; reviewedBy: string | null; reviewReason: string | null; providerStatus: string | null; idType: string | null; providerOverallStatus: boolean | null; amlStatus: boolean | null; identityChecksPassed: boolean | null; livenessPassed: boolean | null } | null;
-  recentDeposits: Array<{ id: string; amountMinor: number; currency: string; source: string; status: string; receivedAt: string }>;
+  recentDeposits: Array<{ id: string; externalReference: string | null; amountMinor: number; currency: string; source: string; status: string; receivedAt: string }>;
   recentTransfers: Array<{ id: string; amountMinor: number; currency: string; status: string; reference: string; createdAt: string }>;
   wallets: Array<{ id: string; name: string; type: string; currency: string; balanceMinor: number; category: string | null; targetMinor: number | null; description: string | null }>;
   walletActivity: Array<{ id: string; walletName: string; entryType: string; amountMinor: number; referenceType: string; description: string; createdAt: string }>;
