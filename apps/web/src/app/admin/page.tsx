@@ -94,7 +94,7 @@ export default function AdminPage() {
                 <td><span className="badge success">{payment.status.replace(/_/g," ")}</span></td>
                 <td>{money(payment.amountMinor)}</td>
                 <td>{date(payment.receivedAt)}</td>
-                <td><Link className="secondary" href="/admin/users">View user</Link></td>
+                <td><Link className="secondary" href={`/admin/users?query=${encodeURIComponent(payment.userEmail)}`}>View user</Link></td>
               </tr>)}</tbody>
             </table>
           </div> : <div className="empty">No confirmed salary payments yet.</div>}
