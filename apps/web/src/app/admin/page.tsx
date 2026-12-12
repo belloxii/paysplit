@@ -81,6 +81,7 @@ export default function AdminPage() {
           <article className="card"><div className="sectiontitle"><span>Total salary paid</span><ArrowDownToLine size={18}/></div><h2>{loading ? "—" : money(overview?.verifiedSalaryTotalMinor ?? 0)}</h2><p className="hint">{overview?.salaryRecipients ?? 0} employees with confirmed salary pay-ins</p></article>
         </div>
 
+        <div className="admin-overview-grid">
         <section className="card" style={{marginTop:18}}>
           <div className="sectiontitle">
             <div><h3>Recent salary payments</h3><p className="hint">Latest confirmed customer salary collections. Administrator test pay-ins are tracked separately.</p></div>
@@ -118,6 +119,7 @@ export default function AdminPage() {
             </table>
           </div> : <div className="empty">No users have registered yet.</div>}
         </section>
+        </div>
       </>}
     </AdminShell>
   );
