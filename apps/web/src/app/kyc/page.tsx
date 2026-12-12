@@ -28,6 +28,7 @@ export default function KycPage() {
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [verificationStarted, setVerificationStarted] = useState(false);
+  const [widgetCanResume, setWidgetCanResume] = useState(false);
   const [error, setError] = useState("");
   const [widgetMessage, setWidgetMessage] = useState("");
 
@@ -77,6 +78,7 @@ export default function KycPage() {
     if (event === "success") {
       setWidgetMessage("Your verification was submitted. We are waiting for Dojah’s server confirmation. Refresh below to check for an update.");
       setVerificationStarted(false);
+      setWidgetCanResume(false);
     }
     else if (event === "error") {
       const sensitiveKey = /(^|_)(bvn|nin|token|secret|authorization|password|selfie|image|photo|document|face|signature|phone|email|address|dob|date_of_birth)(_|$)/i;
@@ -110,9 +112,11 @@ export default function KycPage() {
         ? `Dojah verification error: ${details}`
         : "Dojah returned an error callback without a response body. Check the Dojah dashboard using this verification reference.");
       setVerificationStarted(false);
+      setWidgetCanResume(true);
     } else if (event === "close") {
-      setWidgetMessage("The Dojah window was closed. Your verification session is retained; refresh the status to check for an update.");
+      setWidgetMessage("The Dojah window was closed before verification was submitted. You can resume the same verification session.");
       setVerificationStarted(false);
+      setWidgetCanResume(true);
     }
   }, []);
 
@@ -120,6 +124,7 @@ export default function KycPage() {
     setBusy(true);
     setError("");
     setWidgetMessage("");
+    setWidgetCanResume(false);
     try {
       if (session && !newAttempt) {
         setVerificationStarted(true);
@@ -171,9 +176,11 @@ export default function KycPage() {
           </> : approved ? <>
             <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Passed</h2><p>Your identity verification was approved by the server after processing Dojah’s signed webhook.</p></div>
           </> : processing && !verificationStarted ? <>
-            <div className="kyc-result"><ShieldCheck size={28}/><h2>Verification in progress</h2><p>Your details have been submitted or the secure session is active. You do not need to start again. Refresh to check whether Dojah has returned a decision.</p></div>
+            <div className="kyc-result"><ShieldCheck size={28}/><h2>{widgetCanResume ? "Verification window closed" : "Verification in progress"}</h2><p>{widgetCanResume ? "Your verification was not marked as complete. Resume the same Dojah session to continue; this will not create a duplicate verification." : "Your details may have been submitted or the secure session may still be active. Refresh to check whether Dojah has returned a decision."}</p></div>
             <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
-              <button className="primary" disabled aria-disabled="true">Start verification</button>
+              {widgetCanResume
+                ? <button className="primary" disabled={busy} onClick={() => { setWidgetCanResume(false); setWidgetMessage(""); setVerificationStarted(true); }}>Resume verification <ArrowRight size={16}/></button>
+                : <button className="primary" disabled aria-disabled="true">Start verification</button>}
               <button className="secondary" disabled={refreshing} onClick={() => void loadExistingSession(true)}>{refreshing ? "Refreshing…" : "Refresh status"} <span aria-hidden="true">↻</span></button>
             </div>
           </> : terminal(session.status) ? <>
