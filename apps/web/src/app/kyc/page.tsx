@@ -85,7 +85,7 @@ export default function KycPage() {
       setWidgetCanResume(false);
     }
     else if (event === "error") {
-      const sensitiveKey = /(^|_)(bvn|identityNumber|token|secret|authorization|password|selfie|image|photo|document|face|signature|phone|email|address|dob|date_of_birth)(_|$)/i;
+      const sensitiveKey = /(^|_)(bvn|nin|token|secret|authorization|password|selfie|image|photo|document|face|signature|phone|email|address|dob|date_of_birth)(_|$)/i;
       const redact = (value: unknown, depth = 0): unknown => {
         if (depth > 5) return "[nested response omitted]";
         if (Array.isArray(value)) return value.slice(0, 20).map(item => redact(item, depth + 1));
@@ -177,12 +177,6 @@ export default function KycPage() {
             <button className="secondary" disabled={busy} onClick={() => void loadExistingSession()}>Retry status check</button>
           </> : !session ? <>
             <div className="empty"><ShieldCheck size={24}/><div><b>Enter your identity number to begin</b><p>Choose NIN or BVN and enter the same number you will submit in Dojah. PaySplit encrypts it for account setup and checks whether Dojah returns a matching value.</p></div></div>
-            <label className="profile-form-label">Identity document
-              <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
-                <option value="NIN">NIN (National Identification Number)</option>
-                <option value="BVN">BVN (Bank Verification Number)</option>
-              </select>
-            </label>
             <label className="profile-form-label">Identity document
               <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
                 <option value="NIN">NIN (National Identification Number)</option>
