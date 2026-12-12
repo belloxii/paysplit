@@ -2,19 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { FormEvent } from "react";
-import { Search, Users, ShieldCheck, CreditCard, ArrowDownToLine, AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, ArrowDownToLine, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { AdminShell } from "../../components/admin/admin-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 import {
-  AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, AdminPaymentOperation, ApiError,
-  getAdminOverview, getAdminUsers, getAdminUser, getAdminPayments, createAdminSalaryPayIn,
+  AdminOverview, AdminUserPage, AdminRecentSalaryPaymentPage, ApiError,
+  getAdminOverview, getAdminUsers, getAdminSalaryDeposits,
 } from "../../lib/api";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", {
   style: "currency", currency: "NGN", maximumFractionDigits: 2,
 }).format(minor / 100);
-const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Needs review" : "Unavailable";
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
   dateStyle: "medium", timeStyle: "short",
 }).format(new Date(value));
@@ -22,202 +20,91 @@ const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
 export default function AdminPage() {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [users, setUsers] = useState<AdminUserPage | null>(null);
-  const [recentPayments, setRecentPayments] = useState<AdminPaymentOperation[]>([]);
-  const [selected, setSelected] = useState<AdminUserDetail | null>(null);
-  const [detailTab, setDetailTab] = useState("OVERVIEW");
-  const [query, setQuery] = useState("");
-  const [appliedQuery, setAppliedQuery] = useState("");
-  const [page, setPage] = useState(0);
+  const [salaryPayments, setSalaryPayments] = useState<AdminRecentSalaryPaymentPage | null>(null);
   const [loading, setLoading] = useState(true);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [error, setError] = useState("");
   const [forbidden, setForbidden] = useState(false);
-  const [payInAmount, setPayInAmount] = useState("");
-  const [payInLoading, setPayInLoading] = useState(false);
 
-  async function load(nextQuery = appliedQuery, nextPage = page) {
-    setLoading(true); setError(""); setForbidden(false);
+  async function load() {
+    setLoading(true);
+    setError("");
+    setForbidden(false);
     try {
       const [summary, directory, payments] = await Promise.all([
-        getAdminOverview(), getAdminUsers(nextQuery, nextPage, 20), getAdminPayments("", 0, 5),
+        getAdminOverview(), getAdminUsers("", 0, 5), getAdminSalaryDeposits(0, 5),
       ]);
-      setOverview(summary); setUsers(directory); setRecentPayments(payments.content);
-    } catch (reason) {
-      if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
-      else setError(reason instanceof Error ? reason.message : "Unable to load admin data.");
-    } finally { setLoading(false); }
-  }
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([getAdminOverview(), getAdminUsers("", 0, 20), getAdminPayments("", 0, 5)])
-      .then(([summary, directory, payments]) => {
-        if (active) { setOverview(summary); setUsers(directory); setRecentPayments(payments.content); }
-      })
-      .catch(reason => {
-        if (!active) return;
-        if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
-        else setError(reason instanceof Error ? reason.message : "Unable to load admin data.");
-      })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
-
-  async function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setAppliedQuery(query.trim()); setPage(0);
-    await load(query.trim(), 0);
-  }
-
-  async function openUser(user: AdminUserSummary) {
-    setSelected(null);
-    setDetailTab("OVERVIEW"); setDetailLoading(true); setError("");
-    try { setSelected(await getAdminUser(user.id)); }
-    catch (reason) {
-      if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
-      else setError(reason instanceof Error ? reason.message : "Unable to load user details.");
-    } finally { setDetailLoading(false); }
-  }
-
-
-  function amountToMinor(value: string): number | null {
-    if (!/^\d+(?:\.\d{1,2})?$/.test(value.trim())) return null;
-    const [whole, fraction = ""] = value.trim().split(".");
-    const amount = Number(whole) * 100 + Number((fraction + "00").slice(0, 2));
-    return Number.isSafeInteger(amount) && amount >= 100 ? amount : null;
-  }
-
-  async function startSalaryPayIn() {
-    if (!selected) return;
-    const amountMinor = amountToMinor(payInAmount);
-    if (amountMinor === null) {
-      setError("Enter a valid salary test amount of at least ₦1.00.");
-      return;
-    }
-    setPayInLoading(true);
-    setError("");
-    try {
-      const checkout = await createAdminSalaryPayIn(selected.user.id, amountMinor, crypto.randomUUID());
-      if (!checkout.checkoutUrl) throw new Error("Flutterwave did not return a checkout URL.");
-      window.location.assign(checkout.checkoutUrl);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to start the salary test pay-in.");
-      setPayInLoading(false);
+      setOverview(summary);
+      setUsers(directory);
+      setSalaryPayments(payments);
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 403) setForbidden(true);
+      else setError(cause instanceof Error ? cause.message : "Unable to load the admin dashboard.");
+    } finally {
+      setLoading(false);
     }
   }
 
-  return <AdminShell>
-    <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Admin console" description="Platform-level visibility into onboarding, verified collections and payout operations." action={<div className="actions"><Link className="secondary" href="/admin/kyc">KYC review queue</Link><Link className="secondary" href="/admin/salary-payins">Salary test runs</Link><Link className="secondary" href="/admin/payments">Payment operations</Link><button className="secondary" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button></div>}/>
-    {forbidden ? <section className="card" role="alert"><div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div><p className="hint">Your account does not have the ADMIN role. Ask an authorised operator to provision access through the secured database procedure. Public registration cannot grant administrator privileges.</p><p className="hint">KYC decisions and payment reconciliation use dedicated audited workflows. Salary pay-ins are sandbox-only and require an eligible user.</p></section> :
-    <>
-      {error && <p className="error" role="alert">{error}</p>}
-      <div className="stats">
-        <article className="card"><div className="sectiontitle"><span>Total users</span><Users size={18}/></div><h2>{loading ? "—" : overview?.totalUsers ?? 0}</h2><p className="hint">Registered accounts</p></article>
-        <article className="card"><div className="sectiontitle"><span>KYC approved</span><ShieldCheck size={18}/></div><h2>{loading ? "—" : overview?.approvedUsers ?? 0}</h2><p className="hint">{overview?.unverifiedUsers ?? 0} not yet approved</p></article>
-        <article className="card"><div className="sectiontitle"><span>Verified collections</span><ArrowDownToLine size={18}/></div><h2>{loading ? "—" : overview?.successfulDeposits ?? 0}</h2><p className="hint">{money(overview?.verifiedSalaryTotalMinor ?? 0)} confirmed</p></article>
-        <article className="card"><div className="sectiontitle"><span>Transfers needing attention</span><AlertTriangle size={18}/></div><h2>{loading ? "—" : overview?.pendingTransfers ?? 0}</h2><p className="hint">{overview?.failedTransfers ?? 0} failed transfers</p></article>
-      </div>
+  useEffect(() => { void load(); }, []);
 
-
-      <section className="card" style={{marginTop:18}}>
-        <div className="sectiontitle"><div><h3>Recent salary payments</h3><p className="hint">Latest provider payment intents across the platform.</p></div><Link className="secondary" href="/admin/payments">View payment operations</Link></div>
-        {loading ? <p className="hint">Loading recent payments…</p> : recentPayments.length ? <div className="tablewrap"><table><thead><tr><th>Reference</th><th>Amount</th><th>Type</th><th>Status</th><th>Date</th></tr></thead><tbody>{recentPayments.map(payment=><tr key={payment.id}><td>{payment.txRef}</td><td>{money(payment.amountMinor)}</td><td>{payment.adminInitiatedBy ? "Admin test pay-in" : "Customer checkout"}</td><td>{payment.status.replace(/_/g," ")}</td><td>{date(payment.createdAt)}</td></tr>)}</tbody></table></div> : <div className="empty">No payment activity yet.</div>}
-      </section>
-
-      <section id="users" className="card" style={{marginTop:18}}>
-        <div className="sectiontitle"><div><h3>User directory</h3><p className="hint">Search by name or email. Select a user to inspect safe operational details.</p></div><span className="badge pending">{users?.totalElements ?? 0} accounts</span></div>
-        <form onSubmit={search} className="actions" style={{margin:"16px 0"}}>
-          <label className="searchbox" style={{display:"flex",alignItems:"center",gap:8,flex:1}}><Search size={17}/><input aria-label="Search users" placeholder="Search name or email" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-          <button className="primary" type="submit">Search</button>
-        </form>
-        {loading ? <p className="hint">Loading platform data…</p> : users?.content.length ? <div className="tablewrap"><table>
-          <thead><tr><th>User</th><th>Registered</th><th>KYC</th><th>Salary account</th><th>Salary test eligibility</th><th> </th></tr></thead>
-          <tbody>{users.content.map(user=><tr key={user.id}>
-            <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
-            <td>{date(user.createdAt)}</td>
-            <td><span className="badge pending">{user.kycStatus.replace(/_/g," ")}</span></td>
-            <td>{user.salaryAccountBankName ? user.salaryAccountBankName + " · " + user.salaryAccountMaskedNumber : "No static salary account"}</td>
-            <td><span className={user.eligibleForAdminPayIn ? "badge success" : "badge pending"}>{user.eligibleForAdminPayIn ? "Eligible" : user.eligibilityReason}</span></td>
-            <td><button className="secondary" onClick={()=>void openUser(user)}>Inspect</button></td>
-          </tr>)}</tbody>
-        </table></div> : <div className="empty">No users match this search.</div>}
-        {users && users.totalPages > 1 && <div className="actions" style={{justifyContent:"space-between",marginTop:16}}>
-          <span className="hint">Page {users.page+1} of {users.totalPages} · {users.totalElements} users</span>
-          <div className="actions"><button className="secondary" disabled={page===0||loading} onClick={()=>{const p=page-1;setPage(p);void load(appliedQuery,p)}}>Previous</button><button className="secondary" disabled={page+1>=users.totalPages||loading} onClick={()=>{const p=page+1;setPage(p);void load(appliedQuery,p)}}>Next</button></div>
-        </div>}
-      </section>
-
-      {detailLoading && <section className="card" style={{marginTop:18}}><p className="hint">Loading user details…</p></section>}
-      {selected && <section className="card" style={{marginTop:18}}>
-        <div className="sectiontitle"><div><h3>{selected.user.fullName}</h3><p className="hint">{selected.user.email} · {selected.user.id}</p></div><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
-        <div className="stats" style={{marginTop:14}}>
-          <div><small className="hint">KYC status</small><b>{selected.user.kycStatus.replace(/_/g," ")}</b></div>
-          <div><small className="hint">Salary test eligibility</small><b>{selected.user.eligibleForAdminPayIn ? "Eligible" : selected.user.eligibilityReason}</b></div>
-          <div><small className="hint">Registered</small><b>{date(selected.user.createdAt)}</b></div>
+  return (
+    <AdminShell>
+      <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Admin dashboard"
+        description="Platform overview, salary collections and employee verification."
+        action={<div className="actions">
+          <Link className="secondary" href="/admin/kyc">KYC review queue</Link>
+          <Link className="secondary" href="/admin/payments">Payment operations</Link>
+          <Link className="secondary" href="/admin/salary-payins">Salary test runs</Link>
+          <button className="secondary" onClick={() => void load()} disabled={loading}><RefreshCw size={15}/> Refresh</button>
+        </div>} />
+      {forbidden ? <section className="card" role="alert">
+        <div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div>
+        <p className="hint">Your account does not have the ADMIN role. Ask an authorised operator to provision access through the secured database procedure. Public registration cannot grant administrator privileges.</p>
+      </section> : <>
+        {error && <p className="error" role="alert">{error}</p>}
+        <div className="stats">
+          <article className="card"><div className="sectiontitle"><span>Total users</span><Users size={18}/></div><h2>{loading ? "—" : overview?.totalUsers ?? 0}</h2><p className="hint">Registered accounts</p></article>
+          <article className="card"><div className="sectiontitle"><span>Verified users</span><ShieldCheck size={18}/></div><h2>{loading ? "—" : overview?.approvedUsers ?? 0}</h2><p className="hint">KYC approved</p></article>
+          <article className="card"><div className="sectiontitle"><span>Pending verification</span><AlertTriangle size={18}/></div><h2>{loading ? "—" : overview?.pendingVerification ?? 0}</h2><p className="hint">Provider or manual review</p></article>
+          <article className="card"><div className="sectiontitle"><span>Total salary paid</span><ArrowDownToLine size={18}/></div><h2>{loading ? "—" : money(overview?.verifiedSalaryTotalMinor ?? 0)}</h2><p className="hint">{overview?.salaryRecipients ?? 0} employees with confirmed salary pay-ins</p></article>
         </div>
-        <div className="transaction-tabs admin-detail-tabs" role="tablist" aria-label="User details">
-          {([
-            {value:"OVERVIEW",label:"Overview"},{value:"PROFILE",label:"Profile & verification"},
-            {value:"TRANSACTIONS",label:"Transactions"},{value:"SPLIT_RULES",label:"Split rules"},
-            {value:"WALLETS",label:"Wallets"},{value:"BENEFICIARIES",label:"Beneficiaries"},
-          ] as const).map(tab=><button key={tab.value} type="button" role="tab" aria-selected={detailTab===tab.value}
-            className={detailTab===tab.value ? "active" : ""} onClick={()=>setDetailTab(tab.value)}>{tab.label}</button>)}
-        </div>
-        {detailTab === "OVERVIEW" && <>
-          <h4 style={{marginTop:18}}>Salary collection account</h4>
-          {selected.salaryAccount ? <p className="hint">{selected.salaryAccount.bankName} · {selected.salaryAccount.maskedAccountNumber} · {selected.salaryAccount.status}</p> : <p className="hint">No static salary collection account is provisioned.</p>}
-          {selected.user.eligibleForAdminPayIn && <section className="card" style={{marginTop:18}}>
-            <h4>Initiate sandbox salary pay-in</h4>
-            <p className="hint">This creates a Flutterwave test checkout for the selected user. The confirmed provider event uses the normal split processing path and is recorded separately from customer salary receipts.</p>
-            <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
-            <input id="admin-salary-amount" inputMode="decimal" value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00" style={{display:"block",width:"100%",marginTop:8}}/>
-            <button className="primary" style={{marginTop:12}} disabled={payInLoading||!payInAmount.trim()} onClick={()=>void startSalaryPayIn()}>{payInLoading ? "Preparing checkout…" : "Continue to Flutterwave test checkout"}</button>
-          </section>}
-          {!selected.user.eligibleForAdminPayIn && <p className="hint" style={{marginTop:14}}>Salary test pay-in unavailable: {selected.user.eligibilityReason}.</p>}
-        </>}
-        {detailTab === "PROFILE" && <>
-          <h4 style={{marginTop:18}}>Profile and verification</h4>
-          <p className="hint">Account ID: {selected.user.id} · Email: {selected.user.email}</p>
-          {selected.kycReview ? <div className="card" style={{marginTop:12}}>
-            <p><b>Verification reference:</b> {selected.kycReview.referenceId}</p>
-            <p><b>Status:</b> {selected.kycReview.status}</p>
-            <p><b>Provider status:</b> {selected.kycReview.providerStatus ?? "Unavailable"}</p>
-            <p><b>AML screening:</b> {checkLabel(selected.kycReview.amlStatus)}</p>
-            <p><b>Identity checks:</b> {checkLabel(selected.kycReview.identityChecksPassed)}</p>
-            <p><b>Liveness:</b> {checkLabel(selected.kycReview.livenessPassed)}</p>
-            <p><b>Completed:</b> {selected.kycReview.completedAt ? date(selected.kycReview.completedAt) : "—"}</p>
-            <p><b>Reviewed:</b> {selected.kycReview.reviewedAt ? date(selected.kycReview.reviewedAt) : "Not manually reviewed"}</p>
-            <p><b>Reviewed by:</b> {selected.kycReview.reviewedBy ? selected.kycReview.reviewedBy.slice(0,8) : "—"}</p>
-            {selected.kycReview.reviewReason && <p><b>Review reason:</b> {selected.kycReview.reviewReason}</p>}
-          </div> : <p className="hint">No KYC session has been created.</p>}
-          <p className="hint" style={{marginTop:12}}>Identity numbers, selfie images and provider document URLs are intentionally not exposed in this workspace.</p>
-        </>}
-        {detailTab === "TRANSACTIONS" && <>
-          <h4 style={{marginTop:18}}>Recent salary deposits</h4>
-          {selected.recentDeposits.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Source</th><th>Amount</th><th>Status</th></tr></thead><tbody>{selected.recentDeposits.map(d=><tr key={d.id}><td>{date(d.receivedAt)}</td><td>{d.source}</td><td>{money(d.amountMinor)}</td><td>{d.status}</td></tr>)}</tbody></table></div>:<p className="hint">No deposit records found.</p>}
-          <h4 style={{marginTop:22}}>Recent transfers</h4>
-          {selected.recentTransfers.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody>{selected.recentTransfers.map(t=><tr key={t.id}><td>{date(t.createdAt)}</td><td>{t.reference}</td><td>{money(t.amountMinor)}</td><td>{t.status}</td></tr>)}</tbody></table></div>:<p className="hint">No transfer records found.</p>}
-        </>}
-        {detailTab === "SPLIT_RULES" && <>
-          <h4 style={{marginTop:18}}>Active split rules</h4>
-          {selected.rules.length ? <div className="tablewrap"><table><thead><tr><th>Rule</th><th>Destination</th><th>Method</th><th>Priority</th><th>Status</th></tr></thead><tbody>{selected.rules.map(rule=><tr key={rule.id}><td>{rule.name}</td><td>{rule.destinationType} {rule.destinationReference ?? ""}</td><td>{rule.type === "FIXED" ? money(rule.value) : (rule.value/100).toFixed(2) + "%"}</td><td>{rule.priority}</td><td>{rule.enabled ? "Active" : "Paused"}</td></tr>)}</tbody></table></div>:<p className="hint">No split rules configured.</p>}
-          <h4 style={{marginTop:22}}>Recent split executions</h4>
-          {selected.splitRuns.length ? selected.splitRuns.map(run=><div className="card" key={run.depositId} style={{marginTop:10}}>
-            <div className="sectiontitle"><b>{date(run.createdAt)} · {run.status}</b><span>{money(run.salaryAmountMinor)} salary</span></div>
-            <p className="hint">Allocated {money(run.allocatedMinor)} · Remaining {money(run.remainingMinor)}</p>
-            {run.allocations.length ? <div className="tablewrap"><table><thead><tr><th>Destination</th><th>Amount</th><th>Status</th></tr></thead><tbody>{run.allocations.map((entry,index)=><tr key={entry.ruleId ?? index}><td>{entry.destinationName}</td><td>{money(entry.amountMinor)}</td><td>{entry.status}</td></tr>)}</tbody></table></div>:<p className="hint">No allocation entries.</p>}
-            {run.skippedRules.map((item,index)=><p className="hint" key={item.ruleId || index}>Skipped {item.name}: {item.reason} (requested {money(item.requestedAmountMinor)}).</p>)}
-          </div>):<p className="hint">No split execution history found.</p>}
-        </>}
-        {detailTab === "WALLETS" && <>
-          <h4 style={{marginTop:18}}>Wallet balances</h4>
-          {selected.wallets.length ? <div className="tablewrap"><table><thead><tr><th>Wallet</th><th>Type</th><th>Balance</th></tr></thead><tbody>{selected.wallets.map(w=><tr key={w.id}><td>{w.name}</td><td>{w.type}</td><td>{money(w.balanceMinor)}</td></tr>)}</tbody></table></div>:<p className="hint">No wallets found.</p>}
-        </>}
-        {detailTab === "BENEFICIARIES" && <>
-          <h4 style={{marginTop:18}}>Beneficiaries</h4>
-          {selected.beneficiaries.length ? <div className="tablewrap"><table><thead><tr><th>Account name</th><th>Bank</th><th>Account number</th></tr></thead><tbody>{selected.beneficiaries.map(item=><tr key={item.id}><td>{item.accountName}</td><td>{item.bankName}</td><td>{item.maskedAccountNumber}</td></tr>)}</tbody></table></div>:<p className="hint">No beneficiaries saved.</p>}
-        </>}
-      </section>}
-      <p className="hint" style={{marginTop:16}}>Operational safety: salary pay-ins are sandbox-only, require approved KYC and an active salary account, and are audited. Manual KYC decisions and payment reconciliation remain in their dedicated workflows.</p>
-    </>}
-  </AdminShell>;
+
+        <section className="card" style={{marginTop:18}}>
+          <div className="sectiontitle">
+            <div><h3>Recent salary payments</h3><p className="hint">Latest confirmed customer salary collections. Administrator test pay-ins are tracked separately.</p></div>
+            <Link className="secondary" href="/admin/payments">View payment operations</Link>
+          </div>
+          {loading ? <p className="hint">Loading recent salary payments…</p> : salaryPayments?.content.length ? <div className="tablewrap">
+            <table><thead><tr><th>Employee</th><th>Pay ID</th><th>Status</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody>{salaryPayments.content.map(payment=><tr key={payment.depositId}>
+                <td><b>{payment.userName}</b><small className="subline">{payment.userEmail}</small></td>
+                <td>{payment.payId ?? payment.depositId.slice(0,8)}</td>
+                <td><span className="badge success">{payment.status.replace(/_/g," ")}</span></td>
+                <td>{money(payment.amountMinor)}</td>
+                <td>{date(payment.receivedAt)}</td>
+                <td><Link className="secondary" href="/admin/users">View user</Link></td>
+              </tr>)}</tbody>
+            </table>
+          </div> : <div className="empty">No confirmed salary payments yet.</div>}
+        </section>
+
+        <section className="card" style={{marginTop:18}}>
+          <div className="sectiontitle">
+            <div><h3>Recent users</h3><p className="hint">Newly registered employees and their verification and salary-account status.</p></div>
+            <Link className="secondary" href="/admin/users">Manage users</Link>
+          </div>
+          {loading ? <p className="hint">Loading recent users…</p> : users?.content.length ? <div className="tablewrap">
+            <table><thead><tr><th>Employee</th><th>Country</th><th>Date joined</th><th>Verification</th><th>Salary account</th></tr></thead>
+              <tbody>{users.content.map(user=><tr key={user.id}>
+                <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
+                <td>{user.countryCode}</td>
+                <td>{date(user.createdAt)}</td>
+                <td><span className="badge pending">{user.kycStatus.replace(/_/g," ")}</span></td>
+                <td>{user.salaryAccountBankName ? <>{user.salaryAccountBankName}<small className="subline">{user.salaryAccountMaskedNumber}</small></> : "Not provisioned"}</td>
+              </tr>)}</tbody>
+            </table>
+          </div> : <div className="empty">No users have registered yet.</div>}
+        </section>
+      </>}
+    </AdminShell>
+  );
 }
