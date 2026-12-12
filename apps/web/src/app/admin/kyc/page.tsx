@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
 import { ApiError, AdminKycReviewItem, AdminKycReviewPage, getAdminKycReviews, decideAdminKycReview } from "../../../lib/api";
-import { AdminShell } from "../../../components/admin/admin-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 
 const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Needs review" : "Unavailable";
@@ -62,7 +61,7 @@ export default function AdminKycQueuePage() {
   }
 
   return (
-    <AdminShell>
+    
       <PageHeading eyebrow="RESTRICTED OPERATIONS" title="KYC review queue"
         description="Review completed Dojah checks that require a human compliance decision."
         action={<Link className="secondary" href="/admin"><ArrowLeft size={15}/> Admin console</Link>} />
@@ -116,6 +115,6 @@ export default function AdminKycQueuePage() {
           </div>
         </section>}
       </>}
-    </AdminShell>
+    
   );
 }
