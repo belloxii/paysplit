@@ -1519,3 +1519,48 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
   .admin-user-search-form > button,
   .admin-user-search-form > select { grid-column: 1; grid-row: auto; width: 100%; max-width: none; }
 }
+
+
+/* User inspection opens in a centered, scrollable modal instead of extending the directory page. */
+.admin-user-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba(12, 27, 43, .58);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.admin-user-modal {
+  width: min(1120px, 100%);
+  max-height: calc(100vh - 48px);
+  margin: auto !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 80px rgba(8, 25, 43, .28);
+}
+.admin-user-modal-loading {
+  width: min(360px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px;
+}
+.admin-user-modal-loading .hint { margin: 0; }
+.admin-user-modal-spinner { color: var(--blue2); animation: admin-user-modal-spin 1s linear infinite; }
+@keyframes admin-user-modal-spin { to { transform: rotate(360deg); } }
+@media (max-width: 680px) {
+  .admin-user-modal-backdrop { padding: 10px; align-items: start; }
+  .admin-user-modal {
+    width: 100%;
+    max-height: calc(100vh - 20px);
+    padding: 16px;
+    border-radius: 13px;
+  }
+  .admin-user-modal .sectiontitle { align-items: flex-start; flex-wrap: wrap; }
+  .admin-user-modal .sectiontitle > .actions { flex-wrap: wrap; }
+}
