@@ -306,11 +306,15 @@ export interface KycSession {
   widgetId: string;
   appId: string;
   publicKey: string;
-  ninCaptured: boolean;
+  identityCaptured: boolean;
+  identityType: "NIN" | "BVN" | null;
 }
 
-export function startKycSession(nin: string, consent: boolean) {
-  return request<KycSession>("/kyc/sessions", { method: "POST", body: JSON.stringify({ nin, consent }) });
+export function startKycSession(identityType: "NIN" | "BVN", identityNumber: string, consent: boolean) {
+  return request<KycSession>("/kyc/sessions", {
+    method: "POST",
+    body: JSON.stringify({ identityType, identityNumber, consent }),
+  });
 }
 
 export function getCurrentKycSession() {
