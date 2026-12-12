@@ -640,6 +640,8 @@ export interface AdminUserSummary {
   salaryAccountBankName: string | null;
   salaryAccountMaskedNumber: string | null;
   salaryAccountStatus: string | null;
+  availableBalanceMinor: number;
+  savingsBalanceMinor: number;
   totalSalaryPaidMinor: number;
   countryCode: string;
   phone: string | null;
