@@ -620,6 +620,7 @@ export interface AdminUserSummary {
   salaryAccountStatus: string | null;
   totalSalaryPaidMinor: number;
   countryCode: string;
+  phone: string | null;
   expectedSalaryDate: string | null;
   expectedSalaryAmountMinor: number | null;
 }
