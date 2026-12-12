@@ -688,6 +688,8 @@ export interface AdminSalaryPayIn {
   payment: AdminPaymentOperation;
   targetUserName: string;
   targetUserEmail: string;
+  initiatedByAdminName: string;
+  initiatedByAdminEmail: string;
   runStatus: string;
   totalAllocatedMinor: number;
   remainingMinor: number;
