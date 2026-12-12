@@ -684,9 +684,24 @@ export interface AdminRecentSalaryPaymentPage {
   totalElements: number;
   totalPages: number;
 }
-export function getAdminSalaryDeposits(page = 0, size = 5) {
+export interface AdminSalaryDepositDetail {
+  payment: AdminRecentSalaryPayment;
+  allocatedMinor: number;
+  remainingMinor: number;
+  splitStatus: string;
+  allocations: Array<{ ruleId: string | null; destinationName: string; destinationType: string; amountMinor: number; currency: string; status: string; transferId: string | null }>;
+  skippedRules: Array<{ ruleId: string; name: string; requestedAmountMinor: number; reason: string }>;
+}
+export function getAdminSalaryDeposits(page = 0, size = 5, query = "", status = "", from = "", to = "") {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
+  if (query.trim()) params.set("query", query.trim());
+  if (status) params.set("status", status);
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
   return request<AdminRecentSalaryPaymentPage>(`/admin/salary-deposits?${params.toString()}`);
+}
+export function getAdminSalaryDeposit(id: string) {
+  return request<AdminSalaryDepositDetail>(`/admin/salary-deposits/${encodeURIComponent(id)}`);
 }
 
 export function getAdminOverview() {
