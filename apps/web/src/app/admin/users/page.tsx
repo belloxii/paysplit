@@ -28,6 +28,8 @@ export default function AdminPage() {
   const [detailTab, setDetailTab] = useState("TRANSACTIONS");
   const [statusFilter, setStatusFilter] = useState("");
   const [showPayInForm, setShowPayInForm] = useState(false);
+  const [activityQuery, setActivityQuery] = useState("");
+  const [activityType, setActivityType] = useState("ALL");
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -73,7 +75,7 @@ export default function AdminPage() {
 
   async function openUser(user: AdminUserSummary, openPayIn = false) {
     setSelected(null);
-    setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setDetailLoading(true); setError("");
+    setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setActivityQuery(""); setActivityType("ALL"); setDetailLoading(true); setError("");
     try { setSelected(await getAdminUser(user.id)); }
     catch (reason) {
       if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
@@ -201,10 +203,14 @@ export default function AdminPage() {
           <p className="hint" style={{marginTop:12}}>Identity numbers, selfie images and provider document URLs are intentionally not exposed in this workspace.</p>
         </>}
         {detailTab === "TRANSACTIONS" && <>
-          <h4 style={{marginTop:18}}>Recent salary deposits</h4>
-          {selected.recentDeposits.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Source</th><th>Amount</th><th>Status</th></tr></thead><tbody>{selected.recentDeposits.map(d=><tr key={d.id}><td>{date(d.receivedAt)}</td><td>{d.source}</td><td>{money(d.amountMinor)}</td><td>{d.status}</td></tr>)}</tbody></table></div>:<p className="hint">No deposit records found.</p>}
-          <h4 style={{marginTop:22}}>Recent transfers</h4>
-          {selected.recentTransfers.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody>{selected.recentTransfers.map(t=><tr key={t.id}><td>{date(t.createdAt)}</td><td>{t.reference}</td><td>{money(t.amountMinor)}</td><td>{t.status}</td></tr>)}</tbody></table></div>:<p className="hint">No transfer records found.</p>}
+          <div className="sectiontitle" style={{marginTop:18}}><div><h4>Financial activity</h4><p className="hint">Recent salary receipts and beneficiary payouts.</p></div></div>
+          <div className="actions" style={{margin:"14px 0"}}>
+            <input aria-label="Search financial activity" placeholder="Search reference or destination" value={activityQuery} onChange={event=>setActivityQuery(event.target.value)}/>
+            <select aria-label="Filter financial activity" value={activityType} onChange={event=>setActivityType(event.target.value)}>
+              <option value="ALL">All activity</option><option value="WALLET">Wallet</option><option value="BENEFICIARY">Beneficiary</option>
+            </select>
+          </div>
+          {visibleActivityRows.length ? <div className="tablewrap"><table><thead><tr><th>Reference</th><th>Destination</th><th>Category</th><th>Date</th><th>Status</th><th>Amount</th></tr></thead><tbody>{visibleActivityRows.map(item=><tr key={item.id}><td>{item.reference}</td><td>{item.destination}</td><td>{item.category==="WALLET"?"Wallet":"Beneficiary"}</td><td>{date(item.date)}</td><td>{item.status}</td><td>{money(item.amountMinor)}</td></tr>)}</tbody></table></div>:<p className="hint">No activity matches this search.</p>}
         </>}
         {detailTab === "SPLIT_RULES" && <>
           <h4 style={{marginTop:18}}>Active split rules</h4>
