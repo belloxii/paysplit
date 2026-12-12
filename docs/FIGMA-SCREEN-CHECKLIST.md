@@ -84,7 +84,7 @@
 ## Remaining backend dependencies
 
 1. SMTP email processor is merged; configure relay credentials in the backend host and test verification, password reset and opted-in notifications.
-2. Confirm the deployed database has applied all Flyway migrations, especially V19–V25 (V22 account ID sequence, V23 admin KYC review, V24 admin salary pay-in tracking, V25 safe Dojah review summary).
+2. Confirm the deployed database has applied all Flyway migrations, especially V19–V25 (V22 account ID sequence, V23 admin KYC review, V24 admin salary pay-in tracking, V25 safe Dojah review summary, V26 beneficiary categories, V27 safe KYC ID type).
 3. Verify Dojah identity/liveness and Flutterwave static-account creation plus repeated incoming transfers in sandbox.
 4. Run end-to-end automatic and manual salary allocation (including beneficiary payouts), payout failure, retry, duplicate-webhook and reconciliation tests.
 5. Complete screenshot comparison against both supplied PDFs at desktop, tablet and mobile sizes.
@@ -103,6 +103,6 @@ These items are intentionally not marked as completed by source-code changes alo
 2. Phone verification is not connected to an SMS provider. SMS alerts are optional in the shared scope; MFA and device management are bonus work.
 3. Run the full Dojah sandbox cycle, including an AML-negative case, an administrator decision, the resulting user notification and a rejected-user retry.
 4. Run Flutterwave test-mode pay-ins end to end: hosted checkout, webhook delivery, return-page verification, allocation, ledger posting, skipped-rule reasons and reconciliation. Use only a `FLWSECK_TEST-` secret for administrator salary test pay-ins.
-5. Deploy the latest backend migrations (including V22–V25) and verify the deployed API/frontend environment variables, webhook URLs and CORS origins.
+5. Deploy the latest backend migrations (including V22–V27) and verify the deployed API/frontend environment variables, webhook URLs and CORS origins.
 6. Complete screenshot-by-screenshot visual comparison at desktop, tablet and mobile breakpoints, plus a WCAG 2.2 AA accessibility pass. The connected browser could not read the local preview/Figma tabs during this review, so pixel-level visual parity is not certified here.
 7. Before horizontal production scaling, replace the process-local rate-limit buckets with a shared store and configure trusted proxy handling. Configure external error tracking and structured log aggregation.
