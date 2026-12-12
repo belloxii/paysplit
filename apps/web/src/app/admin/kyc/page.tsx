@@ -61,6 +61,7 @@ export default function AdminKycQueuePage() {
   }
 
   return (
+    <>
     
       <PageHeading eyebrow="RESTRICTED OPERATIONS" title="KYC review queue"
         description="Review completed Dojah checks that require a human compliance decision."
@@ -116,5 +117,6 @@ export default function AdminKycQueuePage() {
         </section>}
       </>}
     
+    </>
   );
 }
