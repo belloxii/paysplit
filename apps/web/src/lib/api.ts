@@ -691,6 +691,7 @@ export interface AdminKycReviewItem {
   createdAt: string;
   completedAt: string | null;
   providerStatus: string | null;
+  idType: string | null;
   providerOverallStatus: boolean | null;
   amlStatus: boolean | null;
   identityChecksPassed: boolean | null;
