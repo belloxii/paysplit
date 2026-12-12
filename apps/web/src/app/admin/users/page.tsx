@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { FormEvent } from "react";
 import { Search, Users, ShieldCheck, CreditCard, ArrowDownToLine, AlertTriangle, RefreshCw } from "lucide-react";
@@ -21,6 +22,8 @@ const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
 }).format(new Date(value));
 
 export default function AdminPage() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("query") ?? "";
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [users, setUsers] = useState<AdminUserPage | null>(null);
 
@@ -30,8 +33,8 @@ export default function AdminPage() {
   const [showPayInForm, setShowPayInForm] = useState(false);
   const [activityQuery, setActivityQuery] = useState("");
   const [activityType, setActivityType] = useState("ALL");
-  const [query, setQuery] = useState("");
-  const [appliedQuery, setAppliedQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
+  const [appliedQuery, setAppliedQuery] = useState(initialQuery);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
