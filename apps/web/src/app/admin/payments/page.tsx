@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, RefreshCw, ShieldCheck } from "lucide-react";
-import { WorkspaceShell } from "../../../components/ui/workspace-shell";
+import { AdminShell } from "../../../components/admin/admin-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 import {
   AdminPaymentOperation, AdminPaymentPage, AdminPaymentReconciliation, ApiError,
@@ -64,7 +64,7 @@ export default function AdminPaymentsPage() {
     }
   }
 
-  return <WorkspaceShell>
+  return <AdminShell>
     <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Payment operations"
       description="Investigate Flutterwave payment intents and compare provider-verified collections with PaySplit deposit records."
       action={<button className="secondary" onClick={() => void load()} disabled={loading}><RefreshCw size={15}/> Refresh</button>} />
@@ -124,5 +124,5 @@ export default function AdminPaymentsPage() {
         <p className="hint">This console cannot create payments, mark payments successful by hand, edit wallet balances, issue refunds or initiate payouts.</p>
       </section>
     </>}
-  </WorkspaceShell>;
+  </AdminShell>;
 }
