@@ -32,8 +32,9 @@ export default function KycPage() {
   const [widgetCanResume, setWidgetCanResume] = useState(false);
   const [error, setError] = useState("");
   const [widgetMessage, setWidgetMessage] = useState("");
-  const [nin, setNin] = useState("");
-  const [ninConsent, setNinConsent] = useState(false);
+  const [identityType, setIdentityType] = useState<"NIN" | "BVN">("NIN");
+  const [identityNumber, setIdentityNumber] = useState("");
+  const [identityConsent, setIdentityConsent] = useState(false);
 
   const loadExistingSession = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -129,12 +130,12 @@ export default function KycPage() {
     setWidgetMessage("");
     setWidgetCanResume(false);
     try {
-      if (!/^[0-9]{11}$/.test(nin)) { setError("Enter your valid 11-digit NIN before starting verification."); return; }
-      if (!ninConsent) { setError("Please consent to secure NIN storage and its use for verification and account provisioning."); return; }
-      const nextSession = await startKycSession(nin, ninConsent);
+      if (!/^[0-9]{11}$/.test(identityNumber)) { setError(`Enter your valid 11-digit ${identityType} before starting verification.`); return; }
+      if (!identityConsent) { setError(`Please consent to secure ${identityType} storage and its use for verification and account provisioning.`); return; }
+      const nextSession = await startKycSession(identityType, identityNumber, identityConsent);
       setSession(nextSession);
-      setNin("");
-      setNinConsent(false);
+      setIdentityNumber("");
+      setIdentityConsent(false);
       setVerificationStarted(nextSession.status !== "APPROVED");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Dojah verification could not be started.");
@@ -165,7 +166,7 @@ export default function KycPage() {
               <div><small>STEP {index + 1}</small><b>{step.title}</b><p>{step.description}</p></div>
             </article>;
           })}
-          <div className="kyc-privacy-note"><ShieldCheck size={17}/><p><b>Your information is handled securely.</b> Your NIN is encrypted before storage and is never displayed again. Dojah separately performs identity and liveness checks.</p></div>
+          <div className="kyc-privacy-note"><ShieldCheck size={17}/><p><b>Your information is handled securely.</b> Your selected identity number is encrypted before storage and is never displayed again. Dojah separately performs identity and liveness checks.</p></div>
         </section>
         <section className="card kyc-widget-card">
           <div className="onboarding-wizard-actions"><Link href="/onboarding/profile"><ArrowLeft size={15}/>Previous</Link><Link href="/onboarding">Skip step <ArrowRight size={15}/></Link></div>
@@ -175,22 +176,28 @@ export default function KycPage() {
             <p className="error" role="alert">{error}</p>
             <button className="secondary" disabled={busy} onClick={() => void loadExistingSession()}>Retry status check</button>
           </> : !session ? <>
-            <div className="empty"><ShieldCheck size={24}/><div><b>Enter your NIN to begin</b><p>Use the same NIN you will submit in Dojah. PaySplit encrypts it for account setup and checks whether Dojah returns a matching value.</p></div></div>
-            <label className="profile-form-label">11-digit National Identification Number (NIN)
-              <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={nin} onChange={event => setNin(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder="Enter your 11-digit NIN" />
+            <div className="empty"><ShieldCheck size={24}/><div><b>Enter your identity number to begin</b><p>Choose NIN or BVN and enter the same number you will submit in Dojah. PaySplit encrypts it for account setup and checks whether Dojah returns a matching value.</p></div></div>
+            <label className="profile-form-label">Identity document
+              <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
+                <option value="NIN">NIN (National Identification Number)</option>
+                <option value="BVN">BVN (Bank Verification Number)</option>
+              </select>
             </label>
-            <label className="profile-account-consent"><input type="checkbox" checked={ninConsent} onChange={event => setNinConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my NIN for identity verification and, after approval, sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
-            <button className="primary" disabled={busy || nin.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Continue to Dojah"} <ArrowRight size={16}/></button>
+            <label className="profile-form-label">11-digit identity number ({identityType})
+              <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
+            </label>
+            <label className="profile-account-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number for identity verification and, after approval, sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+            <button className="primary" disabled={busy || identityNumber.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Continue to Dojah"} <ArrowRight size={16}/></button>
           </> : approved ? <>
             <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Passed</h2><p>Your identity verification was approved by the server after processing Dojah’s signed webhook.</p></div>
-            {!session.ninCaptured ? <>
+            {!session.identityCaptured ? <>
               <p className="hint">Your verification was completed before PaySplit securely captured your NIN. Enter it once to enable permanent account generation.</p>
               <label className="profile-form-label">11-digit National Identification Number (NIN)
                 <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={nin} onChange={event => setNin(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder="Enter your 11-digit NIN" />
               </label>
-              <label className="profile-account-consent"><input type="checkbox" checked={ninConsent} onChange={event => setNinConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my NIN and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+              <label className="profile-account-consent"><input type="checkbox" checked={ninConsent} onChange={event => setNinConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
               <button className="primary" disabled={busy || nin.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save NIN"} <ArrowRight size={16}/></button>
-            </> : <div className="kyc-result"><p>Your NIN has been securely captured. Visit your Profile to generate your permanent salary collection account.</p><Link className="primary" href="/profile">Go to Profile <ArrowRight size={16}/></Link></div>}
+            </> : <div className="kyc-result"><p>Your selected identity number has been securely captured. Visit your Profile to generate your permanent salary collection account.</p><Link className="primary" href="/profile">Go to Profile <ArrowRight size={16}/></Link></div>}
           </> : processing && !verificationStarted ? <>
             <div className="kyc-result"><ShieldCheck size={28}/><h2>{needsManualReview ? "Manual review required" : widgetCanResume ? "Verification window closed" : "Verification in progress"}</h2><p>{needsManualReview ? "Dojah completed the verification flow, but one or more identity, liveness or AML checks require manual review. PaySplit will not approve this account automatically. You cannot submit another verification while this review is pending." : widgetCanResume ? "Your verification was not marked as complete. Resume the same Dojah session to continue; this will not create a duplicate verification." : "Your details may have been submitted or the secure session may still be active. Refresh to check whether Dojah has returned a decision."}</p></div>
             {!session.ninCaptured && !needsManualReview && <>
