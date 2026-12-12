@@ -44,7 +44,20 @@ export default function AdminPage() {
     }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    Promise.all([getAdminOverview(), getAdminUsers("", 0, 5), getAdminSalaryDeposits(0, 5)])
+      .then(([summary, directory, payments]) => {
+        if (active) { setOverview(summary); setUsers(directory); setSalaryPayments(payments); }
+      })
+      .catch(cause => {
+        if (!active) return;
+        if (cause instanceof ApiError && cause.status === 403) setForbidden(true);
+        else setError(cause instanceof Error ? cause.message : "Unable to load the admin dashboard.");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   return (
     <AdminShell>
