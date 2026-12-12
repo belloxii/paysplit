@@ -234,13 +234,15 @@ export default function AdminPage() {
           </select>
         </form>
         {loading ? <p className="hint">Loading platform data…</p> : users?.content.length ? <div className="tablewrap"><table>
-          <thead><tr><th>Employee</th><th>Country</th><th>Date joined</th><th>Verification</th><th>Salary account</th><th>Total amount paid</th><th>Pay date</th><th>Salary amount</th><th>Action</th></tr></thead>
+          <thead><tr><th>Employee</th><th>Country</th><th>Date joined</th><th>Verification</th><th>Salary account</th><th>Available balance</th><th>Savings balance</th><th>Total salary paid</th><th>Pay date</th><th>Salary amount</th><th>Action</th></tr></thead>
           <tbody>{users.content.map(user=><tr key={user.id}>
             <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
             <td>{countryName(user.countryCode)}</td>
             <td>{date(user.createdAt)}</td>
             <td><span className={user.kycStatus === "APPROVED" ? "badge" : user.kycStatus === "FAILED" || user.kycStatus === "REJECTED" ? "badge failed" : "badge pending"}>{user.kycStatus.replace(/_/g," ")}</span></td>
             <td>{user.salaryAccountBankName ? <><b>{user.salaryAccountBankName}</b><small className="subline">{user.salaryAccountMaskedNumber} · {user.salaryAccountStatus}</small></> : "Not provisioned"}</td>
+            <td>{money(user.availableBalanceMinor)}</td>
+            <td>{money(user.savingsBalanceMinor)}</td>
             <td>{money(user.totalSalaryPaidMinor)}</td>
             <td>{user.expectedSalaryDate ?? "—"}</td>
             <td>{user.expectedSalaryAmountMinor == null ? "—" : money(user.expectedSalaryAmountMinor)}</td>
