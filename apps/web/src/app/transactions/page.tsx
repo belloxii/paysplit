@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -53,6 +53,7 @@ export default function TransactionsPage() {
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [appliedQuery, setAppliedQuery] = useState("");
   const [filter, setFilter] = useState<ActivityFilter>("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [from, setFrom] = useState("");
@@ -77,8 +78,8 @@ export default function TransactionsPage() {
     setError("");
     const range = validRange ? { from, to } : {};
     Promise.all([
-      getDepositsPage({ ...range, page: depositPage, size: PAGE_SIZE }),
-      getTransfersPage({ ...range, page: transferPage, size: PAGE_SIZE }),
+      getDepositsPage({ ...range, query: appliedQuery, status: statusFilter === "ALL" ? undefined : statusFilter, page: depositPage, size: PAGE_SIZE }),
+      getTransfersPage({ ...range, query: appliedQuery, status: statusFilter === "ALL" ? undefined : statusFilter, page: transferPage, size: PAGE_SIZE }),
     ])
       .then(([depositResult, transferResult]) => {
         if (active) {
@@ -99,14 +100,10 @@ export default function TransactionsPage() {
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [router, from, to, validRange, invalidRange, depositPage, transferPage]);
+  }, [router, from, to, validRange, invalidRange, depositPage, transferPage, appliedQuery, statusFilter]);
 
-  const filteredDeposits = useMemo(() => (deposits?.content ?? []).filter((row) =>
-    `${row.id} ${row.source} ${row.status}`.toLowerCase().includes(query.toLowerCase()) && (statusFilter === "ALL" || row.status.toUpperCase() === statusFilter)),
-  [deposits, query, statusFilter]);
-  const filteredTransfers = useMemo(() => (transfers?.content ?? []).filter((row) =>
-    `${row.reference} ${row.narration} ${row.status}`.toLowerCase().includes(query.toLowerCase()) && (statusFilter === "ALL" || row.status.toUpperCase() === statusFilter)),
-  [transfers, query, statusFilter]);
+  const filteredDeposits = deposits?.content ?? [];
+  const filteredTransfers = transfers?.content ?? [];
 
   async function download(format: "csv" | "pdf") {
     setDownloading(format === "csv");
@@ -177,12 +174,15 @@ export default function TransactionsPage() {
               </button>
             ))}
           </div>
-          <div className="actions" style={{ alignItems: "center" }}>
-            <label className="transaction-search">
-              <Search size={15} />
-              <input aria-label="Search current transaction page" placeholder="Search this page" value={query} onChange={(event) => setQuery(event.target.value)} />
-            </label>
-            <select id="transaction-status" aria-label="Filter by transaction status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+          <div className="actions" style={{ alignItems: "center",flexWrap:"wrap" }}>
+            <form className="actions" onSubmit={event=>{event.preventDefault();setAppliedQuery(query.trim());setDepositPage(0);setTransferPage(0);}}>
+              <label className="transaction-search">
+                <Search size={15} />
+                <input aria-label="Search all transactions" placeholder="Search references, banks or narration" value={query} onChange={(event) => setQuery(event.target.value)} />
+              </label>
+              <button type="submit" className="secondary">Search</button>
+            </form>
+            <select id="transaction-status" aria-label="Filter by transaction status" value={statusFilter} onChange={(event) => {setStatusFilter(event.target.value);setDepositPage(0);setTransferPage(0);}}>
               <option value="ALL">All statuses</option>
               <option value="SUCCESSFUL">Successful</option>
               <option value="INITIATED">Initiated</option>
@@ -200,7 +200,7 @@ export default function TransactionsPage() {
         <p className="hint" style={{ marginTop: 8 }}>
           {invalidRange
             ? "Choose both dates and make sure the start date is not after the end date. Leave both blank to view all activity."
-            : "Date filtering and pagination are applied by the API. Search checks records on the currently loaded page."}
+            : "Search, status, date filtering and pagination are applied by the API across all matching records."}
         </p>
         {loading ? <p className="hint">Loading account activity…</p> : invalidRange ? null : (
           <>
