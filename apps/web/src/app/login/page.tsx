@@ -13,6 +13,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -21,8 +22,8 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      const result = await loginAccount({ email: email.trim(), password });
-      saveAccessToken(result.accessToken);
+      const result = await loginAccount({ email: email.trim(), password, rememberMe });
+      saveAccessToken(result.accessToken, rememberMe);
       const requestedPath = new URLSearchParams(window.location.search).get("next");
       const nextPath = requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
         ? requestedPath
@@ -50,7 +51,7 @@ export default function LoginPage() {
             <label>Password
               <span className="auth-password"><input type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" required value={password} onChange={event => setPassword(event.target.value)}/><button type="button" className="password-toggle" onClick={() => setShowPassword(value => !value)} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button></span>
             </label>
-            <div className="auth-forgot-row"><span>Use your registered email address</span><Link href="/forgot-password">Forgot password?</Link></div>
+            <div className="auth-forgot-row"><label className="remember-me"><input type="checkbox" checked={rememberMe} onChange={event=>setRememberMe(event.target.checked)}/> Remember me</label><Link href="/forgot-password">Forgot password?</Link></div>
             {error && <p className="error" role="alert">{error}</p>}
             <button className="primary full" disabled={loading}>{loading ? "Signing in…" : "Sign in"} <ArrowRight size={16}/></button>
           </form>
