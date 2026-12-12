@@ -142,7 +142,7 @@ export function registerAccount(input: {
   );
 }
 
-export function loginAccount(input: { email: string; password: string }) {
+export function loginAccount(input: { email: string; password: string; rememberMe?: boolean }) {
   return request<AuthResponse>(
     "/auth/login",
     { method: "POST", body: JSON.stringify(input) },
