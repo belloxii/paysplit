@@ -603,6 +603,10 @@ export interface AdminUserSummary {
   createdAt: string;
   kycStatus: string;
   temporaryFundingAccountRecordExists: boolean;
+  eligibleForAdminPayIn: boolean;
+  eligibilityReason: string | null;
+  salaryAccountBankName: string | null;
+  salaryAccountMaskedNumber: string | null;
 }
 export interface AdminUserPage {
   content: AdminUserSummary[];
@@ -613,9 +617,14 @@ export interface AdminUserPage {
 }
 export interface AdminUserDetail {
   user: AdminUserSummary;
+  salaryAccount: { bankName: string; maskedAccountNumber: string; status: string } | null;
+  kycReview: { referenceId: string; status: string; completedAt: string | null; reviewedAt: string | null; reviewReason: string | null } | null;
   recentDeposits: Array<{ id: string; amountMinor: number; currency: string; source: string; status: string; receivedAt: string }>;
   recentTransfers: Array<{ id: string; amountMinor: number; currency: string; status: string; reference: string; createdAt: string }>;
   wallets: Array<{ id: string; name: string; type: string; currency: string; balanceMinor: number }>;
+  beneficiaries: Array<{ id: string; accountName: string; bankName: string; maskedAccountNumber: string; createdAt: string }>;
+  rules: Array<{ id: string; name: string; type: string; value: number; currency: string; priority: number; enabled: boolean; destinationType: string; destinationReference: string | null }>;
+  splitRuns: Array<{ depositId: string; salaryAmountMinor: number; allocatedMinor: number; remainingMinor: number; status: string; createdAt: string; allocations: Array<{ ruleId: string | null; destinationName: string; destinationType: string; amountMinor: number; currency: string; status: string; transferId: string | null }> }>;
 }
 export function getAdminOverview() {
   return request<AdminOverview>("/admin/overview");
@@ -664,6 +673,44 @@ export function decideAdminKycReview(sessionId: string, decision: "APPROVE" | "R
     method: "POST",
     body: JSON.stringify({ decision, reason }),
   });
+}
+
+
+export interface AdminSalaryPayIn {
+  payment: AdminPaymentOperation;
+  targetUserName: string;
+  targetUserEmail: string;
+  runStatus: string;
+  totalAllocatedMinor: number;
+  remainingMinor: number;
+  allocations: Array<{ ruleId: string | null; destinationName: string; destinationType: string; amountMinor: number; currency: string; status: string; transferId: string | null }>;
+}
+export interface AdminSalaryPayInPage {
+  content: AdminSalaryPayIn[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+export interface FlutterwaveCheckout {
+  id: string;
+  txRef: string;
+  amountMinor: number;
+  currency: string;
+  status: string;
+  checkoutUrl: string | null;
+  createdAt: string;
+}
+export function createAdminSalaryPayIn(userId: string, amountMinor: number, idempotencyKey: string) {
+  return request<FlutterwaveCheckout>("/admin/salary-payins", {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ userId, amountMinor }),
+  });
+}
+export function getAdminSalaryPayIns(page = 0, size = 20) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  return request<AdminSalaryPayInPage>(`/admin/salary-payins?${params.toString()}`);
 }
 
 export interface AdminPaymentOperation {
