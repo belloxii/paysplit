@@ -85,7 +85,7 @@ export default function KycPage() {
       setWidgetCanResume(false);
     }
     else if (event === "error") {
-      const sensitiveKey = /(^|_)(bvn|nin|token|secret|authorization|password|selfie|image|photo|document|face|signature|phone|email|address|dob|date_of_birth)(_|$)/i;
+      const sensitiveKey = /(^|_)(bvn|identityNumber|token|secret|authorization|password|selfie|image|photo|document|face|signature|phone|email|address|dob|date_of_birth)(_|$)/i;
       const redact = (value: unknown, depth = 0): unknown => {
         if (depth > 5) return "[nested response omitted]";
         if (Array.isArray(value)) return value.slice(0, 20).map(item => redact(item, depth + 1));
@@ -183,44 +183,68 @@ export default function KycPage() {
                 <option value="BVN">BVN (Bank Verification Number)</option>
               </select>
             </label>
+            <label className="profile-form-label">Identity document
+              <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
+                <option value="NIN">NIN (National Identification Number)</option>
+                <option value="BVN">BVN (Bank Verification Number)</option>
+              </select>
+            </label>
             <label className="profile-form-label">11-digit identity number ({identityType})
               <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
             </label>
             <label className="profile-account-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number for identity verification and, after approval, sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
-            <button className="primary" disabled={busy || identityNumber.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Continue to Dojah"} <ArrowRight size={16}/></button>
+            <button className="primary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Continue to Dojah"} <ArrowRight size={16}/></button>
           </> : approved ? <>
             <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Passed</h2><p>Your identity verification was approved by the server after processing Dojah’s signed webhook.</p></div>
             {!session.identityCaptured ? <>
-              <p className="hint">Your verification was completed before PaySplit securely captured your NIN. Enter it once to enable permanent account generation.</p>
-              <label className="profile-form-label">11-digit National Identification Number (NIN)
-                <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={nin} onChange={event => setNin(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder="Enter your 11-digit NIN" />
+              <p className="hint">Your verification was completed before PaySplit securely captured your selected identity number. Enter it once to enable permanent account generation.</p>
+              <label className="profile-form-label">Identity document
+              <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
+                <option value="NIN">NIN (National Identification Number)</option>
+                <option value="BVN">BVN (Bank Verification Number)</option>
+              </select>
+            </label>
+            <label className="profile-form-label">11-digit identity number ({identityType})
+                <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
               </label>
-              <label className="profile-account-consent"><input type="checkbox" checked={ninConsent} onChange={event => setNinConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
-              <button className="primary" disabled={busy || nin.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save NIN"} <ArrowRight size={16}/></button>
+              <label className="profile-account-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+              <button className="primary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save identity number"} <ArrowRight size={16}/></button>
             </> : <div className="kyc-result"><p>Your selected identity number has been securely captured. Visit your Profile to generate your permanent salary collection account.</p><Link className="primary" href="/profile">Go to Profile <ArrowRight size={16}/></Link></div>}
           </> : processing && !verificationStarted ? <>
             <div className="kyc-result"><ShieldCheck size={28}/><h2>{needsManualReview ? "Manual review required" : widgetCanResume ? "Verification window closed" : "Verification in progress"}</h2><p>{needsManualReview ? "Dojah completed the verification flow, but one or more identity, liveness or AML checks require manual review. PaySplit will not approve this account automatically. You cannot submit another verification while this review is pending." : widgetCanResume ? "Your verification was not marked as complete. Resume the same Dojah session to continue; this will not create a duplicate verification." : "Your details may have been submitted or the secure session may still be active. Refresh to check whether Dojah has returned a decision."}</p></div>
-            {!session.ninCaptured && !needsManualReview && <>
-              <p className="hint">Enter your NIN once so PaySplit can securely retain it for account setup.</p>
-              <label className="profile-form-label">11-digit National Identification Number (NIN)
-                <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={nin} onChange={event => setNin(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder="Enter your 11-digit NIN" />
+            {!session.identityCaptured && !needsManualReview && <>
+              <p className="hint">Enter your selected identity number once so PaySplit can securely retain it for account setup.</p>
+              <label className="profile-form-label">Identity document
+              <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
+                <option value="NIN">NIN (National Identification Number)</option>
+                <option value="BVN">BVN (Bank Verification Number)</option>
+              </select>
+            </label>
+            <label className="profile-form-label">11-digit identity number ({identityType})
+                <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
               </label>
-              <label className="profile-account-consent"><input type="checkbox" checked={ninConsent} onChange={event => setNinConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my NIN and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
-              <button className="primary" disabled={busy || nin.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save NIN and continue"} <ArrowRight size={16}/></button>
+              <label className="profile-account-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+              <button className="primary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save identity number and continue"} <ArrowRight size={16}/></button>
             </>}
             <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
-              {widgetCanResume && !needsManualReview && session.ninCaptured
-                ? <button className="primary" disabled={busy || !session.ninCaptured} onClick={() => { setWidgetCanResume(false); setWidgetMessage(""); setVerificationStarted(true); }}>Resume verification <ArrowRight size={16}/></button>
+              {widgetCanResume && !needsManualReview && session.identityCaptured
+                ? <button className="primary" disabled={busy || !session.identityCaptured} onClick={() => { setWidgetCanResume(false); setWidgetMessage(""); setVerificationStarted(true); }}>Resume verification <ArrowRight size={16}/></button>
                 : <button className="primary" disabled aria-disabled="true">{needsManualReview ? "Awaiting manual review" : "Start verification"}</button>}
               <button className="secondary" disabled={refreshing} onClick={() => void loadExistingSession(true)}>{refreshing ? "Refreshing…" : "Refresh status"} <span aria-hidden="true">↻</span></button>
             </div>
           </> : terminal(session.status) ? <>
             <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>This verification attempt was not successful. You can start a new attempt if Dojah permits another submission.</p></div>
-            <label className="profile-form-label">11-digit National Identification Number (NIN)
-              <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={nin} onChange={event => setNin(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder="Enter your 11-digit NIN" />
+            <label className="profile-form-label">Identity document
+              <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
+                <option value="NIN">NIN (National Identification Number)</option>
+                <option value="BVN">BVN (Bank Verification Number)</option>
+              </select>
             </label>
-            <label className="profile-account-consent"><input type="checkbox" checked={ninConsent} onChange={event => setNinConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my NIN and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
-            <button className="secondary" disabled={busy || nin.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Preparing…" : "Start verification again"}</button>
+            <label className="profile-form-label">11-digit identity number ({identityType})
+              <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
+            </label>
+            <label className="profile-account-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+            <button className="secondary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Preparing…" : "Start verification again"}</button>
           </> : verificationStarted ? <>
             <p className="hint">Complete the provider instructions. Closing the widget does not approve or reject your account.</p>
             <div className="dojah-widget-frame"><DojahWidget appId={session.appId} publicKey={session.publicKey} widgetId={session.widgetId} referenceId={session.referenceId} onResponse={onWidgetResponse}/></div>
