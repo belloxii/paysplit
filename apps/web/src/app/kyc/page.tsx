@@ -173,7 +173,7 @@ export default function KycPage() {
           </> : processing && !verificationStarted ? <>
             <div className="kyc-result"><ShieldCheck size={28}/><h2>Verification in progress</h2><p>Your details have been submitted or the secure session is active. You do not need to start again. Refresh to check whether Dojah has returned a decision.</p></div>
             <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
-              <button className="primary" disabled>{statusText[session.status]}</button>
+              <button className="primary" disabled aria-disabled="true">Start verification</button>
               <button className="secondary" disabled={refreshing} onClick={() => void loadExistingSession(true)}>{refreshing ? "Refreshing…" : "Refresh status"} <span aria-hidden="true">↻</span></button>
             </div>
           </> : terminal(session.status) ? <>
