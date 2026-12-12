@@ -132,7 +132,7 @@ export default function AdminPage() {
             <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
             <td>{date(user.createdAt)}</td>
             <td><span className="badge pending">{user.kycStatus.replace(/_/g," ")}</span></td>
-            <td>{user.salaryAccountBankName ? user.salaryAccountBankName + " · " + user.salaryAccountMaskedNumber : user.temporaryFundingAccountRecordExists ? "Account record" : "No account"}</td>
+            <td>{user.salaryAccountBankName ? user.salaryAccountBankName + " · " + user.salaryAccountMaskedNumber : "No static salary account"}</td>
             <td><span className={user.eligibleForAdminPayIn ? "badge success" : "badge pending"}>{user.eligibleForAdminPayIn ? "Eligible" : user.eligibilityReason}</span></td>
             <td><button className="secondary" onClick={()=>void openUser(user)}>Inspect</button></td>
           </tr>)}</tbody>
