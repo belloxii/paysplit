@@ -10,7 +10,8 @@ import { DojahWidget } from "../../components/kyc/dojah-widget";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 
-const terminal = (status: KycSession["status"]) => ["APPROVED", "NEEDS_REVIEW", "FAILED", "ABANDONED"].includes(status);
+const terminal = (status: KycSession["status"]) => ["APPROVED", "FAILED", "ABANDONED"].includes(status);
+const awaitingDecision = (status: KycSession["status"]) => ["IN_PROGRESS", "PENDING", "NEEDS_REVIEW"].includes(status);
 const statusText: Record<KycSession["status"], string> = {
   IN_PROGRESS: "In progress",
   PENDING: "In review",
@@ -25,11 +26,13 @@ export default function KycPage() {
   const [session, setSession] = useState<KycSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [verificationStarted, setVerificationStarted] = useState(false);
   const [error, setError] = useState("");
   const [widgetMessage, setWidgetMessage] = useState("");
 
-  const loadExistingSession = useCallback(async () => {
+  const loadExistingSession = useCallback(async (manual = false) => {
+    if (manual) setRefreshing(true);
     setError("");
     try {
       setSession(await getCurrentKycSession());
@@ -45,6 +48,7 @@ export default function KycPage() {
       }
     } finally {
       setLoading(false);
+      if (manual) setRefreshing(false);
     }
   }, []);
 
@@ -70,7 +74,10 @@ export default function KycPage() {
   }, [sessionId, sessionStatus]);
 
   const onWidgetResponse = useCallback((event: string, data?: unknown) => {
-    if (event === "success") setWidgetMessage("The verification flow was submitted. Waiting for Dojah’s signed server notification.");
+    if (event === "success") {
+      setWidgetMessage("Your verification was submitted. We are waiting for Dojah’s server confirmation. Refresh below to check for an update.");
+      setVerificationStarted(false);
+    }
     else if (event === "error") {
       const sensitiveKey = /(^|_)(bvn|nin|token|secret|authorization|password|selfie|image|photo|document|face|signature|phone|email|address|dob|date_of_birth)(_|$)/i;
       const redact = (value: unknown, depth = 0): unknown => {
@@ -104,7 +111,7 @@ export default function KycPage() {
         : "Dojah returned an error callback without a response body. Check the Dojah dashboard using this verification reference.");
       setVerificationStarted(false);
     } else if (event === "close") {
-      setWidgetMessage("The verification window was closed. Your server-side status remains unchanged until Dojah confirms an outcome.");
+      setWidgetMessage("The Dojah window was closed. Your verification session is retained; refresh the status to check for an update.");
       setVerificationStarted(false);
     }
   }, []);
@@ -129,6 +136,7 @@ export default function KycPage() {
   }
 
   const approved = session?.status === "APPROVED";
+  const processing = Boolean(session && awaitingDecision(session.status));
   const steps = [
     { title: "Profile Basics", description: "Your basic account profile is ready.", icon: CheckCircle2, done: true, active: false },
     { title: "Identity Verification", description: "Verify your identity using the provider’s secure BVN/NIN flow.", icon: IdCard, done: approved, active: Boolean(session && !approved) },
@@ -162,8 +170,14 @@ export default function KycPage() {
             <button className="primary" disabled={busy} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Start verification"} <ArrowRight size={16}/></button>
           </> : approved ? <>
             <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Passed</h2><p>Your identity verification was approved by the server after processing Dojah’s signed webhook.</p></div>
+          </> : processing && !verificationStarted ? <>
+            <div className="kyc-result"><ShieldCheck size={28}/><h2>Verification in progress</h2><p>Your details have been submitted or the secure session is active. You do not need to start again. Refresh to check whether Dojah has returned a decision.</p></div>
+            <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
+              <button className="primary" disabled>{statusText[session.status]}</button>
+              <button className="secondary" disabled={refreshing} onClick={() => void loadExistingSession(true)}>{refreshing ? "Refreshing…" : "Refresh status"} <span aria-hidden="true">↻</span></button>
+            </div>
           </> : terminal(session.status) ? <>
-            <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>{session.status === "NEEDS_REVIEW" || session.status === "PENDING" ? "Your verification has been submitted and is awaiting review. You do not need to start another attempt." : "This verification attempt was not successful. You can start a new attempt if Dojah permits another submission."}</p></div>
+            <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>This verification attempt was not successful. You can start a new attempt if Dojah permits another submission.</p></div>
             <button className="secondary" disabled={busy} onClick={() => void startVerification(true)}>{busy ? "Preparing…" : "Start verification again"}</button>
           </> : verificationStarted ? <>
             <p className="hint">Complete the provider instructions. Closing the widget does not approve or reject your account.</p>
