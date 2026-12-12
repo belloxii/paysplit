@@ -1396,3 +1396,59 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* KYC identity-consent control: keep the checkbox distinct and the copy readable. */
+.kyc-widget-card .kyc-consent {
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 12px;
+  width: 100%;
+  margin: 18px 0 20px;
+  padding: 15px 16px;
+  border: 1px solid #dce8f1;
+  border-radius: 12px;
+  background: #f7fbfe;
+  color: #526477;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.65;
+  cursor: pointer;
+}
+.kyc-widget-card .kyc-consent input[type="checkbox"] {
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  display: block;
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: #168bd5;
+  cursor: pointer;
+}
+.kyc-widget-card .kyc-consent span {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kyc-widget-card .kyc-consent:focus-within {
+  outline: 3px solid #35a5ed30;
+  outline-offset: 2px;
+  border-color: #72bfe9;
+}
+@media (max-width: 600px) {
+  .kyc-widget-card .kyc-consent {
+    grid-template-columns: 18px minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 13px;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .kyc-widget-card .kyc-consent input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+  }
+}
