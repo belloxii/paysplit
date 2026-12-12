@@ -1614,3 +1614,20 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
   .admin-user-modal .sectiontitle .actions,.admin-user-modal .sectiontitle .actions input,.admin-user-modal .sectiontitle .actions select{width:100%}
   .admin-modal-footer>button{flex:1}
 }
+
+
+/* Admin workspace: remove centered max-width and horizontal page gutters. */
+.admin-main {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+@media (max-width: 720px) {
+  .admin-main {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
