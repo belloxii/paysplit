@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { LogOut, UserRound } from "lucide-react";
 import { Brand } from "../ui/brand";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
-import { getProfile } from "../../lib/api";
+import { ApiError, getProfile } from "../../lib/api";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -21,8 +21,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     let active = true;
     getProfile().then(profile => {
       if (active) setFullName(profile.fullName?.trim() || "Administrator");
-    }).catch(() => {
-      // API authorization remains authoritative; profile display is non-critical.
+    }).catch(cause => {
+      if (cause instanceof ApiError && cause.status === 401) {
+        clearAccessToken();
+        router.replace("/login");
+      }
     });
     return () => { active = false; };
   }, [pathname, router]);
