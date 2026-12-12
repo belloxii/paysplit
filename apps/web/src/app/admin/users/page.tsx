@@ -114,7 +114,27 @@ export default function AdminPage() {
     setSelected(null);
     setWalletActivity(null); setWalletActivityPage(0); setWalletActivityQuery(""); setWalletActivityType(""); setRuleQuery(""); setRuleStatus("ALL"); setBeneficiaryQuery(""); setBeneficiaryStatus("ALL");
     setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setDetailLoading(true); setError("");
-    try { setSelected(await getAdminUser(user.id)); }
+    try {
+      const detail = await getAdminUser(user.id);
+      // Older or partially populated API responses may omit collection fields.
+      // Normalize them once so every admin detail tab can safely render.
+      setSelected({
+        ...detail,
+        wallets: Array.isArray(detail.wallets) ? detail.wallets : [],
+        walletActivity: Array.isArray(detail.walletActivity) ? detail.walletActivity : [],
+        beneficiaries: Array.isArray(detail.beneficiaries) ? detail.beneficiaries : [],
+        rules: Array.isArray(detail.rules) ? detail.rules : [],
+        splitRuns: Array.isArray(detail.splitRuns)
+          ? detail.splitRuns.map(run => ({
+              ...run,
+              allocations: Array.isArray(run.allocations) ? run.allocations : [],
+              skippedRules: Array.isArray(run.skippedRules) ? run.skippedRules : [],
+            }))
+          : [],
+        recentDeposits: Array.isArray(detail.recentDeposits) ? detail.recentDeposits : [],
+        recentTransfers: Array.isArray(detail.recentTransfers) ? detail.recentTransfers : [],
+      });
+    }
     catch (reason) {
       if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
       else setError(reason instanceof Error ? reason.message : "Unable to load user details.");
