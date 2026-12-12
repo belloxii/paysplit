@@ -7,8 +7,8 @@ import { Search, Users, ShieldCheck, CreditCard, ArrowDownToLine, AlertTriangle,
 import { AdminShell } from "../../components/admin/admin-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 import {
-  AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, ApiError,
-  getAdminOverview, getAdminUsers, getAdminUser, createAdminSalaryPayIn,
+  AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, AdminPaymentOperation, ApiError,
+  getAdminOverview, getAdminUsers, getAdminUser, getAdminPayments, createAdminSalaryPayIn,
 } from "../../lib/api";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", {
@@ -21,6 +21,7 @@ const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
 export default function AdminPage() {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [users, setUsers] = useState<AdminUserPage | null>(null);
+  const [recentPayments, setRecentPayments] = useState<AdminPaymentOperation[]>([]);
   const [selected, setSelected] = useState<AdminUserDetail | null>(null);
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
@@ -35,10 +36,10 @@ export default function AdminPage() {
   async function load(nextQuery = appliedQuery, nextPage = page) {
     setLoading(true); setError(""); setForbidden(false);
     try {
-      const [summary, directory] = await Promise.all([
-        getAdminOverview(), getAdminUsers(nextQuery, nextPage, 20),
+      const [summary, directory, payments] = await Promise.all([
+        getAdminOverview(), getAdminUsers(nextQuery, nextPage, 20), getAdminPayments("", 0, 5),
       ]);
-      setOverview(summary); setUsers(directory);
+      setOverview(summary); setUsers(directory); setRecentPayments(payments.content);
     } catch (reason) {
       if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
       else setError(reason instanceof Error ? reason.message : "Unable to load admin data.");
@@ -47,9 +48,9 @@ export default function AdminPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getAdminOverview(), getAdminUsers("", 0, 20)])
-      .then(([summary, directory]) => {
-        if (active) { setOverview(summary); setUsers(directory); }
+    Promise.all([getAdminOverview(), getAdminUsers("", 0, 20), getAdminPayments("", 0, 5)])
+      .then(([summary, directory, payments]) => {
+        if (active) { setOverview(summary); setUsers(directory); setRecentPayments(payments.content); }
       })
       .catch(reason => {
         if (!active) return;
@@ -112,6 +113,12 @@ export default function AdminPage() {
         <article className="card"><div className="sectiontitle"><span>Verified collections</span><ArrowDownToLine size={18}/></div><h2>{loading ? "—" : overview?.successfulDeposits ?? 0}</h2><p className="hint">{money(overview?.verifiedSalaryTotalMinor ?? 0)} confirmed</p></article>
         <article className="card"><div className="sectiontitle"><span>Transfers needing attention</span><AlertTriangle size={18}/></div><h2>{loading ? "—" : overview?.pendingTransfers ?? 0}</h2><p className="hint">{overview?.failedTransfers ?? 0} failed transfers</p></article>
       </div>
+
+
+      <section className="card" style={{marginTop:18}}>
+        <div className="sectiontitle"><div><h3>Recent salary payments</h3><p className="hint">Latest provider payment intents across the platform.</p></div><Link className="secondary" href="/admin/payments">View payment operations</Link></div>
+        {loading ? <p className="hint">Loading recent payments…</p> : recentPayments.length ? <div className="tablewrap"><table><thead><tr><th>Reference</th><th>Amount</th><th>Type</th><th>Status</th><th>Date</th></tr></thead><tbody>{recentPayments.map(payment=><tr key={payment.id}><td>{payment.txRef}</td><td>{money(payment.amountMinor)}</td><td>{payment.adminInitiatedBy ? "Admin test pay-in" : "Customer checkout"}</td><td>{payment.status.replace(/_/g," ")}</td><td>{date(payment.createdAt)}</td></tr>)}</tbody></table></div> : <div className="empty">No payment activity yet.</div>}
+      </section>
 
       <section id="users" className="card" style={{marginTop:18}}>
         <div className="sectiontitle"><div><h3>User directory</h3><p className="hint">Search by name or email. Select a user to inspect safe operational details.</p></div><span className="badge pending">{users?.totalElements ?? 0} accounts</span></div>
