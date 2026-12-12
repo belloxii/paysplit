@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { FormEvent } from "react";
 import { Search, Users, ShieldCheck, CreditCard, ArrowDownToLine, AlertTriangle, RefreshCw } from "lucide-react";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
@@ -72,7 +73,7 @@ export default function AdminPage() {
   }
 
   return <WorkspaceShell>
-    <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Admin console" description="Platform-level visibility into onboarding, verified collections and payout operations." action={<button className="secondary" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button>}/>
+    <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Admin console" description="Platform-level visibility into onboarding, verified collections and payout operations." action={<div className="actions"><Link className="secondary" href="/admin/kyc">KYC review queue</Link><button className="secondary" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button></div>}/>
     {forbidden ? <section className="card" role="alert"><div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div><p className="hint">Your account does not have the ADMIN role. Ask an authorised operator to provision access through the secured database procedure. Public registration cannot grant administrator privileges.</p><p className="hint">This console is read-only; it cannot approve KYC, adjust balances or initiate transfers.</p></section> :
     <>
       {error && <p className="error" role="alert">{error}</p>}
