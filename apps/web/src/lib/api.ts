@@ -308,8 +308,8 @@ export interface KycSession {
   publicKey: string;
 }
 
-export function startKycSession() {
-  return request<KycSession>("/kyc/sessions", { method: "POST" });
+export function startKycSession(nin: string, consent: boolean) {
+  return request<KycSession>("/kyc/sessions", { method: "POST", body: JSON.stringify({ nin, consent }) });
 }
 
 export function getCurrentKycSession() {
@@ -342,18 +342,12 @@ export function getVirtualAccounts() {
   return request<VirtualAccount[]>("/virtual-accounts");
 }
 
-export function createPermanentVirtualAccount(
-  identityType: "BVN" | "NIN",
-  identityNumber: string,
-  idempotencyKey: string,
-) {
+export function createPermanentVirtualAccount(idempotencyKey: string) {
   return request<VirtualAccount>("/virtual-accounts/permanent", {
     method: "POST",
     headers: { "Idempotency-Key": idempotencyKey },
-    body: JSON.stringify({ identityType, identityNumber, consent: true }),
   });
 }
-
 export interface Bank { code: string; name: string }
 export interface Beneficiary {
   id: string;
