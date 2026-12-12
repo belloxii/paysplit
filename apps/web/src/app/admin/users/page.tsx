@@ -15,6 +15,7 @@ const money = (minor: number) => new Intl.NumberFormat("en-NG", {
   style: "currency", currency: "NGN", maximumFractionDigits: 2,
 }).format(minor / 100);
 const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Needs review" : "Unavailable";
+const countryName = (code: string) => new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
   dateStyle: "medium", timeStyle: "short",
 }).format(new Date(value));
@@ -133,7 +134,7 @@ export default function AdminPage() {
           <thead><tr><th>Employee</th><th>Country</th><th>Date joined</th><th>Verification</th><th>Salary account</th><th>Total amount paid</th><th>Pay date</th><th>Salary amount</th><th>Action</th></tr></thead>
           <tbody>{users.content.map(user=><tr key={user.id}>
             <td><b>{user.fullName}</b><small className="subline">{user.email}</small></td>
-            <td>{user.countryCode}</td>
+            <td>{countryName(user.countryCode)}</td>
             <td>{date(user.createdAt)}</td>
             <td><span className="badge pending">{user.kycStatus.replace(/_/g," ")}</span></td>
             <td>{user.salaryAccountBankName ? <><b>{user.salaryAccountBankName}</b><small className="subline">{user.salaryAccountMaskedNumber} · {user.salaryAccountStatus}</small></> : "Not provisioned"}</td>
@@ -182,7 +183,7 @@ export default function AdminPage() {
           <p><b>Full name:</b> {selected.user.fullName}</p>
           <p><b>Email:</b> {selected.user.email}</p>
           <p><b>Phone:</b> {selected.user.phone ?? "Not provided"}</p>
-          <p><b>Country:</b> {selected.user.countryCode}</p>
+          <p><b>Country:</b> {countryName(selected.user.countryCode)}</p>
           <p><b>Salary account:</b> {selected.salaryAccount ? selected.salaryAccount.bankName + " · " + selected.salaryAccount.maskedAccountNumber : "Not provisioned"}</p>
           {selected.kycReview ? <div className="card" style={{marginTop:12}}>
             <p><b>Verification reference:</b> {selected.kycReview.referenceId}</p>
