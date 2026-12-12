@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, RefreshCw, ShieldCheck } from "lucide-react";
 import { AdminSalaryPayIn, AdminSalaryPayInPage, ApiError, getAdminSalaryPayIns } from "../../../lib/api";
-import { AdminShell } from "../../../components/admin/admin-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", {
@@ -40,7 +39,7 @@ export default function AdminSalaryPayInsPage() {
   useEffect(() => { void load(page); }, [load, page]);
 
   return (
-    <AdminShell>
+    
       <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Salary test runs"
         description="Audit administrator-initiated sandbox salary payments and inspect the confirmed split outcomes."
         action={<div className="actions"><Link className="secondary" href="/admin"><ArrowLeft size={15}/> Admin console</Link><button className="secondary" onClick={() => void load(page)} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>} />
@@ -86,6 +85,6 @@ export default function AdminSalaryPayInsPage() {
           <p className="hint" style={{marginTop:14}}>A hosted checkout is not a confirmed salary receipt. The payment and split statuses shown here are based on the provider verification and PaySplit allocation records.</p>
         </section>}
       </>}
-    </AdminShell>
+    
   );
 }
