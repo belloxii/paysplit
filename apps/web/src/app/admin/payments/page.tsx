@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { AlertTriangle, CheckCircle2, RefreshCw, ShieldCheck } from "lucide-react";
 import { AdminShell } from "../../../components/admin/admin-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
@@ -53,7 +54,14 @@ export default function AdminPaymentsPage() {
 
   useEffect(() => { void load(status, page); }, [load, page, status]);
 
-  async function search(event: React.FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    setAppliedQuery(query.trim());\n    setPage(0);\n    await load(status, 0, query.trim(), from, to);\n  }\n\n  async function reconcile(payment: AdminPaymentOperation) {
+  async function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAppliedQuery(query.trim());
+    setPage(0);
+    await load(status, 0, query.trim(), from, to);
+  }
+
+  async function reconcile(payment: AdminPaymentOperation) {
     setReconciling(payment.id);
     setError("");
     setNotice("");
