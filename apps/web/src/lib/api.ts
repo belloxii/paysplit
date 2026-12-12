@@ -599,8 +599,10 @@ export interface AdminOverview {
   totalUsers: number;
   approvedUsers: number;
   unverifiedUsers: number;
+  pendingVerification: number;
   successfulDeposits: number;
   verifiedSalaryTotalMinor: number;
+  salaryRecipients: number;
   pendingTransfers: number;
   failedTransfers: number;
 }
@@ -615,6 +617,11 @@ export interface AdminUserSummary {
   eligibilityReason: string | null;
   salaryAccountBankName: string | null;
   salaryAccountMaskedNumber: string | null;
+  salaryAccountStatus: string | null;
+  totalSalaryPaidMinor: number;
+  countryCode: string;
+  expectedSalaryDate: string | null;
+  expectedSalaryAmountMinor: number | null;
 }
 export interface AdminUserPage {
   content: AdminUserSummary[];
@@ -634,6 +641,29 @@ export interface AdminUserDetail {
   rules: Array<{ id: string; name: string; type: string; value: number; currency: string; priority: number; enabled: boolean; destinationType: string; destinationReference: string | null }>;
   splitRuns: Array<{ depositId: string; salaryAmountMinor: number; allocatedMinor: number; remainingMinor: number; status: string; createdAt: string; allocations: Array<{ ruleId: string | null; destinationName: string; destinationType: string; amountMinor: number; currency: string; status: string; transferId: string | null }>; skippedRules: Array<{ ruleId: string; name: string; requestedAmountMinor: number; reason: string }> }>;
 }
+export interface AdminRecentSalaryPayment {
+  depositId: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  payId: string | null;
+  status: string;
+  amountMinor: number;
+  currency: string;
+  receivedAt: string;
+}
+export interface AdminRecentSalaryPaymentPage {
+  content: AdminRecentSalaryPayment[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+export function getAdminSalaryDeposits(page = 0, size = 5) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  return request<AdminRecentSalaryPaymentPage>(`/admin/salary-deposits?${params.toString()}`);
+}
+
 export function getAdminOverview() {
   return request<AdminOverview>("/admin/overview");
 }
