@@ -14,7 +14,7 @@ import {
 const money = (minor: number) => new Intl.NumberFormat("en-NG", {
   style: "currency", currency: "NGN", maximumFractionDigits: 2,
 }).format(minor / 100);
-const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Failed" : "Unavailable";
+const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Needs review" : "Unavailable";
 const date = (value: string) => new Intl.DateTimeFormat("en-NG", {
   dateStyle: "medium", timeStyle: "short",
 }).format(new Date(value));
