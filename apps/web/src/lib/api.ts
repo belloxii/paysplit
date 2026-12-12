@@ -294,7 +294,7 @@ export function verifyFlutterwavePayment(txRef: string, transactionId: number) {
 export interface KycSession {
   id: string;
   referenceId: string;
-  status: "IN_PROGRESS" | "PENDING" | "APPROVED" | "NEEDS_REVIEW" | "FAILED" | "ABANDONED";
+  status: "IN_PROGRESS" | "PENDING" | "APPROVED" | "NEEDS_REVIEW" | "REJECTED" | "FAILED" | "ABANDONED";
   createdAt: string;
   widgetId: string;
   appId: string;
@@ -628,6 +628,43 @@ export function getAdminUser(id: string) {
   return request<AdminUserDetail>(`/admin/users/${encodeURIComponent(id)}`);
 }
 
+
+
+export interface AdminKycReviewItem {
+  sessionId: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  referenceId: string;
+  status: string;
+  createdAt: string;
+  completedAt: string | null;
+}
+export interface AdminKycReviewPage {
+  content: AdminKycReviewItem[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+export interface AdminKycReviewDecision {
+  sessionId: string;
+  userId: string;
+  status: "APPROVED" | "REJECTED";
+  reviewedBy: string;
+  reviewedAt: string;
+  reason: string;
+}
+export function getAdminKycReviews(page = 0, size = 20) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  return request<AdminKycReviewPage>(`/admin/kyc/reviews?${params.toString()}`);
+}
+export function decideAdminKycReview(sessionId: string, decision: "APPROVE" | "REJECT", reason: string) {
+  return request<AdminKycReviewDecision>(`/admin/kyc/reviews/${encodeURIComponent(sessionId)}/decision`, {
+    method: "POST",
+    body: JSON.stringify({ decision, reason }),
+  });
+}
 
 export interface AdminPaymentOperation {
   id: string;
