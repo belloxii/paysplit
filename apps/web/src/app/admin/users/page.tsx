@@ -7,8 +7,8 @@ import { Search, Users, ShieldCheck, ArrowDownToLine, AlertTriangle, RefreshCw }
 import { AdminShell } from "../../../components/admin/admin-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 import {
-  AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, ApiError,
-  getAdminOverview, getAdminUsers, getAdminUser, createAdminSalaryPayIn,
+  AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, AdminUserWalletActivityPage, ApiError,
+  getAdminOverview, getAdminUsers, getAdminUser, getAdminUserWalletActivity, createAdminSalaryPayIn,
 } from "../../../lib/api";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", {
@@ -39,6 +39,10 @@ export default function AdminPage() {
   const [forbidden, setForbidden] = useState(false);
   const [payInAmount, setPayInAmount] = useState("");
   const [payInLoading, setPayInLoading] = useState(false);
+  const [walletActivity, setWalletActivity] = useState<AdminUserWalletActivityPage | null>(null);
+  const [walletActivityPage, setWalletActivityPage] = useState(0);
+  const [walletActivityQuery, setWalletActivityQuery] = useState("");
+  const [walletActivityType, setWalletActivityType] = useState("");
 
   async function load(nextQuery = appliedQuery, nextPage = page) {
     setLoading(true); setError(""); setForbidden(false);
@@ -78,8 +82,20 @@ export default function AdminPage() {
 
   }
 
+  useEffect(() => {
+    if (!selected || detailTab !== "WALLETS") return;
+    let active = true;
+    getAdminUserWalletActivity(selected.user.id, walletActivityPage, 10,
+      walletActivityQuery, walletActivityType)
+      .then(result => { if (active) setWalletActivity(result); })
+      .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Unable to load wallet activity."); });
+    return () => { active = false; };
+  }, [selected?.user.id, detailTab, walletActivityPage, walletActivityQuery, walletActivityType]);
+
+
   async function openUser(user: AdminUserSummary, openPayIn = false) {
     setSelected(null);
+    setWalletActivity(null); setWalletActivityPage(0); setWalletActivityQuery(""); setWalletActivityType("");
     setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setActivityQuery(""); setActivityType("ALL"); setDetailLoading(true); setError("");
     try { setSelected(await getAdminUser(user.id)); }
     catch (reason) {
@@ -262,8 +278,28 @@ export default function AdminPage() {
           </div> : <p className="hint">No savings wallets found.</p>}
           <h4 style={{marginTop:22}}>Available and pending balances</h4>
           {selected.wallets.filter(wallet=>wallet.type!=="SAVINGS").length ? <div className="tablewrap"><table><thead><tr><th>Account</th><th>Type</th><th>Balance</th></tr></thead><tbody>{selected.wallets.filter(wallet=>wallet.type!=="SAVINGS").map(wallet=><tr key={wallet.id}><td>{wallet.name}</td><td>{wallet.type}</td><td>{money(wallet.balanceMinor)}</td></tr>)}</tbody></table></div> : <p className="hint">No operational wallet accounts found.</p>}
-          <h4 style={{marginTop:22}}>Recent wallet activity</h4>
-          {selected.walletActivity.length ? <div className="tablewrap"><table><thead><tr><th>Date</th><th>Wallet</th><th>Activity</th><th>Amount</th><th>Reference</th></tr></thead><tbody>{selected.walletActivity.map(entry=><tr key={entry.id}><td>{date(entry.createdAt)}</td><td>{entry.walletName}</td><td>{entry.description || entry.entryType}</td><td>{money(entry.amountMinor)}</td><td>{entry.referenceType}</td></tr>)}</tbody></table></div> : <p className="hint">No wallet ledger activity found.</p>}
+          <div className="sectiontitle" style={{marginTop:22}}>
+            <div><h4>All wallet activity</h4><p className="hint">{walletActivity?.totalElements ?? 0} ledger entries</p></div>
+            <div className="actions">
+              <input aria-label="Search wallet activity" placeholder="Search activity or reference" value={walletActivityQuery} onChange={event=>{setWalletActivityQuery(event.target.value);setWalletActivityPage(0);}}/>
+              <select aria-label="Filter wallet activity" value={walletActivityType} onChange={event=>{setWalletActivityType(event.target.value);setWalletActivityPage(0);}}>
+                <option value="">All</option><option value="CREDIT">Money in</option><option value="DEBIT">Money out</option>
+              </select>
+            </div>
+          </div>
+          {!walletActivity ? <p className="hint">Loading wallet activity…</p> : walletActivity.content.length ? <>
+            <div className="tablewrap"><table><thead><tr><th>Date</th><th>Wallet</th><th>Activity</th><th>Amount</th><th>Reference</th></tr></thead><tbody>{walletActivity.content.map(entry=><tr key={entry.id}>
+              <td>{date(entry.createdAt)}</td><td>{entry.walletName}</td><td>{entry.description || entry.entryType}</td>
+              <td>{entry.entryType==="DEBIT"?"−": "+"}{money(entry.amountMinor)}</td><td>{entry.referenceType}</td>
+            </tr>)}</tbody></table></div>
+            {walletActivity.totalPages>1 && <div className="actions" style={{justifyContent:"space-between",marginTop:14}}>
+              <span className="hint">Page {walletActivity.page+1} of {walletActivity.totalPages}</span>
+              <div className="actions">
+                <button className="secondary" disabled={walletActivityPage===0} onClick={()=>setWalletActivityPage(p=>p-1)}>Previous</button>
+                <button className="secondary" disabled={walletActivityPage+1>=walletActivity.totalPages} onClick={()=>setWalletActivityPage(p=>p+1)}>Next</button>
+              </div>
+            </div>}
+          </> : <p className="hint">No wallet ledger activity matches these filters.</p>}
         </>}
         {detailTab === "BENEFICIARIES" && <>
           <h4 style={{marginTop:18}}>Beneficiaries</h4>
