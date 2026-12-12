@@ -13,11 +13,11 @@ import { PageHeading } from "../../components/ui/page-heading";
 const terminal = (status: KycSession["status"]) => ["APPROVED", "NEEDS_REVIEW", "FAILED", "ABANDONED"].includes(status);
 const statusText: Record<KycSession["status"], string> = {
   IN_PROGRESS: "In progress",
-  PENDING: "Pending review",
-  APPROVED: "Verified",
-  NEEDS_REVIEW: "Needs review",
+  PENDING: "In review",
+  APPROVED: "Passed",
+  NEEDS_REVIEW: "In review",
   FAILED: "Failed",
-  ABANDONED: "Abandoned",
+  ABANDONED: "Failed",
 };
 
 export default function KycPage() {
@@ -132,9 +132,9 @@ export default function KycPage() {
             <div className="empty"><ShieldCheck size={24}/><div><b>Identity verification has not been started</b><p>You can complete this step now or skip it and return later. Beneficiary creation and payouts remain restricted until verification is approved.</p></div></div>
             <button className="primary" disabled={busy} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Start verification"} <ArrowRight size={16}/></button>
           </> : approved ? <>
-            <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Verified</h2><p>Your verification was approved by the server after processing Dojah’s signed webhook.</p></div>
+            <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Passed</h2><p>Your identity verification was approved by the server after processing Dojah’s signed webhook.</p></div>
           </> : terminal(session.status) ? <>
-            <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>{session.status === "NEEDS_REVIEW" ? "The flow completed, but one or more checks need manual review." : "This verification attempt did not complete successfully. You can start a new attempt."}</p></div>
+            <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>{session.status === "NEEDS_REVIEW" || session.status === "PENDING" ? "Your verification has been submitted and is awaiting review. You do not need to start another attempt." : "This verification attempt was not successful. You can start a new attempt if Dojah permits another submission."}</p></div>
             <button className="secondary" disabled={busy} onClick={() => void startVerification(true)}>{busy ? "Preparing…" : "Start verification again"}</button>
           </> : verificationStarted ? <>
             <p className="hint">Complete the provider instructions. Closing the widget does not approve or reject your account.</p>
