@@ -28,6 +28,7 @@ The written Talent Nation role brief and project requirements take priority over
 - In-app notifications and configurable SMTP email delivery for account actions and enabled notification preferences.
 - API-backed dashboard, analytics, onboarding, collection account, salary, wallet, beneficiary, allocation, transaction, notification and settings screens.
 - Role-restricted administrator workspace with user eligibility, masked user detail, manual KYC decisions, sandbox-only salary test pay-ins, split-run breakdowns and payment reconciliation.
+- Account data export is available from Settings and includes profile, verification status, salary account, wallets, beneficiaries, split rules, deposits and transfers. The export is audited and contains personal account numbers, so it should be stored securely.
 - CSV wallet statements with caller-selected date ranges (up to 366 days), plus printable deposit receipts.
 
 ## Important safety boundaries
