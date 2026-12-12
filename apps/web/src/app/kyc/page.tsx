@@ -191,8 +191,16 @@ export default function KycPage() {
             </> : <div className="kyc-result"><p>Your NIN has been securely captured. Visit your Profile to generate your permanent salary collection account.</p><Link className="primary" href="/profile">Go to Profile <ArrowRight size={16}/></Link></div>}
           </> : processing && !verificationStarted ? <>
             <div className="kyc-result"><ShieldCheck size={28}/><h2>{needsManualReview ? "Manual review required" : widgetCanResume ? "Verification window closed" : "Verification in progress"}</h2><p>{needsManualReview ? "Dojah completed the verification flow, but one or more identity, liveness or AML checks require manual review. PaySplit will not approve this account automatically. You cannot submit another verification while this review is pending." : widgetCanResume ? "Your verification was not marked as complete. Resume the same Dojah session to continue; this will not create a duplicate verification." : "Your details may have been submitted or the secure session may still be active. Refresh to check whether Dojah has returned a decision."}</p></div>
+            {!session.ninCaptured && !needsManualReview && <>
+              <p className="hint">Enter your NIN once so PaySplit can securely retain it for account setup.</p>
+              <label className="profile-form-label">11-digit National Identification Number (NIN)
+                <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={nin} onChange={event => setNin(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder="Enter your 11-digit NIN" />
+              </label>
+              <label className="profile-account-consent"><input type="checkbox" checked={ninConsent} onChange={event => setNinConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my NIN and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+              <button className="primary" disabled={busy || nin.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save NIN and continue"} <ArrowRight size={16}/></button>
+            </>}
             <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
-              {widgetCanResume && !needsManualReview
+              {widgetCanResume && !needsManualReview && session.ninCaptured
                 ? <button className="primary" disabled={busy || !session.ninCaptured} onClick={() => { setWidgetCanResume(false); setWidgetMessage(""); setVerificationStarted(true); }}>Resume verification <ArrowRight size={16}/></button>
                 : <button className="primary" disabled aria-disabled="true">{needsManualReview ? "Awaiting manual review" : "Start verification"}</button>}
               <button className="secondary" disabled={refreshing} onClick={() => void loadExistingSession(true)}>{refreshing ? "Refreshing…" : "Refresh status"} <span aria-hidden="true">↻</span></button>
