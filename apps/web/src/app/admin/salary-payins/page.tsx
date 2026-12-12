@@ -80,6 +80,9 @@ export default function AdminSalaryPayInsPage() {
           </div>
           <h4 style={{marginTop:22}}>Allocation results</h4>
           {selected.allocations.length ? <div className="tablewrap"><table><thead><tr><th>Destination</th><th>Type</th><th>Amount</th><th>Status</th><th>Transfer</th></tr></thead><tbody>{selected.allocations.map((item,index)=><tr key={item.ruleId ?? index}><td>{item.destinationName}</td><td>{item.destinationType}</td><td>{money(item.amountMinor)}</td><td>{label(item.status)}</td><td>{item.transferId ?? "—"}</td></tr>)}</tbody></table></div> : <p className="hint">No allocation entries are available yet. The payment may still be awaiting provider confirmation.</p>}
+
+          <h4 style={{marginTop:22}}>Rules skipped</h4>
+          {selected.skippedRules.length ? <div className="tablewrap"><table><thead><tr><th>Rule</th><th>Requested</th><th>Reason</th></tr></thead><tbody>{selected.skippedRules.map((item,index)=><tr key={item.ruleId || index}><td>{item.name}</td><td>{money(item.requestedAmountMinor)}</td><td>{item.reason}</td></tr>)}</tbody></table></div> : <p className="hint">No rules were skipped in this run.</p>}
           <p className="hint" style={{marginTop:14}}>A hosted checkout is not a confirmed salary receipt. The payment and split statuses shown here are based on the provider verification and PaySplit allocation records.</p>
         </section>}
       </>}
