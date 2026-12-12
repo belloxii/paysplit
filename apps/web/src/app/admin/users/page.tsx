@@ -151,32 +151,31 @@ export default function AdminPage() {
 
       {detailLoading && <section className="card" style={{marginTop:18}}><p className="hint">Loading user details…</p></section>}
       {selected && <section className="card" style={{marginTop:18}}>
-        <div className="sectiontitle"><div><h3>{selected.user.fullName}</h3><p className="hint">{selected.user.email} · {selected.user.id}</p></div><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
+        <div className="sectiontitle"><div><h3>{selected.user.fullName}</h3><p className="hint">{selected.user.email} · {selected.user.countryCode} · Joined {date(selected.user.createdAt)}</p></div><div className="actions"><button className="primary" disabled={!selected.user.eligibleForAdminPayIn} title={selected.user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>setShowPayInForm(value=>!value)}>Pay salary</button><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div></div>
         <div className="stats" style={{marginTop:14}}>
-          <div><small className="hint">KYC status</small><b>{selected.user.kycStatus.replace(/_/g," ")}</b></div>
-          <div><small className="hint">Salary test eligibility</small><b>{selected.user.eligibleForAdminPayIn ? "Eligible" : selected.user.eligibilityReason}</b></div>
-          <div><small className="hint">Registered</small><b>{date(selected.user.createdAt)}</b></div>
+          <div><small className="hint">Active wallets</small><b>{selected.wallets.length}</b></div>
+          <div><small className="hint">Saved beneficiaries</small><b>{selected.beneficiaries.length}</b></div>
+          <div><small className="hint">Active split rules</small><b>{selected.rules.filter(rule=>rule.enabled).length}</b></div>
+          <div><small className="hint">Expected salary date</small><b>{selected.user.expectedSalaryDate ?? "Not set"}</b></div>
         </div>
+        <div className="sectiontitle" style={{marginTop:18}}>
+          <div><b>Salary collection account</b><p className="hint">{selected.salaryAccount ? selected.salaryAccount.bankName + " · " + selected.salaryAccount.maskedAccountNumber + " · " + selected.salaryAccount.status : "No static salary collection account is provisioned."}</p></div>
+        </div>
+        {showPayInForm && selected.user.eligibleForAdminPayIn && <section className="card" style={{marginTop:14}}>
+          <h4>Initiate sandbox salary pay-in</h4>
+          <p className="hint">Flutterwave test checkout only. The verified payment uses the selected user's normal split workflow.</p>
+          <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
+          <input id="admin-salary-amount" inputMode="decimal" value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00" style={{display:"block",width:"100%",marginTop:8}}/>
+          <button className="primary" style={{marginTop:12}} disabled={payInLoading||!payInAmount.trim()} onClick={()=>void startSalaryPayIn()}>{payInLoading ? "Preparing checkout…" : "Continue to Flutterwave test checkout"}</button>
+        </section>}
         <div className="transaction-tabs admin-detail-tabs" role="tablist" aria-label="User details">
           {([
-            {value:"OVERVIEW",label:"Overview"},{value:"PROFILE",label:"Profile & verification"},
-            {value:"TRANSACTIONS",label:"Transactions"},{value:"SPLIT_RULES",label:"Split rules"},
-            {value:"WALLETS",label:"Wallets"},{value:"BENEFICIARIES",label:"Beneficiaries"},
+            {value:"TRANSACTIONS",label:"Transactions"},{value:"SPLIT_RULES",label:"Split"},
+            {value:"WALLETS",label:"Wallets"},{value:"BENEFICIARIES",label:"Beneficiary"},
+            {value:"PROFILE",label:"Profile & verification"},
           ] as const).map(tab=><button key={tab.value} type="button" role="tab" aria-selected={detailTab===tab.value}
             className={detailTab===tab.value ? "active" : ""} onClick={()=>setDetailTab(tab.value)}>{tab.label}</button>)}
         </div>
-        {detailTab === "OVERVIEW" && <>
-          <h4 style={{marginTop:18}}>Salary collection account</h4>
-          {selected.salaryAccount ? <p className="hint">{selected.salaryAccount.bankName} · {selected.salaryAccount.maskedAccountNumber} · {selected.salaryAccount.status}</p> : <p className="hint">No static salary collection account is provisioned.</p>}
-          {selected.user.eligibleForAdminPayIn && <section className="card" style={{marginTop:18}}>
-            <h4>Initiate sandbox salary pay-in</h4>
-            <p className="hint">This creates a Flutterwave test checkout for the selected user. The confirmed provider event uses the normal split processing path and is recorded separately from customer salary receipts.</p>
-            <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
-            <input id="admin-salary-amount" inputMode="decimal" value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00" style={{display:"block",width:"100%",marginTop:8}}/>
-            <button className="primary" style={{marginTop:12}} disabled={payInLoading||!payInAmount.trim()} onClick={()=>void startSalaryPayIn()}>{payInLoading ? "Preparing checkout…" : "Continue to Flutterwave test checkout"}</button>
-          </section>}
-          {!selected.user.eligibleForAdminPayIn && <p className="hint" style={{marginTop:14}}>Salary test pay-in unavailable: {selected.user.eligibilityReason}.</p>}
-        </>}
         {detailTab === "PROFILE" && <>
           <h4 style={{marginTop:18}}>Profile and verification</h4>
           <p className="hint">Account ID: {selected.user.id} · Email: {selected.user.email}</p>
