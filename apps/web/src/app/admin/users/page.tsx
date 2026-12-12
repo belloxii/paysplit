@@ -28,8 +28,6 @@ export default function AdminPage() {
   const [detailTab, setDetailTab] = useState("TRANSACTIONS");
   const [statusFilter, setStatusFilter] = useState("");
   const [showPayInForm, setShowPayInForm] = useState(false);
-  const [activityQuery, setActivityQuery] = useState("");
-  const [activityType, setActivityType] = useState("ALL");
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -83,7 +81,7 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
-    if (!selected || detailTab !== "WALLETS") return;
+    if (!selected || (detailTab !== "WALLETS" && detailTab !== "TRANSACTIONS")) return;
     let active = true;
     getAdminUserWalletActivity(selected.user.id, walletActivityPage, 10,
       walletActivityQuery, walletActivityType)
@@ -96,7 +94,7 @@ export default function AdminPage() {
   async function openUser(user: AdminUserSummary, openPayIn = false) {
     setSelected(null);
     setWalletActivity(null); setWalletActivityPage(0); setWalletActivityQuery(""); setWalletActivityType("");
-    setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setActivityQuery(""); setActivityType("ALL"); setDetailLoading(true); setError("");
+    setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setDetailLoading(true); setError("");
     try { setSelected(await getAdminUser(user.id)); }
     catch (reason) {
       if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
@@ -132,20 +130,7 @@ export default function AdminPage() {
   }
 
 
-  const activityRows = selected ? [
-    ...selected.recentDeposits.map(item => ({
-      id: item.id, reference: item.externalReference ?? item.id, destination: "Salary collection",
-      category: "WALLET", date: item.receivedAt, status: item.status, amountMinor: item.amountMinor,
-    })),
-    ...selected.recentTransfers.map(item => ({
-      id: item.id, reference: item.reference, destination: "Beneficiary payout",
-      category: "BENEFICIARY", date: item.createdAt, status: item.status, amountMinor: item.amountMinor,
-    })),
-  ].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()) : [];
-  const visibleActivityRows = activityRows.filter(item =>
-    (activityType === "ALL" || item.category === activityType)
-    && [item.reference,item.destination,item.category].some(value => value.toLowerCase().includes(activityQuery.toLowerCase()))
-  );
+
 
   return <AdminShell>
     <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Manage users" description="Search employees, inspect verification and salary information, and initiate eligible sandbox salary pay-ins." action={<div className="actions"><Link className="secondary" href="/admin/kyc">KYC review queue</Link><Link className="secondary" href="/admin/salary-transactions">Salary transactions</Link><Link className="secondary" href="/admin/salary-payins">Salary test runs</Link><Link className="secondary" href="/admin/payments">Payment operations</Link><button className="secondary" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button></div>}/>
@@ -240,14 +225,29 @@ export default function AdminPage() {
           <p className="hint" style={{marginTop:12}}>Identity numbers, selfie images and provider document URLs are intentionally not exposed in this workspace.</p>
         </>}
         {detailTab === "TRANSACTIONS" && <>
-          <div className="sectiontitle" style={{marginTop:18}}><div><h4>Financial activity</h4><p className="hint">Recent salary receipts and beneficiary payouts.</p></div></div>
-          <div className="actions" style={{margin:"14px 0"}}>
-            <input aria-label="Search financial activity" placeholder="Search reference or destination" value={activityQuery} onChange={event=>setActivityQuery(event.target.value)}/>
-            <select aria-label="Filter financial activity" value={activityType} onChange={event=>setActivityType(event.target.value)}>
-              <option value="ALL">All activity</option><option value="WALLET">Wallet</option><option value="BENEFICIARY">Beneficiary</option>
-            </select>
+          <div className="sectiontitle" style={{marginTop:18}}>
+            <div><h4>Financial activity</h4><p className="hint">{walletActivity?.totalElements ?? 0} ledger entries · salary receipts, wallet movements and beneficiary payout activity.</p></div>
+            <div className="actions">
+              <input aria-label="Search financial activity" placeholder="Search description or category" value={walletActivityQuery} onChange={event=>{setWalletActivityQuery(event.target.value);setWalletActivityPage(0);}}/>
+              <select aria-label="Filter financial activity" value={walletActivityType} onChange={event=>{setWalletActivityType(event.target.value);setWalletActivityPage(0);}}>
+                <option value="">All activity</option><option value="CREDIT">Money in</option><option value="DEBIT">Money out</option>
+              </select>
+            </div>
           </div>
-          {visibleActivityRows.length ? <div className="tablewrap"><table><thead><tr><th>Reference</th><th>Destination</th><th>Category</th><th>Date</th><th>Status</th><th>Amount</th></tr></thead><tbody>{visibleActivityRows.map(item=><tr key={item.id}><td>{item.reference}</td><td>{item.destination}</td><td>{item.category==="WALLET"?"Wallet":"Beneficiary"}</td><td>{date(item.date)}</td><td>{item.status}</td><td>{money(item.amountMinor)}</td></tr>)}</tbody></table></div>:<p className="hint">No activity matches this search.</p>}
+          {!walletActivity ? <p className="hint">Loading financial activity…</p> : walletActivity.content.length ? <>
+            <div className="tablewrap"><table><thead><tr><th>Reference</th><th>Destination / Account</th><th>Category</th><th>Date</th><th>Entry</th><th>Amount</th></tr></thead><tbody>{walletActivity.content.map(item=><tr key={item.id}>
+              <td>{item.referenceId.slice(0,12)}</td><td>{item.walletName}</td><td>{item.referenceType.replace(/_/g," ")}</td>
+              <td>{date(item.createdAt)}</td><td>{item.entryType==="CREDIT"?"Money in":"Money out"}</td>
+              <td>{item.entryType==="DEBIT"?"−":"+"}{money(item.amountMinor)}</td>
+            </tr>)}</tbody></table></div>
+            {walletActivity.totalPages>1 && <div className="actions" style={{justifyContent:"space-between",marginTop:14}}>
+              <span className="hint">Page {walletActivity.page+1} of {walletActivity.totalPages}</span>
+              <div className="actions">
+                <button className="secondary" disabled={walletActivityPage===0} onClick={()=>setWalletActivityPage(p=>p-1)}>Previous</button>
+                <button className="secondary" disabled={walletActivityPage+1>=walletActivity.totalPages} onClick={()=>setWalletActivityPage(p=>p+1)}>Next</button>
+              </div>
+            </div>}
+          </> : <p className="hint">No financial activity matches these filters.</p>}
         </>}
         {detailTab === "SPLIT_RULES" && <>
           <h4 style={{marginTop:18}}>Active split rules</h4>
