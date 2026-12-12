@@ -73,6 +73,7 @@ export default function AdminSettingsPage() {
   }
 
   return (
+    <>
     
       <PageHeading eyebrow="ADMINISTRATOR ACCOUNT" title="Settings" description="Manage your administrator profile and sign-in security."/>
       {error && <p className="error" role="alert" style={{marginTop:14}}>{error}</p>}
@@ -111,5 +112,6 @@ export default function AdminSettingsPage() {
         </section>
       </>}
     
+    </>
   );
 }
