@@ -82,12 +82,12 @@ export default function CollectionAccountPage() {
         </section>
       ) : (
         <section className="card" style={{ marginTop: 20 }}>
-          <div className="sectiontitle"><div><h3>Create your permanent collection account</h3><p className="hint">Your securely captured NIN is used to provision a static NGN account.</p></div><ShieldCheck size={20}/></div>
+          <div className="sectiontitle"><div><h3>Create your permanent collection account</h3><p className="hint">Your securely captured {kyc?.identityType ?? "NIN/BVN"} is used to provision a static NGN account.</p></div><ShieldCheck size={20}/></div>
           {!verified ? (
             <div className="empty"><ShieldCheck size={24}/><div><b>Identity verification required</b><p>Complete the secure Dojah identity and liveness flow first. You can return here after approval.</p><Link className="secondary linkbutton" href="/kyc">Continue to identity verification <ArrowRight size={15}/></Link></div></div>
           ) : (
             <div className="rule-form" style={{ gridTemplateColumns: "1fr" }}>
-              <p className="hint">Your NIN was captured securely during identity verification. You do not need to enter it again.</p>
+              <p className="hint">Your {kyc?.identityType ?? "NIN/BVN"} was captured securely during identity verification. You do not need to enter it again.</p>
               <button className="primary" type="button" disabled={busy} onClick={() => void provision()}>{busy ? "Creating account…" : "Generate Account"} <ArrowRight size={16}/></button>
             </div>         )}
         </section>
