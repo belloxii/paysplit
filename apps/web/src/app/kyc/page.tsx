@@ -175,7 +175,7 @@ export default function KycPage() {
           </> : !session ? <>
             <div className="empty"><ShieldCheck size={24}/><div><b>Enter your NIN to begin</b><p>Use the same NIN you will submit in Dojah. PaySplit encrypts it for account setup and checks whether Dojah returns a matching value.</p></div></div>
             <label className="profile-form-label">11-digit National Identification Number (NIN)
-              <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={nin} onChange={event => setNin(event.target.value.replace(/\\D/g, "").slice(0, 11))} placeholder="Enter your 11-digit NIN" />
+              <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={nin} onChange={event => setNin(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder="Enter your 11-digit NIN" />
             </label>
             <label className="profile-account-consent"><input type="checkbox" checked={ninConsent} onChange={event => setNinConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my NIN for identity verification and, after approval, sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
             <button className="primary" disabled={busy || nin.length !== 11 || !ninConsent} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Continue to Dojah"} <ArrowRight size={16}/></button>
