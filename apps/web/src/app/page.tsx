@@ -88,7 +88,7 @@ export default function Home() {
         </div>
         <div className="landing-card-stage" aria-label="Illustration of three overlapping PaySplit virtual payment cards">
           <div className="landing-card landing-card-back landing-card-back-blue">
-            <Brand size="sm" tone="inverse" className="landing-card-brand" />
+            <Brand size="md" tone="inverse" className="landing-card-brand" />
             <span className="landing-card-contactless">)))</span>
           </div>
           <div className="landing-card landing-card-back landing-card-back-dark">
@@ -96,7 +96,7 @@ export default function Home() {
           </div>
           <div className="landing-card landing-card-front">
             <div className="landing-card-top">
-              <Brand size="sm" className="landing-card-brand" />
+              <Brand size="md" className="landing-card-brand" />
               <span className="landing-card-contactless">)))</span>
             </div>
             <div className="landing-card-chip"><i/><i/><i/><i/></div>
