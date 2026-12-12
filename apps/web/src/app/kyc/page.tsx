@@ -46,7 +46,7 @@ export default function KycPage() {
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
@@ -100,7 +100,6 @@ export default function KycPage() {
   }
 
   const approved = session?.status === "APPROVED";
-  const activeSession = Boolean(session && !terminal(session.status));
   const steps = [
     { title: "Profile Basics", description: "Your basic account profile is ready.", icon: CheckCircle2, done: true, active: false },
     { title: "Identity Verification", description: "Verify your identity using the provider’s secure BVN/NIN flow.", icon: IdCard, done: approved, active: Boolean(session && !approved) },
