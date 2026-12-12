@@ -186,7 +186,7 @@ export default function KycPage() {
             <label className="profile-form-label">11-digit identity number ({identityType})
               <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
             </label>
-            <label className="profile-account-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number for identity verification and, after approval, sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+            <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number for identity verification and, after approval, sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
             <button className="primary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Preparing secure session…" : "Continue to Dojah"} <ArrowRight size={16}/></button>
           </> : approved ? <>
             <div className="kyc-result approved"><CheckCircle2 size={28}/><h2>Passed</h2><p>Your identity verification was approved by the server after processing Dojah’s signed webhook.</p></div>
@@ -201,7 +201,7 @@ export default function KycPage() {
             <label className="profile-form-label">11-digit identity number ({identityType})
                 <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
               </label>
-              <label className="profile-account-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+              <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
               <button className="primary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save identity number"} <ArrowRight size={16}/></button>
             </> : <div className="kyc-result"><p>Your selected identity number has been securely captured. Visit your Profile to generate your permanent salary collection account.</p><Link className="primary" href="/profile">Go to Profile <ArrowRight size={16}/></Link></div>}
           </> : processing && !verificationStarted ? <>
@@ -217,7 +217,7 @@ export default function KycPage() {
             <label className="profile-form-label">11-digit identity number ({identityType})
                 <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
               </label>
-              <label className="profile-account-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+              <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
               <button className="primary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save identity number and continue"} <ArrowRight size={16}/></button>
             </>}
             <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
@@ -237,7 +237,7 @@ export default function KycPage() {
             <label className="profile-form-label">11-digit identity number ({identityType})
               <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
             </label>
-            <label className="profile-account-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
+            <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
             <button className="secondary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Preparing…" : "Start verification again"}</button>
           </> : verificationStarted ? <>
             <p className="hint">Complete the provider instructions. Closing the widget does not approve or reject your account.</p>
