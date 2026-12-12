@@ -306,6 +306,7 @@ export interface KycSession {
   widgetId: string;
   appId: string;
   publicKey: string;
+  ninCaptured: boolean;
 }
 
 export function startKycSession(nin: string, consent: boolean) {
