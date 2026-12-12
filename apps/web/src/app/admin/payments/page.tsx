@@ -96,9 +96,10 @@ export default function AdminPaymentsPage() {
           </select>
         </div>
         {loading ? <p className="hint">Loading payment records…</p> : data?.content.length ? <div className="tablewrap"><table>
-          <thead><tr><th>Payment</th><th>Amount</th><th>Provider status</th><th>Local reconciliation</th><th>Deposit record</th><th>Action</th></tr></thead>
+          <thead><tr><th>Payment</th><th>Type</th><th>Amount</th><th>Provider status</th><th>Local reconciliation</th><th>Deposit record</th><th>Action</th></tr></thead>
           <tbody>{data.content.map(payment => <tr key={payment.id}>
             <td><b>{payment.txRef}</b><small className="subline">{date(payment.createdAt)}</small><small className="subline">Intent {payment.id.slice(0, 8)}</small></td>
+            <td>{payment.adminInitiatedBy ? "Admin test pay-in" : "Customer checkout"}</td>
             <td>{money(payment.amountMinor, payment.currency)}</td>
             <td><span className="badge pending">{label(payment.status)}</span>{payment.providerTransactionId && <small className="subline">Provider ID: {payment.providerTransactionId}</small>}</td>
             <td><span className="badge pending">{label(payment.reconciliationStatus)}</span></td>
