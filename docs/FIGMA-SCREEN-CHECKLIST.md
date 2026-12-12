@@ -94,3 +94,15 @@
 9. The application rate limiter is process-local; use a shared store and trusted proxy configuration before horizontal production scaling.
 
 **A screen is not complete from appearance alone.** The API states and relevant security/financial workflow must also pass acceptance. Visual parity remains subject to screenshot comparison against the two uploaded PDFs.
+
+## Remaining external and acceptance checks
+
+These items are intentionally not marked as completed by source-code changes alone:
+
+1. Configure SMTP credentials and verify welcome, password-reset, KYC-result, payment-receipt and monthly-summary email delivery.
+2. Phone verification is not connected to an SMS provider. SMS alerts are optional in the shared scope; MFA and device management are bonus work.
+3. Run the full Dojah sandbox cycle, including an AML-negative case, an administrator decision, the resulting user notification and a rejected-user retry.
+4. Run Flutterwave test-mode pay-ins end to end: hosted checkout, webhook delivery, return-page verification, allocation, ledger posting, skipped-rule reasons and reconciliation. Use only a `FLWSECK_TEST-` secret for administrator salary test pay-ins.
+5. Deploy the latest backend migrations (including V22–V24) and verify the deployed API/frontend environment variables, webhook URLs and CORS origins.
+6. Complete screenshot-by-screenshot visual comparison at desktop, tablet and mobile breakpoints, plus a WCAG 2.2 AA accessibility pass. The connected browser could not read the local preview/Figma tabs during this review, so pixel-level visual parity is not certified here.
+7. Before horizontal production scaling, replace the process-local rate-limit buckets with a shared store and configure trusted proxy handling. Configure external error tracking and structured log aggregation.
