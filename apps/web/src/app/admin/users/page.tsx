@@ -52,7 +52,7 @@ export default function AdminPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getAdminOverview(), getAdminUsers("", 0, 20, statusFilter)])
+    Promise.all([getAdminOverview(), getAdminUsers(appliedQuery, 0, 20, statusFilter)])
       .then(([summary, directory]) => {
         if (active) { setOverview(summary); setUsers(directory); }
       })
