@@ -17,6 +17,8 @@
 - [x] Preserve KYC and server-side eligibility gates; browser callbacks do not approve identity.
 - [x] Preserve provider verification, signed webhooks, ledger-backed balances, idempotency and reconciliation.
 - [x] Label sandbox/test/simulated activity accurately. A simulation is never a completed bank transfer.
+- [x] Restrict administrative actions to ADMIN accounts and audit KYC decisions, user inspection, payment reconciliation and salary test pay-ins.
+- [x] Mask beneficiary and salary-account numbers in administrator views; do not retain or expose raw Dojah identity payloads.
 - [x] Do not invent profile, employer, salary, payday or collection-account data when the API does not expose it.
 - [ ] Complete keyboard, visible-focus, contrast, screen-reader, overflow and touch-target QA on actual rendered screens.
 
@@ -60,7 +62,11 @@
 | SET-01 | Preferences | Notification and account settings | /settings persists in-app, email and SMS preference flags through the authenticated preferences API; delivery availability is clearly disclosed | In-app preferences are persisted; SMTP email delivery is implemented but needs relay credentials and delivery QA. SMS delivery is not connected. |
 | SET-02 | Security | Password, MFA, devices and biometrics | /settings supports current-password-verified password change; backend revokes all prior bearer sessions. MFA and per-device session listing remain unavailable | Partial; password change implemented, MFA/device management blocked |
 | NOT-01 | Notifications | All/Unread/Read, read state and empty states | /notifications provides filters and API-backed mark-read action | Implemented; screenshot QA pending |
-| ADMIN-01 | Admin | Restricted operations, audit and reconciliation | /admin and /admin/payments remain separate from customer navigation | Existing functionality retained; role/sandbox QA pending |
+| ADMIN-01 | Admin overview and user management | Overview, users, eligibility, salary account and user-detail tabs | /admin shows platform totals, recent payment activity and a searchable user directory; user detail includes masked salary account and beneficiary data, KYC review metadata, wallets, split rules, deposits, transfers and split outcomes | Implemented; screenshot and role QA pending |
+| ADMIN-02 | Manual KYC review | Pending verification queue, decision reason, approve/reject and notification | /admin/kyc lists NEEDS_REVIEW sessions; only ADMIN can approve/reject with a mandatory reason; reviewer, time and reason are persisted and audited; user is notified; raw BVN/NIN/selfie payloads are not exposed | Implemented; provider and role QA pending |
+| ADMIN-03 | Salary pay-in and run history | Eligible-user pay-in, provider checkout, split breakdown and run history | Eligible users require APPROVED KYC and an active static salary account; /admin initiates a Flutterwave test checkout only with a test secret key; verified pay-ins use the existing split/ledger path, are labelled FLUTTERWAVE_ADMIN_TEST, excluded from live salary totals and shown in /admin/salary-payins with allocation and skipped-rule reasons | Implemented in code; sandbox round-trip QA pending |
+| ADMIN-04 | Payment operations | Platform ledger search, status/date filters and reconciliation | /admin/payments searches by user name, email or provider reference, filters by status/date and reconciles provider transactions server-side | Implemented in code; sandbox reconciliation QA pending |
+| ADMIN-05 | Administrator settings | Profile and password management | /admin/settings updates first/last name and phone through the audited profile endpoint and supports password changes with session revocation | Implemented; screenshot QA pending |
 
 ## Responsive acceptance
 
