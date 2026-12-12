@@ -1307,3 +1307,43 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
+
+
+/* Use the supplied PaySplit logo artwork consistently instead of recreating its mark with CSS. */
+.paysplit-brand {
+  display: inline-flex !important;
+  align-items: center;
+  flex: 0 0 auto;
+  line-height: 1;
+  white-space: nowrap;
+}
+.paysplit-brand__image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+}
+.paysplit-brand--inverse .paysplit-brand__image {
+  filter: brightness(0) invert(1);
+}
+.landing-card-brand {
+  position: absolute;
+  left: 30px;
+  top: 28px;
+}
+.landing-card-front .landing-card-brand {
+  position: static;
+}
+.device-logo {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font-weight: 400;
+}
+@media (max-width: 640px) {
+  .landing-card-back-blue .landing-card-brand {
+    left: 15px;
+    top: 15px;
+  }
+}
