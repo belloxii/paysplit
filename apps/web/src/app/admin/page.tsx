@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowDownToLine, RefreshCw, ShieldCheck, Users } from "lucide-react";
-import { AdminShell } from "../../components/admin/admin-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 import {
   AdminOverview, AdminUserPage, AdminRecentSalaryPaymentPage, ApiError,
@@ -60,7 +59,7 @@ export default function AdminPage() {
   }, []);
 
   return (
-    <AdminShell>
+    
       <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Admin dashboard"
         description="Platform overview, salary collections and employee verification."
         action={<div className="actions">
@@ -121,6 +120,6 @@ export default function AdminPage() {
         </section>
         </div>
       </>}
-    </AdminShell>
+    
   );
 }
