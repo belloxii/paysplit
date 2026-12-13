@@ -383,6 +383,7 @@ export default function AdminPage() {
               </select>
             </div>
           </div>
+          {walletActivityError && <p className="error" role="alert">{walletActivityError}</p>}
           {!walletActivity ? <p className="hint">Loading financial activity…</p> : walletActivity.content.length ? <>
             <div className="tablewrap"><table><thead><tr><th>Reference</th><th>Destination / Account</th><th>Category</th><th>Date</th><th>Entry</th><th>Amount</th></tr></thead><tbody>{walletActivity.content.map(item=><tr key={item.id}>
               <td>{item.referenceId.slice(0,12)}</td><td>{item.walletName}</td><td>{item.referenceType.replace(/_/g," ")}</td>
@@ -452,6 +453,7 @@ export default function AdminPage() {
               </select>
             </div>
           </div>
+          {walletActivityError && <p className="error" role="alert">{walletActivityError}</p>}
           {!walletActivity ? <p className="hint">Loading wallet activity…</p> : walletActivity.content.length ? <>
             <div className="tablewrap"><table><thead><tr><th>Date</th><th>Wallet</th><th>Activity</th><th>Amount</th><th>Reference</th></tr></thead><tbody>{walletActivity.content.map(entry=><tr key={entry.id}>
               <td>{date(entry.createdAt)}</td><td>{entry.walletName}</td><td>{entry.description || entry.entryType}</td>
