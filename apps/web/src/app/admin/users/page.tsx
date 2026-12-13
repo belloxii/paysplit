@@ -297,7 +297,7 @@ export default function AdminPage() {
       <section className="card admin-user-modal" role="dialog" aria-modal="true" aria-labelledby="admin-user-modal-title">
         <header className="admin-modal-header">
           <div className="admin-user-modal-heading"><h3 id="admin-user-modal-title">User profile</h3><p className="hint">Account overview and financial activity</p></div>
-          <div className="actions"><button type="button" className="primary" disabled={!selected.user.eligibleForAdminPayIn} title={selected.user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>{setPayInFromRow(false);setError("");setShowPayInForm(true);}}>Pay salary</button><button type="button" className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
+          <div className="actions"><button type="button" className="primary" disabled={!selected.user.eligibleForAdminPayIn} title={selected.user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>{setPayInFromRow(false);setPayInError("");setShowPayInForm(true);}}>Pay salary</button><button type="button" className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
         </header>
         {detailError && <p className="error" role="alert">{detailError}</p>}
         <section className="admin-user-profile-card" aria-label="Employee profile">
