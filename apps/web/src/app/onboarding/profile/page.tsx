@@ -10,14 +10,17 @@ import { getAccessToken } from "../../../lib/auth";
 import { WorkspaceShell } from "../../../components/ui/workspace-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 
+const countryDiallingCodes: Record<string, string> = {
+  NG: "+234", GH: "+233", KE: "+254", ZA: "+27", UG: "+256", TZ: "+255",
+  RW: "+250", ZM: "+260", CM: "+237", SN: "+221", GB: "+44", US: "+1",
+  CA: "+1", AE: "+971",
+};
+
 export default function ProfileBasicsPage() {
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [countryCode, setCountryCode] = useState("NG");
-  const [currency, setCurrency] = useState("NGN");
-  const [employerName, setEmployerName] = useState("");
   const [identityType, setIdentityType] = useState<"NIN" | "BVN">("NIN");
   const [identityNumber, setIdentityNumber] = useState("");
   const [identityConsent, setIdentityConsent] = useState(false);
@@ -31,11 +34,8 @@ export default function ProfileBasicsPage() {
     getProfile().then(value => {
       if (!active) return;
       setProfile(value);
-      setFullName(value.fullName ?? "");
       setPhone(value.phone ?? "");
       setCountryCode(value.countryCode || "NG");
-      setCurrency(value.currency || "NGN");
-      setEmployerName(value.employerName ?? "");
     }).catch(cause => {
       if (active) setError(cause instanceof ApiError ? cause.message : "Unable to load your profile.");
     }).finally(() => { if (active) setLoading(false); });
@@ -50,11 +50,11 @@ export default function ProfileBasicsPage() {
       if (!/^[0-9]{11}$/.test(identityNumber)) throw new Error(`Enter your valid 11-digit ${identityType}.`);
       if (!identityConsent) throw new Error("Please consent to secure identity storage and verification.");
       await updateProfile({
-        fullName: fullName.trim(),
-        phone: phone.trim() || null,
+        fullName: profile.fullName,
+        phone: phone.trim(),
         countryCode: countryCode.trim().toUpperCase(),
-        currency: currency.trim().toUpperCase(),
-        employerName: employerName.trim() || null,
+        currency: profile.currency,
+        employerName: profile.employerName,
       });
       await startKycSession(identityType, identityNumber, identityConsent);
       setKycPrefill(identityType, identityNumber);
@@ -77,7 +77,7 @@ export default function ProfileBasicsPage() {
           </div>
           <article className="kyc-step active">
             <span><UserRound size={19}/></span>
-            <div><small>STEP 1</small><b>Profile Basics</b><p>Confirm your name, phone number and country details.</p></div>
+            <div><small>STEP 1</small><b>Profile Basics</b><p>Confirm your country and phone number, then choose your identity document.</p></div>
           </article>
           <article className="kyc-step">
             <span><ShieldCheck size={19}/></span>
@@ -97,13 +97,8 @@ export default function ProfileBasicsPage() {
           <h2>Profile Basics</h2>
           <p className="hint">Add your contact details and choose the identity document you want to verify with. You will enter its number once here.</p>
           {loading ? <div className="empty">Loading your saved profile…</div> : profile ? <form className="settings-form" onSubmit={submit}>
-            <label>Full name<input required maxLength={120} autoComplete="name" value={fullName} onChange={event => setFullName(event.target.value)}/></label>
-            <label>Phone number<input required autoComplete="tel" maxLength={30} placeholder="+234…" value={phone} onChange={event => setPhone(event.target.value)}/></label>
-            <div className="tworow">
-              <label>Country code<input required pattern="[A-Za-z]{2}" maxLength={2} value={countryCode} onChange={event => setCountryCode(event.target.value.toUpperCase())}/></label>
-              <label>Currency<input required pattern="[A-Za-z]{3}" maxLength={3} value={currency} onChange={event => setCurrency(event.target.value.toUpperCase())}/></label>
-            </div>
-            <label>Employer / organisation <span className="hint">(optional)</span><input maxLength={160} value={employerName} onChange={event => setEmployerName(event.target.value)}/></label>
+                        <label>Country<select required value={countryCode} onChange={event => setCountryCode(event.target.value)}><option value="NG">Nigeria</option><option value="GH">Ghana</option><option value="KE">Kenya</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="TZ">Tanzania</option><option value="RW">Rwanda</option><option value="ZM">Zambia</option><option value="CM">Cameroon</option><option value="SN">Senegal</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="CA">Canada</option><option value="AE">United Arab Emirates</option></select></label>
+            <label>Phone number<input required type="tel" autoComplete="tel" maxLength={30} placeholder={`${countryDiallingCodes[countryCode] ?? "+"}…`} value={phone} onChange={event => setPhone(event.target.value)}/></label>
             <div className="sectiontitle"><h3>Identity verification</h3></div>
             <label>Identity document<select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}><option value="NIN">NIN (National Identification Number)</option><option value="BVN">BVN (Bank Verification Number)</option></select></label>
             <label>11-digit identity number ({identityType})<input type="password" inputMode="numeric" autoComplete="off" maxLength={11} required value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`}/></label>
