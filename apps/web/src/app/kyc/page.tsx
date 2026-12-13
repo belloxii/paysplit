@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, Fingerprint, IdCard, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { ApiError, getCurrentKycSession, KycSession, startKycSession } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
 import { clearKycPrefill, takeKycPrefill } from "../../lib/kyc-prefill";
 import { DojahWidget } from "../../components/kyc/dojah-widget";
+import { VerificationStepsCard } from "../../components/kyc/verification-steps-card";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 
@@ -164,27 +165,13 @@ export default function KycPage() {
   const approved = session?.status === "APPROVED";
   const processing = Boolean(session && awaitingDecision(session.status));
   const needsManualReview = session?.status === "NEEDS_REVIEW";
-  const steps = [
-    { title: "Profile Basics", description: "Your basic account profile is ready.", icon: CheckCircle2, done: true, active: false },
-    { title: "Identity Verification", description: "Verify your identity using the provider’s secure BVN/NIN flow.", icon: IdCard, done: approved, active: Boolean(session && !approved) },
-    { title: "Biometrics Liveness", description: "Complete the selfie and liveness prompts in the same secure Dojah session.", icon: Fingerprint, done: approved, active: false },
-  ];
+
 
   return (
     <WorkspaceShell>
       <PageHeading eyebrow="ACCOUNT SETUP · STEP 2 OF 2" title="Identity verification" description="Enter your NIN or BVN once. PaySplit will securely prepare your session and open Dojah with that identifier prefilled."/>
       <div className="kyc-screen-grid" style={{ marginTop: 20 }}>
-        <section className="card kyc-steps-card">
-          <div className="sectiontitle"><div><h3>Verification steps</h3><p className="hint">Dojah handles identity and liveness in one secure provider flow.</p></div>{session && <span className={approved ? "badge success" : "badge pending"}>{statusText[session.status]}</span>}</div>
-          {steps.map((step, index) => {
-            const Icon = step.icon;
-            return <article className={step.done ? "kyc-step complete" : step.active ? "kyc-step active" : "kyc-step"} key={step.title}>
-              <span>{step.done ? <CheckCircle2 size={19}/> : <Icon size={19}/>}</span>
-              <div><small>STEP {index + 1}</small><b>{step.title}</b><p>{step.description}</p></div>
-            </article>;
-          })}
-          <div className="kyc-privacy-note"><ShieldCheck size={17}/><p><b>Your information is handled securely.</b> Your selected identity number is encrypted before storage and is never displayed again. Dojah separately performs identity and liveness checks.</p></div>
-        </section>
+        <VerificationStepsCard activeStep={session ? 2 : undefined} completed={approved} statusLabel={session ? statusText[session.status] : undefined} />
         <section className="card kyc-widget-card">
           <div className="onboarding-wizard-actions"><Link href="/onboarding/profile"><ArrowLeft size={15}/>Previous step</Link><Link href="/onboarding">Skip for now <ArrowRight size={15}/></Link></div>
           <div className="sectiontitle"><div><h3>Dojah EasyOnboard</h3><p className="hint">Secure identity verification session</p></div></div>

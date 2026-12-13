@@ -3,11 +3,12 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ApiError, getProfile, updateProfile, UserProfile } from "../../../lib/api";
 import { getAccessToken } from "../../../lib/auth";
 import { WorkspaceShell } from "../../../components/ui/workspace-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
+import { VerificationStepsCard } from "../../../components/kyc/verification-steps-card";
 
 const countries = [
   { code: "NG", name: "Nigeria", dial: "+234", nationalLength: 10 },
@@ -84,18 +85,8 @@ export default function ProfileBasicsPage() {
   return (
     <WorkspaceShell>
       <PageHeading eyebrow="ACCOUNT SETUP · STEP 1 OF 2" title="Profile basics" description="Confirm your country and phone number. Identity verification is the next step."/>
-      <div className="onboarding-wizard onboarding-wizard--compact" style={{ marginTop: 16 }}>
-        <aside className="card kyc-steps-card">
-          <div className="sectiontitle"><div><h3>Account setup</h3><p className="hint">Two quick steps to complete your profile.</p></div></div>
-          <article className="kyc-step active">
-            <span><UserRound size={19}/></span>
-            <div><small>STEP 1</small><b>Profile Basics</b><p>Choose your country and confirm your phone number.</p></div>
-          </article>
-          <article className="kyc-step">
-            <span><ArrowRight size={19}/></span>
-            <div><small>STEP 2</small><b>Identity Verification</b><p>Submit your NIN or BVN and complete Dojah identity and liveness checks.</p></div>
-          </article>
-        </aside>
+      <div className="kyc-screen-grid onboarding-wizard--compact" style={{ marginTop: 20 }}>
+        <VerificationStepsCard activeStep={1} />
         <section className="card onboarding-wizard-panel onboarding-wizard-panel--compact">
           <div className="onboarding-wizard-actions"><Link href="/dashboard"><ArrowLeft size={15}/> Dashboard</Link><Link href="/kyc">Skip to step 2 <ArrowRight size={15}/></Link></div>
           <h2>Contact details</h2>
