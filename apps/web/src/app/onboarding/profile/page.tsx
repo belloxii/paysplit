@@ -130,7 +130,7 @@ export default function ProfileBasicsPage() {
                   pattern={`[0-9]{${country.nationalLength}}`}
                   placeholder={"0".repeat(country.nationalLength)}
                   value={phone}
-                  onChange={event => setPhone(event.target.value.replace(/\\D/g, "").slice(0, country.nationalLength))}
+                  onChange={event => setPhone(event.target.value.replace(/\D/g, "").slice(0, country.nationalLength))}
                 />
               </span>
               <small className="hint">Enter {country.nationalLength} digits. The {country.dial} country code is added automatically.</small>
