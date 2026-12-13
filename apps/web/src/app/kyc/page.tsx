@@ -172,7 +172,7 @@ export default function KycPage() {
 
   return (
     <WorkspaceShell>
-      <PageHeading eyebrow="IDENTITY & COMPLIANCE" title="Verify your identity" description="Complete the secure identity and liveness checks required to unlock restricted financial actions."/>
+      <PageHeading eyebrow="ACCOUNT SETUP · STEP 2 OF 2" title="Identity verification" description="Enter your NIN or BVN once. PaySplit will securely prepare your session and open Dojah with that identifier prefilled."/>
       <div className="kyc-screen-grid" style={{ marginTop: 20 }}>
         <section className="card kyc-steps-card">
           <div className="sectiontitle"><div><h3>Verification steps</h3><p className="hint">Dojah handles identity and liveness in one secure provider flow.</p></div>{session && <span className={approved ? "badge success" : "badge pending"}>{statusText[session.status]}</span>}</div>
@@ -186,14 +186,14 @@ export default function KycPage() {
           <div className="kyc-privacy-note"><ShieldCheck size={17}/><p><b>Your information is handled securely.</b> Your selected identity number is encrypted before storage and is never displayed again. Dojah separately performs identity and liveness checks.</p></div>
         </section>
         <section className="card kyc-widget-card">
-          <div className="onboarding-wizard-actions"><Link href="/onboarding/profile"><ArrowLeft size={15}/>Previous</Link><Link href="/onboarding">Skip step <ArrowRight size={15}/></Link></div>
+          <div className="onboarding-wizard-actions"><Link href="/onboarding/profile"><ArrowLeft size={15}/>Previous step</Link><Link href="/onboarding">Skip for now <ArrowRight size={15}/></Link></div>
           <div className="sectiontitle"><div><h3>Dojah EasyOnboard</h3><p className="hint">Secure identity verification session</p></div></div>
           {session && <p className="hint">Verification status: <b>{statusText[session.status]}</b></p>}
           {loading ? <div className="empty">Checking your saved verification status…</div> : error ? <>
             <p className="error" role="alert">{error}</p>
             <button className="secondary" disabled={busy} onClick={() => void loadExistingSession()}>Retry status check</button>
           </> : !session ? <>
-            <div className="empty"><ShieldCheck size={24}/><div><b>Identity details are collected in Profile Basics</b><p>Choose NIN or BVN and enter the number there. PaySplit will prefill the selected identifier in the shared Dojah widget. If you skipped that step, you can enter it here instead.</p></div></div>
+            <div className="empty"><ShieldCheck size={24}/><div><b>Step 2: Verify your identity</b><p>Choose NIN or BVN and enter its 11-digit number. When you continue, PaySplit securely creates your verification session and opens Dojah with the selected identifier prefilled.</p></div></div>
             <label className="profile-form-label">Identity document
               <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
                 <option value="NIN">NIN (National Identification Number)</option>
