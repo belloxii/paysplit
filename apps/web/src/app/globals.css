@@ -1859,3 +1859,161 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Compact onboarding fields and clearly separated country calling code. */
+.onboarding-wizard--compact { gap: 16px; align-items: start; }
+.onboarding-wizard-panel--compact .settings-form { gap: 10px; }
+.onboarding-wizard-panel--compact .settings-form > label { margin: 0; }
+.onboarding-wizard-panel--compact .settings-form .hint { display: block; margin: 5px 0 0; line-height: 1.35; }
+.onboarding-wizard-panel--compact .settings-form .sectiontitle { margin: 4px 0; }
+.phone-input-group { display: flex; align-items: stretch; gap: 0; width: 100%; margin-top: 7px; }
+.phone-country-prefix { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 76px; padding: 0 13px; border: 1px solid #dce5ee; border-right: 0; border-radius: 10px 0 0 10px; background: #f5f8fb; color: #334b60; font-weight: 700; }
+.phone-input-group input { min-width: 0; flex: 1 1 auto; margin: 0 !important; border-radius: 0 10px 10px 0 !important; }
+.onboarding-wizard-panel--compact .settings-form > label { gap: 5px; }
+.onboarding-wizard-panel--compact .settings-form button { margin-top: 4px; }
+@media (max-width: 640px) {
+  .onboarding-wizard--compact { gap: 12px; }
+  .onboarding-wizard-panel--compact { padding: 17px; }
+  .phone-country-prefix { min-width: 68px; padding: 0 10px; }
+}
+
+
+/* Consistent separation between information labels and their values. */
+.admin-detail-list > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-width: 0;
+  gap: 8px;
+  padding: 14px 16px;
+}
+.admin-detail-list dt {
+  display: block;
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: .025em;
+  color: #8290a0;
+}
+.admin-detail-list dd {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 650;
+  color: #26384b;
+  overflow-wrap: anywhere;
+}
+.admin-detail-list dd small { margin-top: 6px; line-height: 1.45; }
+.admin-kyc-review-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.admin-kyc-review-stats > div .hint {
+  display: block;
+  margin: 0;
+  line-height: 1.4;
+}
+.admin-kyc-review-stats > div > b {
+  display: block;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.admin-kyc-review-summary h4 { margin: 0 0 14px; }
+.admin-kyc-review-summary p:not(.hint) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 11px 0;
+  border-top: 1px solid #eef1f5;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.admin-kyc-review-summary p:not(.hint) b {
+  flex: 0 0 190px;
+  color: #718096;
+  font-weight: 600;
+}
+.admin-kyc-review-summary p.hint { margin: 12px 0 0; line-height: 1.6; }
+
+.wallet-detail-meta {
+  align-items: flex-start;
+  gap: 18px 24px;
+  line-height: 1.55;
+}
+.wallet-detail-meta > span {
+  flex: 0 1 42%;
+  min-width: 110px;
+  line-height: 1.5;
+}
+.wallet-detail-meta > b {
+  flex: 1 1 58%;
+  min-width: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.transfer-detail-list > div:not(.sectiontitle) {
+  align-items: flex-start;
+  gap: 12px 24px;
+  line-height: 1.55;
+}
+.transfer-detail-list > div > span {
+  flex: 0 1 38%;
+  min-width: 100px;
+  line-height: 1.5;
+}
+.transfer-detail-list > div > b {
+  flex: 1 1 62%;
+  min-width: 0;
+  line-height: 1.55;
+}
+.profile-meta-row {
+  gap: 12px 18px;
+  line-height: 1.5;
+}
+.profile-meta-row > span { line-height: 1.5; }
+.profile-meta-row > b { line-height: 1.55; }
+
+@media (max-width: 680px) {
+  .admin-detail-list > div { gap: 7px; padding: 13px 14px; }
+  .admin-kyc-review-stats { grid-template-columns: 1fr; gap: 10px; }
+  .admin-kyc-review-summary p:not(.hint) { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .admin-kyc-review-summary p:not(.hint) b { flex-basis: auto; }
+  .wallet-detail-meta,
+  .transfer-detail-list > div:not(.sectiontitle) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 13px 0;
+  }
+  .wallet-detail-meta > span,
+  .transfer-detail-list > div > span {
+    flex: none;
+    min-width: 0;
+  }
+  .wallet-detail-meta > b,
+  .transfer-detail-list > div > b {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    text-align: left;
+  }
+  .profile-meta-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  .profile-meta-row > b { max-width: 100%; text-align: left; }
+}

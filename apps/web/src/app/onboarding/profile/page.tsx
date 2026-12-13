@@ -3,30 +3,39 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, ShieldCheck, UserRound } from "lucide-react";
-import { ApiError, getProfile, startKycSession, updateProfile, UserProfile } from "../../../lib/api";
-import { setKycPrefill } from "../../../lib/kyc-prefill";
+import { ArrowLeft, ArrowRight, UserRound } from "lucide-react";
+import { ApiError, getProfile, updateProfile, UserProfile } from "../../../lib/api";
 import { getAccessToken } from "../../../lib/auth";
 import { WorkspaceShell } from "../../../components/ui/workspace-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 
-const countryDiallingCodes: Record<string, string> = {
-  NG: "+234", GH: "+233", KE: "+254", ZA: "+27", UG: "+256", TZ: "+255",
-  RW: "+250", ZM: "+260", CM: "+237", SN: "+221", GB: "+44", US: "+1",
-  CA: "+1", AE: "+971",
-};
+const countries = [
+  { code: "NG", name: "Nigeria", dial: "+234", nationalLength: 10 },
+  { code: "GH", name: "Ghana", dial: "+233", nationalLength: 9 },
+  { code: "KE", name: "Kenya", dial: "+254", nationalLength: 9 },
+  { code: "ZA", name: "South Africa", dial: "+27", nationalLength: 9 },
+  { code: "UG", name: "Uganda", dial: "+256", nationalLength: 9 },
+  { code: "TZ", name: "Tanzania", dial: "+255", nationalLength: 9 },
+  { code: "RW", name: "Rwanda", dial: "+250", nationalLength: 9 },
+  { code: "ZM", name: "Zambia", dial: "+260", nationalLength: 9 },
+  { code: "CM", name: "Cameroon", dial: "+237", nationalLength: 9 },
+  { code: "SN", name: "Senegal", dial: "+221", nationalLength: 9 },
+  { code: "GB", name: "United Kingdom", dial: "+44", nationalLength: 10 },
+  { code: "US", name: "United States", dial: "+1", nationalLength: 10 },
+  { code: "CA", name: "Canada", dial: "+1", nationalLength: 10 },
+  { code: "AE", name: "United Arab Emirates", dial: "+971", nationalLength: 9 },
+] as const;
 
 export default function ProfileBasicsPage() {
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [phone, setPhone] = useState("");
   const [countryCode, setCountryCode] = useState("NG");
-  const [identityType, setIdentityType] = useState<"NIN" | "BVN">("NIN");
-  const [identityNumber, setIdentityNumber] = useState("");
-  const [identityConsent, setIdentityConsent] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  const country = countries.find(item => item.code === countryCode) ?? countries[0];
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
@@ -34,8 +43,16 @@ export default function ProfileBasicsPage() {
     getProfile().then(value => {
       if (!active) return;
       setProfile(value);
-      setPhone(value.phone ?? "");
-      setCountryCode(value.countryCode || "NG");
+      const selectedCountry = countries.find(item => item.code === (value.countryCode || "NG")) ?? countries[0];
+      setCountryCode(selectedCountry.code);
+      const savedDigits = (value.phone ?? "").replace(/\D/g, "");
+      const dialDigits = selectedCountry.dial.replace("+", "");
+      const national = savedDigits.startsWith(dialDigits)
+        ? savedDigits.slice(dialDigits.length)
+        : savedDigits.startsWith("0") && savedDigits.length === selectedCountry.nationalLength + 1
+          ? savedDigits.slice(1)
+          : savedDigits;
+      setPhone(national.slice(0, selectedCountry.nationalLength));
     }).catch(cause => {
       if (active) setError(cause instanceof ApiError ? cause.message : "Unable to load your profile.");
     }).finally(() => { if (active) setLoading(false); });
@@ -45,19 +62,19 @@ export default function ProfileBasicsPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile) return;
+    if (!new RegExp(`^[0-9]{${country.nationalLength}}$`).test(phone)) {
+      setError(`Enter a valid ${country.nationalLength}-digit phone number for ${country.name}.`);
+      return;
+    }
     setSaving(true); setError("");
     try {
-      if (!/^[0-9]{11}$/.test(identityNumber)) throw new Error(`Enter your valid 11-digit ${identityType}.`);
-      if (!identityConsent) throw new Error("Please consent to secure identity storage and verification.");
       await updateProfile({
         fullName: profile.fullName,
-        phone: phone.trim(),
-        countryCode: countryCode.trim().toUpperCase(),
+        phone: `${country.dial}${phone}`,
+        countryCode,
         currency: profile.currency,
         employerName: profile.employerName,
       });
-      await startKycSession(identityType, identityNumber, identityConsent);
-      setKycPrefill(identityType, identityNumber);
       router.push("/kyc");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to save your profile.");
@@ -66,47 +83,53 @@ export default function ProfileBasicsPage() {
 
   return (
     <WorkspaceShell>
-      <PageHeading eyebrow="WELCOME TO PAYSPLIT" title="Let’s set up your account" description="You can complete these steps now or skip any step and return to it later."/>
-      <div className="onboarding-wizard" style={{ marginTop: 20 }}>
+      <PageHeading eyebrow="ACCOUNT SETUP · STEP 1 OF 2" title="Profile basics" description="Confirm your country and phone number. Identity verification is the next step."/>
+      <div className="onboarding-wizard onboarding-wizard--compact" style={{ marginTop: 16 }}>
         <aside className="card kyc-steps-card">
-          <div className="sectiontitle">
-            <div>
-              <h3>Verification steps</h3>
-              <p className="hint">Complete your account setup in a few simple steps.</p>
-            </div>
-          </div>
+          <div className="sectiontitle"><div><h3>Account setup</h3><p className="hint">Two quick steps to complete your profile.</p></div></div>
           <article className="kyc-step active">
             <span><UserRound size={19}/></span>
-            <div><small>STEP 1</small><b>Profile Basics</b><p>Confirm your country and phone number, then choose your identity document.</p></div>
+            <div><small>STEP 1</small><b>Profile Basics</b><p>Choose your country and confirm your phone number.</p></div>
           </article>
           <article className="kyc-step">
-            <span><ShieldCheck size={19}/></span>
-            <div><small>STEP 2</small><b>Identity Verification</b><p>Verify your identity using the provider’s secure BVN/NIN flow.</p></div>
+            <span><ArrowRight size={19}/></span>
+            <div><small>STEP 2</small><b>Identity Verification</b><p>Submit your NIN or BVN and complete Dojah identity and liveness checks.</p></div>
           </article>
-          <article className="kyc-step">
-            <span><ShieldCheck size={19}/></span>
-            <div><small>STEP 3</small><b>Biometrics Liveness</b><p>Complete the selfie and liveness prompts in the same secure Dojah session.</p></div>
-          </article>
-          <div className="kyc-privacy-note">
-            <ShieldCheck size={17}/>
-            <p><b>Your information is handled securely.</b> Your identity number is encrypted by PaySplit and held only in page memory while the Dojah widget opens. It is not saved in browser storage or placed in a URL.</p>
-          </div>
         </aside>
-        <section className="card onboarding-wizard-panel">
-          <div className="onboarding-wizard-actions"><Link href="/dashboard"><ArrowLeft size={15}/> Dashboard</Link><Link href="/kyc">Skip step <ArrowRight size={15}/></Link></div>
-          <h2>Profile Basics</h2>
-          <p className="hint">Add your contact details and choose the identity document you want to verify with. You will enter its number once here.</p>
+        <section className="card onboarding-wizard-panel onboarding-wizard-panel--compact">
+          <div className="onboarding-wizard-actions"><Link href="/dashboard"><ArrowLeft size={15}/> Dashboard</Link><Link href="/kyc">Skip to step 2 <ArrowRight size={15}/></Link></div>
+          <h2>Contact details</h2>
+          <p className="hint">Your country determines the calling code and expected phone-number length.</p>
           {loading ? <div className="empty">Loading your saved profile…</div> : profile ? <form className="settings-form" onSubmit={submit}>
-                        <label>Country<select required value={countryCode} onChange={event => setCountryCode(event.target.value)}><option value="NG">Nigeria</option><option value="GH">Ghana</option><option value="KE">Kenya</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="TZ">Tanzania</option><option value="RW">Rwanda</option><option value="ZM">Zambia</option><option value="CM">Cameroon</option><option value="SN">Senegal</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="CA">Canada</option><option value="AE">United Arab Emirates</option></select></label>
-            <label>Phone number<input required type="tel" autoComplete="tel" maxLength={30} placeholder={`${countryDiallingCodes[countryCode] ?? "+"}…`} value={phone} onChange={event => setPhone(event.target.value)}/></label>
-            <div className="sectiontitle"><h3>Identity verification</h3></div>
-            <label>Identity document<select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}><option value="NIN">NIN (National Identification Number)</option><option value="BVN">BVN (Bank Verification Number)</option></select></label>
-            <label>11-digit identity number ({identityType})<input type="password" inputMode="numeric" autoComplete="off" maxLength={11} required value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`}/></label>
-            <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)}/><span>I consent to PaySplit securely storing my selected identity number for verification and, after approval, sending it to Flutterwave when I request a permanent collection account.</span></label>
+            <label>Country
+              <select required value={countryCode} onChange={event => {
+                const next = countries.find(item => item.code === event.target.value) ?? countries[0];
+                setCountryCode(next.code);
+                setPhone(current => current.slice(0, next.nationalLength));
+              }}>
+                {countries.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
+              </select>
+            </label>
+            <label>Phone number
+              <span className="phone-input-group">
+                <span className="phone-country-prefix" aria-label={`Country calling code ${country.dial}`}>{country.dial}</span>
+                <input
+                  required type="tel" inputMode="numeric" autoComplete="tel-national"
+                  aria-label={`Phone number without country code, ${country.nationalLength} digits`}
+                  minLength={country.nationalLength} maxLength={country.nationalLength}
+                  pattern={`[0-9]{${country.nationalLength}}`}
+                  placeholder={"0".repeat(country.nationalLength)}
+                  value={phone}
+                  onChange={event => setPhone(event.target.value.replace(/\D/g, "").slice(0, country.nationalLength))}
+                />
+              </span>
+              <small className="hint">Enter {country.nationalLength} digits. The {country.dial} country code is added automatically.</small>
+            </label>
             {error && <p className="error" role="alert">{error}</p>}
-            <button className="primary full" disabled={saving || identityNumber.length !== 11 || !identityConsent}>{saving ? "Saving profile and preparing verification…" : "Save and continue to Dojah"} <ArrowRight size={16}/></button>
+            <button className="primary full" type="submit" disabled={saving || phone.length !== country.nationalLength}>
+              {saving ? "Saving contact details…" : "Save and continue to identity verification"} <ArrowRight size={16}/>
+            </button>
           </form> : <p className="error" role="alert">{error || "Your profile could not be loaded."}</p>}
-          <p className="hint" style={{ marginTop: 16 }}>You can skip this step. Missing information can be added later in Profile & Settings.</p>
         </section>
       </div>
     </WorkspaceShell>

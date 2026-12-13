@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, ClipboardList, ShieldCheck, WalletCards, Landmark, Split, CalendarClock, UserRound, MailCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, ClipboardList, ShieldCheck, WalletCards, Landmark, Split, CalendarClock, MailCheck } from "lucide-react";
 import { ApiError, AllocationRule, Beneficiary, KycSession, SalarySchedule, SavingsWallet, UserProfile, VirtualAccount, getBeneficiaries, getCurrentKycSession, getProfile, getRules, getSalarySchedule, getSavingsWallets, getVirtualAccounts } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
@@ -59,12 +59,10 @@ export default function OnboardingPage() {
   ];
   const setupCompleted = setupItems.filter(item => item.done).length;
   const stages = [
-    { title: "Create your PaySplit account", description: "Your account has been created and you are signed in.", done: true, icon: UserRound, href: "/settings", status: "Account active" },
-    { title: "Complete your profile basics", description: "Confirm your country and phone number, then provide your identity details.", done: profileComplete, icon: MailCheck, href: "/onboarding/profile", status: profileComplete ? "Profile saved" : "Profile details needed" },
-    { title: "Verify your identity and liveness", description: "Complete the secure Dojah identity and liveness flow. You can skip and return later.", done: identityDone, icon: ShieldCheck, href: "/kyc", status: identityDone ? "Identity approved" : kyc?.status ? kyc.status.replaceAll("_", " ") : "Not started" },
+    { title: "Complete your profile basics", description: "Confirm your country and phone number.", done: profileComplete, icon: MailCheck, href: "/onboarding/profile", status: profileComplete ? "Profile saved" : "Profile details needed" },
+    { title: "Verify your identity and liveness", description: "Submit your NIN or BVN and complete the secure Dojah identity and liveness flow.", done: identityDone, icon: ShieldCheck, href: "/kyc", status: identityDone ? "Identity approved" : kyc?.status ? kyc.status.replaceAll("_", " ") : "Not started" },
     { title: "Complete your salary setup", description: "Add your salary schedule, destinations and first split rule.", done: setupCompleted === setupItems.length, icon: ClipboardList, href: "/salary", status: `${setupCompleted} of ${setupItems.length} setup tasks complete` },
-  ];
-  const completedStages = stages.filter(stage => stage.done).length;
+  ];  const completedStages = stages.filter(stage => stage.done).length;
   const progress = Math.round(completedStages / stages.length * 100);
 
   return (

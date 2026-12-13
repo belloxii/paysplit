@@ -93,12 +93,12 @@ export default function AdminKycQueuePage() {
         </section>
         {selected && <section className="card" style={{marginTop:18}}>
           <div className="sectiontitle"><div><h3>Manual compliance decision</h3><p className="hint">A decision is final for this verification session and cannot be submitted twice.</p></div><button className="secondary" onClick={()=>setSelected(null)} disabled={busy}>Close</button></div>
-          <div className="stats" style={{marginTop:14}}>
+          <div className="stats admin-kyc-review-stats" style={{marginTop:14}}>
             <div><small className="hint">Account holder</small><b>{selected.fullName}</b></div>
             <div><small className="hint">Email</small><b>{selected.email}</b></div>
             <div><small className="hint">Dojah reference</small><b>{selected.referenceId}</b></div>
           </div>
-          <div className="card" style={{marginTop:16}}>
+          <div className="card admin-kyc-review-summary" style={{marginTop:16}}>
             <h4>Safe provider check summary</h4>
             <p><b>Provider status:</b> {selected.providerStatus ?? "Unavailable"}</p>
             <p><b>Government ID type:</b> {selected.idType ?? "Unavailable"}</p>
