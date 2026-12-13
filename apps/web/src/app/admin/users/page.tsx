@@ -48,7 +48,10 @@ export default function AdminPage() {
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [detailError, setDetailError] = useState("");
+  const [payInError, setPayInError] = useState("");
+  const [walletActivityError, setWalletActivityError] = useState("");
   const [forbidden, setForbidden] = useState(false);
   const [payInAmount, setPayInAmount] = useState("");
   const [payInLoading, setPayInLoading] = useState(false);
@@ -62,7 +65,7 @@ export default function AdminPage() {
   const [beneficiaryStatus, setBeneficiaryStatus] = useState("ALL");
 
   async function load(nextQuery = appliedQuery, nextPage = page) {
-    setLoading(true); setError(""); setForbidden(false);
+    setLoading(true); setLoadError(""); setForbidden(false);
     try {
       const [summary, directory] = await Promise.all([
         getAdminOverview(), getAdminUsers(nextQuery, nextPage, 20, statusFilter),
@@ -70,7 +73,7 @@ export default function AdminPage() {
       setOverview(summary); setUsers(directory);
     } catch (reason) {
       if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
-      else setError(reason instanceof Error ? reason.message : "Unable to load admin data.");
+      else setLoadError(reason instanceof Error ? reason.message : "Unable to load admin data.");
     } finally { setLoading(false); }
   }
 
@@ -88,7 +91,7 @@ export default function AdminPage() {
       .catch(reason => {
         if (!active) return;
         if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
-        else setError(reason instanceof Error ? reason.message : "Unable to load admin data.");
+        else setLoadError(reason instanceof Error ? reason.message : "Unable to load admin data.");
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -105,7 +108,7 @@ export default function AdminPage() {
     getAdminUserWalletActivity(selected.user.id, walletActivityPage, 10,
       walletActivityQuery, walletActivityType)
       .then(result => { if (active) setWalletActivity(result); })
-      .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Unable to load wallet activity."); });
+      .catch(reason => { if (active) setWalletActivityError(reason instanceof Error ? reason.message : "Unable to load wallet activity."); });
     return () => { active = false; };
   }, [selected?.user.id, detailTab, walletActivityPage, walletActivityQuery, walletActivityType]);
 
@@ -113,7 +116,7 @@ export default function AdminPage() {
   async function openUser(user: AdminUserSummary, openPayIn = false) {
     setSelected(null);
     setWalletActivity(null); setWalletActivityPage(0); setWalletActivityQuery(""); setWalletActivityType(""); setRuleQuery(""); setRuleStatus("ALL"); setBeneficiaryQuery(""); setBeneficiaryStatus("ALL");
-    setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setPayInFromRow(openPayIn); setDetailLoading(true); setError("");
+    setDetailTab("TRANSACTIONS"); setPayInAmount(""); setShowPayInForm(openPayIn); setPayInFromRow(openPayIn); setDetailLoading(true); setDetailError(""); setPayInError(""); setWalletActivityError("");
     try {
       const detail = await getAdminUser(user.id);
       // Older or partially populated API responses may omit collection fields.
@@ -137,7 +140,7 @@ export default function AdminPage() {
     }
     catch (reason) {
       if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
-      else setError(reason instanceof Error ? reason.message : "Unable to load user details.");
+      else setDetailError(reason instanceof Error ? reason.message : "Unable to load user details.");
     } finally { setDetailLoading(false); }
   }
 
@@ -153,17 +156,17 @@ export default function AdminPage() {
     if (!selected) return;
     const amountMinor = amountToMinor(payInAmount);
     if (amountMinor === null) {
-      setError("Enter a valid salary test amount of at least ₦1.00.");
+      setPayInError("Enter a valid salary test amount of at least ₦1.00.");
       return;
     }
     setPayInLoading(true);
-    setError("");
+    setPayInError("");
     try {
       const checkout = await createAdminSalaryPayIn(selected.user.id, amountMinor, crypto.randomUUID());
       if (!checkout.checkoutUrl) throw new Error("Flutterwave did not return a checkout URL.");
       window.location.assign(checkout.checkoutUrl);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to start the salary test pay-in.");
+      setPayInError(reason instanceof Error ? reason.message : "Unable to start the salary test pay-in.");
       setPayInLoading(false);
     }
   }
@@ -172,7 +175,7 @@ export default function AdminPage() {
 
 
   function closePayIn() {
-    setShowPayInForm(false); setError(""); setPayInAmount("");
+    setShowPayInForm(false); setPayInError(""); setPayInAmount("");
     if (payInFromRow) setSelected(null);
   }
 
@@ -199,7 +202,7 @@ export default function AdminPage() {
     <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Manage users" description="Search employees, inspect verification and salary information, and initiate eligible sandbox salary pay-ins." action={<div className="actions"><Link className="secondary" href="/admin/kyc">KYC review queue</Link><Link className="secondary" href="/admin/salary-transactions">Salary transactions</Link><Link className="secondary" href="/admin/salary-payins">Salary test runs</Link><Link className="secondary" href="/admin/payments">Payment operations</Link><button className="secondary" onClick={() => void load()}><RefreshCw size={15}/> Refresh</button></div>}/>
     {forbidden ? <section className="card" role="alert"><div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div><p className="hint">Your account does not have the ADMIN role. Ask an authorised operator to provision access through the secured database procedure. Public registration cannot grant administrator privileges.</p><p className="hint">KYC decisions and payment reconciliation use dedicated audited workflows. Salary pay-ins are sandbox-only and require an eligible user.</p></section> :
     <>
-      {error && <p className="error" role="alert">{error}</p>}
+      {loadError && <p className="error" role="alert">{loadError}</p>}
       <div className="stats">
         <article className="card"><div className="sectiontitle"><span>Total users</span><Users size={18}/></div><h2>{loading ? "—" : overview?.totalUsers ?? 0}</h2><p className="hint">Registered accounts</p></article>
         <article className="card"><div className="sectiontitle"><span>Verified users</span><ShieldCheck size={18}/></div><h2>{loading ? "—" : overview?.approvedUsers ?? 0}</h2><p className="hint">KYC approved</p></article>
@@ -277,10 +280,10 @@ export default function AdminPage() {
             <label htmlFor="admin-salary-amount">Salary amount (NGN)</label>
             <input id="admin-salary-amount" inputMode="decimal" autoFocus value={payInAmount} onChange={event=>setPayInAmount(event.target.value)} placeholder="e.g. 250000.00"/>
             <div className="admin-payin-presets" role="group" aria-label="Quick amounts">
-              {[200000, 500000, 750000].map(value => <button key={value} type="button" className={payInAmount === String(value) ? "active" : ""} aria-pressed={payInAmount === String(value)} disabled={payInLoading} onClick={() => { setPayInAmount(String(value)); setError(""); }}>₦{value.toLocaleString("en-NG")}</button>)}
+              {[200000, 500000, 750000].map(value => <button key={value} type="button" className={payInAmount === String(value) ? "active" : ""} aria-pressed={payInAmount === String(value)} disabled={payInLoading} onClick={() => { setPayInAmount(String(value)); setPayInError(""); }}>₦{value.toLocaleString("en-NG")}</button>)}
             </div>
             <p className="hint">The verified payment follows this employee&apos;s normal split rules.</p>
-            {error && <p className="error" role="alert">{error}</p>}
+            {payInError && <p className="error" role="alert">{payInError}</p>}
             <div className="admin-modal-footer">
               <button type="button" className="secondary" disabled={payInLoading} onClick={closePayIn}>Cancel</button>
               <button type="submit" className="primary" disabled={payInLoading||!payInAmount.trim()}>{payInLoading ? "Preparing checkout…" : "Continue to checkout"}</button>
@@ -296,7 +299,7 @@ export default function AdminPage() {
           <div className="admin-user-modal-heading"><h3 id="admin-user-modal-title">User profile</h3><p className="hint">Account overview and financial activity</p></div>
           <div className="actions"><button type="button" className="primary" disabled={!selected.user.eligibleForAdminPayIn} title={selected.user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>{setPayInFromRow(false);setError("");setShowPayInForm(true);}}>Pay salary</button><button type="button" className="secondary" onClick={()=>setSelected(null)}>Close</button></div>
         </header>
-        {error && <p className="error" role="alert">{error}</p>}
+        {detailError && <p className="error" role="alert">{detailError}</p>}
         <section className="admin-user-profile-card" aria-label="Employee profile">
           <div className="admin-user-avatar" aria-hidden="true">{selected.user.fullName.trim().split(/\\s+/).slice(0,2).map(part=>part[0] ?? "").join("").toUpperCase() || <UserRound size={24}/>}</div>
           <div className="admin-user-profile-main">
