@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Fingerprint, IdCard, ShieldCheck, UserRound } from "lucide-react";
 import { ApiError, getProfile, updateProfile, UserProfile } from "../../../lib/api";
 import { getAccessToken } from "../../../lib/auth";
 import { WorkspaceShell } from "../../../components/ui/workspace-shell";
@@ -84,18 +84,28 @@ export default function ProfileBasicsPage() {
   return (
     <WorkspaceShell>
       <PageHeading eyebrow="ACCOUNT SETUP · STEP 1 OF 2" title="Profile basics" description="Confirm your country and phone number. Identity verification is the next step."/>
-      <div className="onboarding-wizard onboarding-wizard--compact" style={{ marginTop: 16 }}>
-        <aside className="card kyc-steps-card">
-          <div className="sectiontitle"><div><h3>Account setup</h3><p className="hint">Two quick steps to complete your profile.</p></div></div>
+      <div className="kyc-screen-grid onboarding-wizard--compact" style={{ marginTop: 20 }}>
+        <section className="card kyc-steps-card">
+          <div className="sectiontitle">
+            <div>
+              <h3>Verification steps</h3>
+              <p className="hint">Complete your profile first, then verify your identity and liveness securely.</p>
+            </div>
+          </div>
           <article className="kyc-step active">
             <span><UserRound size={19}/></span>
             <div><small>STEP 1</small><b>Profile Basics</b><p>Choose your country and confirm your phone number.</p></div>
           </article>
           <article className="kyc-step">
-            <span><ArrowRight size={19}/></span>
-            <div><small>STEP 2</small><b>Identity Verification</b><p>Submit your NIN or BVN and complete Dojah identity and liveness checks.</p></div>
+            <span><IdCard size={19}/></span>
+            <div><small>STEP 2</small><b>Identity Verification</b><p>Submit your NIN or BVN and complete the secure Dojah verification.</p></div>
           </article>
-        </aside>
+          <article className="kyc-step">
+            <span><Fingerprint size={19}/></span>
+            <div><small>STEP 3</small><b>Biometrics Liveness</b><p>Complete the selfie and liveness checks within the Dojah session.</p></div>
+          </article>
+          <div className="kyc-privacy-note"><ShieldCheck size={17}/><p><b>Your information is handled securely.</b> Your profile details are used to set up your PaySplit account. Identity and liveness checks are completed through Dojah in the next steps.</p></div>
+        </section>
         <section className="card onboarding-wizard-panel onboarding-wizard-panel--compact">
           <div className="onboarding-wizard-actions"><Link href="/dashboard"><ArrowLeft size={15}/> Dashboard</Link><Link href="/kyc">Skip to step 2 <ArrowRight size={15}/></Link></div>
           <h2>Contact details</h2>
@@ -120,7 +130,7 @@ export default function ProfileBasicsPage() {
                   pattern={`[0-9]{${country.nationalLength}}`}
                   placeholder={"0".repeat(country.nationalLength)}
                   value={phone}
-                  onChange={event => setPhone(event.target.value.replace(/\D/g, "").slice(0, country.nationalLength))}
+                  onChange={event => setPhone(event.target.value.replace(/\\D/g, "").slice(0, country.nationalLength))}
                 />
               </span>
               <small className="hint">Enter {country.nationalLength} digits. The {country.dial} country code is added automatically.</small>
