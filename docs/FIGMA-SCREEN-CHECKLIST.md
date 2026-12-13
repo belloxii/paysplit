@@ -127,3 +127,7 @@ These items are intentionally not marked as completed by source-code changes alo
 5. Deploy the latest backend migrations (including V22–V27) and verify the deployed API/frontend environment variables, webhook URLs and CORS origins.
 6. Complete screenshot-by-screenshot visual comparison at desktop, tablet and mobile breakpoints, plus a WCAG 2.2 AA accessibility pass. The connected browser could not read the local preview/Figma tabs during this review, so pixel-level visual parity is not certified here.
 7. Before horizontal production scaling, replace the process-local rate-limit buckets with a shared store and configure trusted proxy handling. Configure external error tracking and structured log aggregation.
+
+## Phase 5 automation update
+
+The responsive and accessibility smoke suite is now maintained in [PHASE-5.md](PHASE-5.md). It exercises the public landing, login, registration and password-recovery routes in Chromium at six viewport widths and checks page overflow, form labels, the main landmark and keyboard focus. The automated suite is a regression baseline; the screenshot comparison and authenticated-screen/device checks above remain open until performed against the running application.
