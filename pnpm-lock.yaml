@@ -14,9 +14,6 @@ importers:
 
   apps/web:
     dependencies:
-      dojah-kyc-sdk-react:
-        specifier: 0.0.6
-        version: 0.0.6(react@19.3.1)
       lucide-react:
         specifier: ^0.468.0
         version: 0.468.0(react@19.3.1)
@@ -692,12 +689,6 @@ packages:
   doctrine@3.0.0:
     resolution: {integrity: sha512-yS+Q5i3hBf7GBkd4KG8a7eBNNWNGLTaEwwYWUijIYM7zrlYDM0BFXHjjPWlWZ1Rg7UaddZeIDmi9jF3HmqiQ2w==}
     engines: {node: '>=6.0.0'}
-
-  dojah-kyc-sdk-react@0.0.6:
-    resolution: {integrity: sha512-w7GUh88byv+WVpQDYHDcSAHBeWw+HDh+QZPXhj1/54+h59HCAMI2ANT9wBpShjjjacYw0DBtLMnD4MX9RMa21g==}
-    engines: {node: '>=10'}
-    peerDependencies:
-      react: ^19.0.0
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -2229,10 +2220,6 @@ snapshots:
   doctrine@3.0.0:
     dependencies:
       esutils: 2.0.3
-
-  dojah-kyc-sdk-react@0.0.6(react@19.3.1):
-    dependencies:
-      react: 19.3.1
 
   dunder-proto@1.0.1:
     dependencies:
