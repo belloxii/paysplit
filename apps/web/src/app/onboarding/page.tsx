@@ -48,7 +48,7 @@ export default function OnboardingPage() {
     return () => { active = false; };
   }, [router]);
 
-  const profileComplete = Boolean(profile?.fullName?.trim() && profile?.phone?.trim() && profile?.countryCode && profile?.currency);
+  const profileComplete = Boolean(profile?.phone?.trim() && profile?.countryCode);
   const identityDone = kyc?.status === "APPROVED";
   const setupItems: SetupItem[] = [
     { id: "salary", title: "Add your salary source and payday", description: "Save your expected pay frequency, date and optional salary amount.", href: "/salary", done: Boolean(salary?.active), icon: CalendarClock, status: salary?.active ? "Schedule saved" : "Not configured" },
@@ -60,7 +60,7 @@ export default function OnboardingPage() {
   const setupCompleted = setupItems.filter(item => item.done).length;
   const stages = [
     { title: "Create your PaySplit account", description: "Your account has been created and you are signed in.", done: true, icon: UserRound, href: "/settings", status: "Account active" },
-    { title: "Complete your profile basics", description: "Confirm your name, phone, country and preferred currency.", done: profileComplete, icon: MailCheck, href: "/onboarding/profile", status: profileComplete ? "Profile saved" : "Profile details needed" },
+    { title: "Complete your profile basics", description: "Confirm your country and phone number, then provide your identity details.", done: profileComplete, icon: MailCheck, href: "/onboarding/profile", status: profileComplete ? "Profile saved" : "Profile details needed" },
     { title: "Verify your identity and liveness", description: "Complete the secure Dojah identity and liveness flow. You can skip and return later.", done: identityDone, icon: ShieldCheck, href: "/kyc", status: identityDone ? "Identity approved" : kyc?.status ? kyc.status.replaceAll("_", " ") : "Not started" },
     { title: "Complete your salary setup", description: "Add your salary schedule, destinations and first split rule.", done: setupCompleted === setupItems.length, icon: ClipboardList, href: "/salary", status: `${setupCompleted} of ${setupItems.length} setup tasks complete` },
   ];
