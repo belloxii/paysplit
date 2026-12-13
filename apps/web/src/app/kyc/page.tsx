@@ -145,11 +145,11 @@ export default function KycPage() {
     setWidgetCanResume(false);
     try {
       if (!/^[0-9]{11}$/.test(identityNumber)) { setError(`Enter your valid 11-digit ${identityType} before starting verification.`); return; }
-      if (session?.identityCaptured) {
-        // Resume only the already-captured identity; never mutate an active KYC session.
-        setVerificationStarted(true);
-        return;
-      }
+      // Always ask the backend to start or resume the session. For an active
+      // session it validates the already-captured identity and returns that
+      // session; for a terminal failed/rejected/abandoned session it creates
+      // a fresh attempt. Do not merely flip local widget state for a terminal
+      // session, because that leaves the page stuck on the terminal result.
       if (!identityConsent) { setError(`Please consent to secure ${identityType} storage and its use for verification and account provisioning.`); return; }
       const nextSession = await startKycSession(identityType, identityNumber, identityConsent);
       setSession(nextSession);
