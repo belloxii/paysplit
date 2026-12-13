@@ -201,7 +201,7 @@ export default function KycPage() {
               </select>
             </label>
             <label className="profile-form-label">11-digit identity number ({identityType})
-              <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
+              <input type="password" inputMode="numeric" autoComplete="off" required minLength={11} maxLength={11} pattern="[0-9]{11}" value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
             </label>
             <label className="kyc-consent">
               <input
@@ -229,7 +229,7 @@ export default function KycPage() {
               </select>
             </label>
             <label className="profile-form-label">11-digit identity number ({identityType})
-                <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
+                <input type="password" inputMode="numeric" autoComplete="off" required minLength={11} maxLength={11} pattern="[0-9]{11}" value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
               </label>
               <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
               <button className="primary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save identity number"} <ArrowRight size={16}/></button>
@@ -245,12 +245,12 @@ export default function KycPage() {
               </select>
             </label>
             <label className="profile-form-label">11-digit identity number ({identityType})
-                <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
+                <input type="password" inputMode="numeric" autoComplete="off" required minLength={11} maxLength={11} pattern="[0-9]{11}" value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
               </label>
               <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
               <button className="primary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save identity number and continue"} <ArrowRight size={16}/></button>
             </>}
-            {session.identityCaptured && !identityNumber && !needsManualReview && <div className="empty"><b>Resume securely</b><p>For privacy, your identity number is not retained in browser storage. Re-enter the same 11-digit number already submitted for this verification so Dojah can prefill it. This will not change the identity captured by PaySplit.</p><label className="profile-form-label">11-digit identity number ({session.identityType ?? identityType})<input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))}/></label><button className="primary" disabled={identityNumber.length !== 11} onClick={() => setVerificationStarted(true)}>Continue to Dojah <ArrowRight size={16}/></button></div>}
+            {session.identityCaptured && !identityNumber && !needsManualReview && <div className="empty"><b>Resume securely</b><p>For privacy, your identity number is not retained in browser storage. Re-enter the same 11-digit number already submitted for this verification so Dojah can prefill it. This will not change the identity captured by PaySplit.</p><label className="profile-form-label">11-digit identity number ({session.identityType ?? identityType})<input type="password" inputMode="numeric" autoComplete="off" required minLength={11} maxLength={11} pattern="[0-9]{11}" value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))}/></label><button className="primary" disabled={identityNumber.length !== 11} onClick={() => setVerificationStarted(true)}>Continue to Dojah <ArrowRight size={16}/></button></div>}
             <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
               {widgetCanResume && !needsManualReview && session.identityCaptured
                 ? <button className="primary" disabled={busy || !session.identityCaptured} onClick={() => { setWidgetCanResume(false); setWidgetMessage(""); setVerificationStarted(true); }}>Resume verification <ArrowRight size={16}/></button>
@@ -266,7 +266,7 @@ export default function KycPage() {
               </select>
             </label>
             <label className="profile-form-label">11-digit identity number ({identityType})
-              <input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
+              <input type="password" inputMode="numeric" autoComplete="off" required minLength={11} maxLength={11} pattern="[0-9]{11}" value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
             </label>
             <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
             <button className="secondary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Preparing…" : "Start verification again"}</button>
