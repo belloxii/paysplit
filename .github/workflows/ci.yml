@@ -36,3 +36,7 @@ jobs:
         run: pnpm --filter @paysplit/web typecheck
       - name: Build
         run: pnpm --filter @paysplit/web build
+      - name: Install Chromium for responsive browser tests
+        run: pnpm --filter @paysplit/web exec playwright install --with-deps chromium
+      - name: Run responsive and accessibility smoke tests
+        run: pnpm --filter @paysplit/web test:e2e
