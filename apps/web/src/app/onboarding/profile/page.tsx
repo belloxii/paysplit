@@ -21,6 +21,9 @@ export default function ProfileBasicsPage() {
   const [identityType, setIdentityType] = useState<"NIN" | "BVN">("NIN");
   const [identityNumber, setIdentityNumber] = useState("");
   const [identityConsent, setIdentityConsent] = useState(false);
+  const [identityType, setIdentityType] = useState<"NIN" | "BVN">("NIN");
+  const [identityNumber, setIdentityNumber] = useState("");
+  const [identityConsent, setIdentityConsent] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -54,6 +57,10 @@ export default function ProfileBasicsPage() {
         currency: currency.trim().toUpperCase(),
         employerName: employerName.trim() || null,
       });
+      if (!/^[0-9]{11}$/.test(identityNumber)) throw new Error(`Enter your valid 11-digit ${identityType}.`);
+      if (!identityConsent) throw new Error("Please consent to secure identity storage and verification.");
+      await startKycSession(identityType, identityNumber, identityConsent);
+      setKycPrefill(identityType, identityNumber);
       if (!/^[0-9]{11}$/.test(identityNumber)) throw new Error(`Enter your valid 11-digit ${identityType}.`);
       if (!identityConsent) throw new Error("Please consent to secure identity storage and verification.");
       await startKycSession(identityType, identityNumber, identityConsent);
@@ -104,6 +111,10 @@ export default function ProfileBasicsPage() {
               <label>Currency<input required pattern="[A-Za-z]{3}" maxLength={3} value={currency} onChange={event => setCurrency(event.target.value.toUpperCase())}/></label>
             </div>
             <label>Employer / organisation <span className="hint">(optional)</span><input maxLength={160} value={employerName} onChange={event => setEmployerName(event.target.value)}/></label>
+            <div className="sectiontitle"><h3>Identity verification</h3></div>
+            <label>Identity document<select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}><option value="NIN">NIN (National Identification Number)</option><option value="BVN">BVN (Bank Verification Number)</option></select></label>
+            <label>11-digit identity number ({identityType})<input type="password" inputMode="numeric" autoComplete="off" maxLength={11} required value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`}/></label>
+            <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)}/><span>I consent to PaySplit securely storing my selected identity number for verification and, after approval, sending it to Flutterwave when I request a permanent collection account.</span></label>
             <div className="sectiontitle"><h3>Identity verification</h3></div>
             <label>Identity document<select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}><option value="NIN">NIN (National Identification Number)</option><option value="BVN">BVN (Bank Verification Number)</option></select></label>
             <label>11-digit identity number ({identityType})<input type="password" inputMode="numeric" autoComplete="off" maxLength={11} required value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`}/></label>
