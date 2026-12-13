@@ -32,7 +32,7 @@ export default function KycPage() {
   const [widgetCanResume, setWidgetCanResume] = useState(false);
   const [error, setError] = useState("");
   const [widgetMessage, setWidgetMessage] = useState("");
-  const [identityType, setIdentityType] = useState<"NIN" | "BVN">("BVN");
+  const [identityType, setIdentityType] = useState<"NIN" | "BVN">("NIN");
   const [identityNumber, setIdentityNumber] = useState("");
   const [identityConsent, setIdentityConsent] = useState(false);
 
