@@ -154,15 +154,15 @@ export default function ProfilePage() {
   }
 
   async function submitPassword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setNotice("");
-    if (newPassword !== confirmPassword) { setError("Your new password and confirmation do not match."); return; }
-    if (newPassword.length < 12) { setError("Use at least 12 characters for your new password."); return; }
+    event.preventDefault(); setLoadError(""); setNotice("");
+    if (newPassword !== confirmPassword) { setLoadError("Your new password and confirmation do not match."); return; }
+    if (newPassword.length < 12) { setLoadError("Use at least 12 characters for your new password."); return; }
     setChangingPassword(true);
     try {
       await changePassword({ currentPassword, newPassword });
       clearAccessToken();
       router.replace("/login?passwordChanged=1");
-    } catch (cause) { setError(cause instanceof ApiError ? cause.message : "Unable to change your password."); }
+    } catch (cause) { setLoadError(cause instanceof ApiError ? cause.message : "Unable to change your password."); }
     finally { setChangingPassword(false); }
   }
 
