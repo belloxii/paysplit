@@ -111,7 +111,7 @@ export default function AdminKycQueuePage() {
             <p className="hint">Only check outcomes are retained. Raw identity numbers, selfie images and provider document URLs are not stored in this review record.</p>
           </div>
           <label htmlFor="review-reason" style={{display:"block",marginTop:18}}>Decision reason (required)</label>
-          <textarea id="review-reason" rows={4} maxLength={1000} aria-invalid={Boolean(decisionError)} aria-describedby={decisionError ? "review-reason-error" : undefined} value={reason} onChange={event=>{setReason(event.target.value);setDecisionError("");}} placeholder="Record the concise reason for this decision. Do not include BVN, NIN or other sensitive identity data." style={{width:"100%",marginTop:8}}/>
+          <textarea id="review-reason" rows={4} required maxLength={1000} aria-invalid={Boolean(decisionError)} aria-describedby={decisionError ? "review-reason-error" : undefined} value={reason} onBlur={()=>{if(!reason.trim())setDecisionError("Enter a decision reason before approving or rejecting this verification.");}} onChange={event=>{setReason(event.target.value);setDecisionError("");}} placeholder="Record the concise reason for this decision. Do not include BVN, NIN or other sensitive identity data." style={{width:"100%",marginTop:8}}/>
           {decisionError && <p id="review-reason-error" className="error" role="alert">{decisionError}</p>}
           <div className="actions" style={{marginTop:14}}>
             <button className="primary" disabled={busy||!reason.trim()} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
