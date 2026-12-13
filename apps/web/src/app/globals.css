@@ -1398,58 +1398,77 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 }
 
 
-/* KYC identity-consent control: keep the checkbox distinct and the copy readable. */
-.kyc-widget-card .kyc-consent {
+/* KYC identity consent: fixed checkbox column and a readable, structured text column. */
+.kyc-widget-card label.kyc-consent {
   display: grid;
-  grid-template-columns: 19px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: start;
   column-gap: 12px;
   width: 100%;
-  margin: 18px 0 20px;
-  padding: 15px 16px;
+  margin: 20px 0;
+  padding: 16px;
   border: 1px solid #dce8f1;
   border-radius: 12px;
   background: #f7fbfe;
   color: #526477;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
-  line-height: 1.65;
+  line-height: 1.6;
+  text-align: left;
   cursor: pointer;
 }
-.kyc-widget-card .kyc-consent input[type="checkbox"] {
+.kyc-widget-card label.kyc-consent input[type="checkbox"] {
   appearance: auto;
   -webkit-appearance: checkbox;
   display: block;
-  width: 17px;
-  height: 17px;
-  min-width: 17px;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
   margin: 2px 0 0;
   padding: 0;
   accent-color: #168bd5;
   cursor: pointer;
 }
-.kyc-widget-card .kyc-consent span {
+.kyc-widget-card .kyc-consent-copy,
+.kyc-widget-card .kyc-consent-copy > span {
   display: block;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.kyc-widget-card .kyc-consent:focus-within {
+.kyc-widget-card .kyc-consent-copy > strong {
+  display: block;
+  margin: 0 0 4px;
+  color: #263b50;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.kyc-widget-card .kyc-consent-copy > span {
+  color: #617286;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.kyc-widget-card label.kyc-consent:focus-within {
   outline: 3px solid #35a5ed30;
   outline-offset: 2px;
   border-color: #72bfe9;
 }
 @media (max-width: 600px) {
-  .kyc-widget-card .kyc-consent {
+  .kyc-widget-card label.kyc-consent {
     grid-template-columns: 18px minmax(0, 1fr);
     column-gap: 10px;
+    margin: 16px 0;
     padding: 13px;
+  }
+  .kyc-widget-card label.kyc-consent input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    min-width: 17px;
+  }
+  .kyc-widget-card .kyc-consent-copy > span {
     font-size: 11px;
     line-height: 1.6;
-  }
-  .kyc-widget-card .kyc-consent input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    min-width: 16px;
   }
 }
 
