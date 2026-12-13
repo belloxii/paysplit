@@ -10,6 +10,12 @@ import { getAccessToken } from "../../../lib/auth";
 import { WorkspaceShell } from "../../../components/ui/workspace-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
 
+const countryDiallingCodes: Record<string, string> = {
+  NG: "+234", GH: "+233", KE: "+254", ZA: "+27", UG: "+256", TZ: "+255",
+  RW: "+250", ZM: "+260", CM: "+237", SN: "+221", GB: "+44", US: "+1",
+  CA: "+1", AE: "+971",
+};
+
 export default function ProfileBasicsPage() {
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -92,7 +98,7 @@ export default function ProfileBasicsPage() {
           <p className="hint">Add your contact details and choose the identity document you want to verify with. You will enter its number once here.</p>
           {loading ? <div className="empty">Loading your saved profile…</div> : profile ? <form className="settings-form" onSubmit={submit}>
                         <label>Country<select required value={countryCode} onChange={event => setCountryCode(event.target.value)}><option value="NG">Nigeria</option><option value="GH">Ghana</option><option value="KE">Kenya</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="TZ">Tanzania</option><option value="RW">Rwanda</option><option value="ZM">Zambia</option><option value="CM">Cameroon</option><option value="SN">Senegal</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="CA">Canada</option><option value="AE">United Arab Emirates</option></select></label>
-            <label>Phone number<input required type="tel" autoComplete="tel" maxLength={30} placeholder="+234…" value={phone} onChange={event => setPhone(event.target.value)}/></label>
+            <label>Phone number<input required type="tel" autoComplete="tel" maxLength={30} placeholder={`${countryDiallingCodes[countryCode] ?? "+"}…`} value={phone} onChange={event => setPhone(event.target.value)}/></label>
             <div className="sectiontitle"><h3>Identity verification</h3></div>
             <label>Identity document<select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}><option value="NIN">NIN (National Identification Number)</option><option value="BVN">BVN (Bank Verification Number)</option></select></label>
             <label>11-digit identity number ({identityType})<input type="password" inputMode="numeric" autoComplete="off" maxLength={11} required value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`}/></label>
