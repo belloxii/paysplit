@@ -49,7 +49,7 @@ export default function AdminPaymentsPage() {
       setSummary(reconciliation);
     } catch (reason) {
       if (reason instanceof ApiError && reason.status === 403) setForbidden(true);
-      else setError(reason instanceof Error ? reason.message : "Unable to load payment operations.");
+      else setLoadError(reason instanceof Error ? reason.message : "Unable to load payment operations.");
     } finally {
       setLoading(false);
     }
@@ -72,7 +72,7 @@ export default function AdminPaymentsPage() {
 
   async function reconcile(payment: AdminPaymentOperation) {
     setReconciling(payment.id);
-    setError("");
+    setActionErrors({});
     setNotice("");
     try {
       const updated = await reconcileAdminPayment(payment.id);
