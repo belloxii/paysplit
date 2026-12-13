@@ -95,7 +95,7 @@ export default function SalaryPage() {
   }
 
   async function runNow(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setNotice("");
+    event.preventDefault(); setCycleError(""); setNotice("");
     const amountMinor = Math.round(Number(runAmount) * 100);
     if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > available) {
       setCycleError("Enter an amount greater than zero and no more than your Available balance."); return;
