@@ -2,7 +2,7 @@
 
 ## Current PaySplit integration
 
-PaySplit uses Dojah's hosted EasyOnboard Web SDK. The browser receives only the widget ID, App ID, and public key from the authenticated KYC-session endpoint. The backend creates/resumes the verification reference and retains the webhook secret.
+PaySplit uses Dojah's hosted EasyOnboard Web SDK. The browser receives only the identity-type-specific widget ID, App ID, and public key from the authenticated KYC-session endpoint. Configure separate Dojah dashboard widgets for NIN and BVN and set `DOJAH_NIN_WIDGET_ID` and `DOJAH_BVN_WIDGET_ID` on the backend. The legacy `DOJAH_WIDGET_ID` is retained only as a BVN fallback; it must never be reused for NIN unless Dojah confirms that the same widget truly supports both flows. The backend selects the widget from the captured identity type, creates/resumes the verification reference, and retains the webhook secret. If a required widget is not configured, session creation fails closed with a clear configuration error.
 
 The frontend no longer depends on `dojah-kyc-sdk-react@0.0.6`. It loads Dojah's hosted script once per page and opens one widget per verification reference. This avoids the package wrapper's repeated script injection on React mount/unmount. The adapter sets the documented `config.debug` option to `false`.
 
@@ -17,6 +17,9 @@ Do not create a homemade iframe around the verification URL or manipulate Dojah'
 - A browser callback such as `success` means only that the hosted flow reported completion to the browser.
 - The frontend must never set a user to verified from that callback.
 - Only the backend may transition a KYC session to `APPROVED`, after validating the provider webhook and evaluating the provider's authoritative result.
+- The identity type and number captured for an active session are immutable. A user must not change NIN to BVN (or replace the number) by resubmitting the session-start request.
+- A provider `id_type` that differs from the captured identity type is an identity mismatch and must remain blocked from approval. Reject and restart with the correctly configured widget; never edit the old session's evidence to force a match.
+- A failed AML screening result is independent of the identity-type match and remains a manual compliance decision. Do not convert a failed AML result into a pass or bypass the review reason requirement.
 - Keep `DOJAH_WEBHOOK_SECRET` on the backend only. Never expose it to Next.js.
 - Keep beneficiary creation, payout, and other restricted financial operations guarded by server-side KYC status.
 
