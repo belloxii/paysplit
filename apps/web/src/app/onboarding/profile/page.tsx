@@ -46,9 +46,12 @@ export default function ProfileBasicsPage() {
       const selectedCountry = countries.find(item => item.code === (value.countryCode || "NG")) ?? countries[0];
       setCountryCode(selectedCountry.code);
       const savedDigits = (value.phone ?? "").replace(/\D/g, "");
-      const national = savedDigits.startsWith(selectedCountry.dial.replace("+", ""))
-        ? savedDigits.slice(selectedCountry.dial.length - 1)
-        : savedDigits;
+      const dialDigits = selectedCountry.dial.replace("+", "");
+      const national = savedDigits.startsWith(dialDigits)
+        ? savedDigits.slice(dialDigits.length)
+        : savedDigits.startsWith("0") && savedDigits.length === selectedCountry.nationalLength + 1
+          ? savedDigits.slice(1)
+          : savedDigits;
       setPhone(national.slice(0, selectedCountry.nationalLength));
     }).catch(cause => {
       if (active) setError(cause instanceof ApiError ? cause.message : "Unable to load your profile.");
