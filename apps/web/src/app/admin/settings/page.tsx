@@ -21,7 +21,9 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [profileError, setProfileError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export default function AdminSettingsPage() {
       setLastName(parts.join(" "));
       setPhone(value.phone ?? "");
     }).catch(cause => {
-      if (active) setError(cause instanceof Error ? cause.message : "Unable to load administrator profile.");
+      if (active) setLoadError(cause instanceof Error ? cause.message : "Unable to load administrator profile.");
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [router]);
@@ -44,8 +46,8 @@ export default function AdminSettingsPage() {
     event.preventDefault();
     if (!profile) return;
     const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
-    if (!fullName) { setError("Enter your first and last name."); return; }
-    setSaving(true); setError(""); setNotice("");
+    if (!fullName) { setProfileError("Enter your first and last name."); return; }
+    setSaving(true); setProfileError(""); setNotice("");
     try {
       const updated = await updateProfile({
         fullName, phone: phone.trim() || null, countryCode: profile.countryCode,
@@ -54,21 +56,21 @@ export default function AdminSettingsPage() {
       setProfile(updated);
       setNotice("Administrator profile updated. The change was recorded in the audit log.");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to update administrator profile.");
+      setProfileError(cause instanceof Error ? cause.message : "Unable to update administrator profile.");
     } finally { setSaving(false); }
   }
 
   async function savePassword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setNotice("");
-    if (newPassword !== confirmPassword) { setError("The new password and confirmation do not match."); return; }
-    if (newPassword.length < 12) { setError("Use at least 12 characters for your new password."); return; }
+    event.preventDefault(); setPasswordError(""); setNotice("");
+    if (newPassword !== confirmPassword) { setPasswordError("The new password and confirmation do not match."); return; }
+    if (newPassword.length < 12) { setPasswordError("Use at least 12 characters for your new password."); return; }
     setChangingPassword(true);
     try {
       await changePassword({ currentPassword, newPassword });
       clearAccessToken();
       router.replace("/login?passwordChanged=1");
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : "Unable to change your password.");
+      setPasswordError(cause instanceof ApiError ? cause.message : "Unable to change your password.");
     } finally { setChangingPassword(false); }
   }
 
@@ -76,7 +78,7 @@ export default function AdminSettingsPage() {
     <>
     
       <PageHeading eyebrow="ADMINISTRATOR ACCOUNT" title="Settings" description="Manage your administrator profile and sign-in security."/>
-      {error && <p className="error" role="alert" style={{marginTop:14}}>{error}</p>}
+      {loadError && <p className="error" role="alert" style={{marginTop:14}}>{loadError}</p>}
       {notice && <p className="feedback success-feedback" role="status" style={{marginTop:14}}>{notice}</p>}
       {loading ? <section className="card empty" style={{marginTop:18}}>Loading administrator settings…</section> : <>
         <section className="card" style={{marginTop:18}}>
@@ -95,6 +97,7 @@ export default function AdminSettingsPage() {
               <label>Email address<input value={profile?.email ?? ""} disabled readOnly/></label>
               <label>Phone number<input autoComplete="tel" maxLength={30} value={phone} onChange={event=>setPhone(event.target.value)} placeholder="+234…"/></label>
             </div>
+            {profileError && <p className="error" role="alert">{profileError}</p>}
             <button className="primary" disabled={saving}><Save size={15}/>{saving ? "Saving…" : "Save profile"}</button>
           </form>
         </section>
@@ -107,6 +110,7 @@ export default function AdminSettingsPage() {
               <label>New password<input type="password" autoComplete="new-password" minLength={12} maxLength={72} required value={newPassword} onChange={event=>setNewPassword(event.target.value)}/></label>
               <label>Confirm new password<input type="password" autoComplete="new-password" minLength={12} maxLength={72} required value={confirmPassword} onChange={event=>setConfirmPassword(event.target.value)}/></label>
             </div>
+            {passwordError && <p className="error" role="alert">{passwordError}</p>}
             <button className="primary" disabled={changingPassword}><KeyRound size={15}/>{changingPassword ? "Updating…" : "Change password"}</button>
           </form>
         </section>
