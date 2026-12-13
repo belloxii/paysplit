@@ -23,7 +23,9 @@ export default function RecipientsPage() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [resolveError, setResolveError] = useState("");
+  const [saveError, setSaveError] = useState("");
   const [notice, setNotice] = useState("");
   const [kycStatus, setKycStatus] = useState("UNKNOWN");
 
@@ -42,7 +44,7 @@ export default function RecipientsPage() {
         if (cause instanceof ApiError && cause.status === 401) {
           clearAccessToken();
           router.replace("/login");
-        } else setError(cause instanceof Error ? cause.message : "Unable to load beneficiary data.");
+        } else setLoadError(cause instanceof Error ? cause.message : "Unable to load beneficiary data.");
       })
       .finally(() => { if (active) setLoading(false); });
     getCurrentKycSession().then(session => {
@@ -59,24 +61,25 @@ export default function RecipientsPage() {
 
   async function resolve(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    setResolveError("");
+    setSaveError("");
     setNotice("");
     setResolved(null);
     if (!/^\d{10}$/.test(accountNumber)) {
-      setError("Enter a valid 10-digit Nigerian account number.");
+      setResolveError("Enter a valid 10-digit Nigerian account number.");
       return;
     }
     setBusy(true);
     try {
       setResolved(await resolveBeneficiary(bankCode, accountNumber));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to verify this bank account.");
+      setResolveError(cause instanceof Error ? cause.message : "Unable to verify this bank account.");
     } finally { setBusy(false); }
   }
 
   async function save(createRule = false) {
     if (!resolved) return;
-    setError("");
+    setSaveError("");
     setNotice("");
     setBusy(true);
     try {
@@ -91,7 +94,7 @@ export default function RecipientsPage() {
         setNotice("Beneficiary saved. You can now view its details or create a split rule.");
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to save beneficiary.");
+      setSaveError(cause instanceof Error ? cause.message : "Unable to save beneficiary.");
     } finally { setBusy(false); }
   }
 
@@ -99,7 +102,8 @@ export default function RecipientsPage() {
     <WorkspaceShell>
       <PageHeading eyebrow="PAYEES & BENEFICIARIES" title="Recipients"
         description="Save verified bank destinations and manage the rules that use them." />
-      {(error || notice) && <p className={error ? "error" : "feedback success-feedback"} role="status">{error || notice}</p>}
+      {loadError && <p className="error" role="alert">{loadError}</p>}
+      {notice && <p className="feedback success-feedback" role="status">{notice}</p>}
       <div className="twocol" style={{ marginTop: 20 }}>
         <section className="card">
           <div className="sectiontitle"><h3>Add a bank beneficiary</h3><span className="badge pending">FLUTTERWAVE</span></div>
@@ -123,11 +127,13 @@ export default function RecipientsPage() {
             <button className="primary full" disabled={busy || loading || !bankCode || accountNumber.length !== 10}>
               {busy ? "Checking…" : "Resolve account name"}
             </button>
+          {resolveError && <p className="error" role="alert">{resolveError}</p>}
           </form>
           {resolved && <div className="infocard card" style={{ marginTop: 16 }}>
             <small>ACCOUNT NAME CONFIRMED</small>
             <h3>{resolved.accountName}</h3>
             <p>{resolved.bankName} · {resolved.accountNumber}</p>
+            {saveError && <p className="error" role="alert">{saveError}</p>}
             <div className="actions">
               <button className="secondary" disabled={busy} onClick={() => void save(false)}>Save beneficiary</button>
               <button className="primary" disabled={busy} onClick={() => void save(true)}>Save & create split rule <ArrowRight size={15}/></button>

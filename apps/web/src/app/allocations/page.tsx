@@ -34,7 +34,10 @@ export default function AllocationsPage() {
   const [destinationType, setDestinationType] = useState<"WALLET" | "BENEFICIARY">("WALLET");
   const [beneficiaryId, setBeneficiaryId] = useState("");
   const [walletId, setWalletId] = useState("");
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [ruleError, setRuleError] = useState("");
+  const [manualError, setManualError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const [successOpen, setSuccessOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -91,25 +94,25 @@ export default function AllocationsPage() {
       .catch(cause => {
         if (!active) return;
         if (cause instanceof ApiError && cause.status === 401) { clearAccessToken(); router.replace("/login"); }
-        else setError(cause instanceof Error ? cause.message : "Unable to load allocation rules.");
+        else setLoadError(cause instanceof Error ? cause.message : "Unable to load allocation rules.");
       }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [router]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setNotice("");
+    event.preventDefault(); setRuleError(""); setNotice("");
     const amount = Number(value);
     const priorityValue = Number(priority);
     if (!name.trim() || !Number.isFinite(amount) || amount <= 0 || (type === "PERCENTAGE" && amount > 100) || !Number.isSafeInteger(priorityValue) || priorityValue < 1 || priorityValue > 10) {
-      setError(type === "PERCENTAGE" ? "Enter a percentage greater than zero and no more than 100, and a priority from 1 to 10." : "Enter a name, valid amount and a priority from 1 to 10.");
+      setRuleError(type === "PERCENTAGE" ? "Enter a percentage greater than zero and no more than 100, and a priority from 1 to 10." : "Enter a name, valid amount and a priority from 1 to 10.");
       return;
     }
     if (destinationType === "BENEFICIARY" && !beneficiaryId) {
-      setError("Choose a saved bank beneficiary for this payout rule.");
+      setRuleError("Choose a saved bank beneficiary for this payout rule.");
       return;
     }
     if (destinationType === "WALLET" && !walletId) {
-      setError("Create or select a savings wallet for this allocation rule.");
+      setRuleError("Create or select a savings wallet for this allocation rule.");
       return;
     }
     const selectedBeneficiary = beneficiaries.find(item => item.id === beneficiaryId);
@@ -130,21 +133,21 @@ export default function AllocationsPage() {
         ? "Rule saved as a draft. Complete identity verification before activating it or executing a split."
         : editingId ? "Allocation rule updated." : "Rule saved. It will be evaluated against eligible verified funds.");
       setSuccessOpen(!editingId && kycApproved);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save this rule."); }
+    } catch (cause) { setRuleError(cause instanceof Error ? cause.message : "Unable to save this rule."); }
     finally { setBusy(false); }
   }
 
 
   async function runManual(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setNotice(""); setManualResult(null);
+    event.preventDefault(); setManualError(""); setNotice(""); setManualResult(null);
     if (!kycApproved) {
-      setError("Complete identity verification before executing a manual split.");
+      setManualError("Complete identity verification before executing a manual split.");
       return;
     }
     const amountMinor = Math.round(Number(manualAmount) * 100);
     const available = wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0;
     if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > available) {
-      setError("Enter an amount greater than zero and no more than your available wallet balance.");
+      setManualError("Enter an amount greater than zero and no more than your available wallet balance.");
       return;
     }
     setManualBusy(true);
@@ -154,7 +157,7 @@ export default function AllocationsPage() {
       setManualAmount("");
       await refresh();
       setNotice("Manual allocation completed; beneficiary payouts are queued for processing.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to run manual allocation."); }
+    } catch (cause) { setManualError(cause instanceof Error ? cause.message : "Unable to run manual allocation."); }
     finally { setManualBusy(false); }
   }
 
@@ -172,34 +175,34 @@ export default function AllocationsPage() {
     setDestinationType(rule.destinationType as "WALLET" | "BENEFICIARY");
     setWalletId(rule.destinationType === "WALLET" ? rule.destinationReference ?? "" : "");
     setBeneficiaryId(rule.destinationType === "BENEFICIARY" ? rule.destinationReference ?? "" : "");
-    setError(""); setNotice("");
+    setRuleError(""); setNotice("");
   }
 
   async function toggleRule(rule: AllocationRule) {
     if (!rule.enabled && !kycApproved) {
-      setError("Complete identity verification before activating split rules.");
+      setActionError("Complete identity verification before activating split rules.");
       return;
     }
-    setBusy(true); setError(""); setNotice("");
+    setBusy(true); setActionError(""); setNotice("");
     try {
       await updateRule(rule.id, { name: rule.name, type: rule.type, value: rule.value,
         priority: rule.priority, enabled: !rule.enabled, destinationType: rule.destinationType,
         destinationReference: rule.destinationReference });
       await refresh(); setNotice(`${rule.name} ${rule.enabled ? "paused" : "activated"}.`);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to update this rule."); }
+    } catch (cause) { setActionError(cause instanceof Error ? cause.message : "Unable to update this rule."); }
     finally { setBusy(false); }
   }
 
   async function remove(rule: AllocationRule) {
-    setBusy(true); setError(""); setNotice("");
+    setBusy(true); setActionError(""); setNotice("");
     try { await deleteRule(rule.id); await refresh(); setNotice(`${rule.name} removed.`); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to remove this rule."); }
+    catch (cause) { setActionError(cause instanceof Error ? cause.message : "Unable to remove this rule."); }
     finally { setBusy(false); }
   }
 
   return <WorkspaceShell>
     <PageHeading eyebrow="SALARY MANAGEMENT" title="Allocations" description="Choose how an income amount is divided between your savings goals and planned destinations."/>
-    {(error || notice) && <p className={error ? "error" : "feedback success-feedback"} role="status">{error || notice}</p>}
+    {loadError && <p className="error" role="alert">{loadError}</p>}{notice && <p className="feedback success-feedback" role="status">{notice}</p>}
     {!kycApproved && <div className="kyc-gate-note" style={{ marginTop: 16 }}><p><b>Draft configuration only.</b> You can create and edit split rules before KYC approval. Activating rules, automatic splitting and manual execution remain blocked until verification is approved. <Link href="/kyc">Complete verification</Link>.</p></div>}
     <div className="rule-overview-grid">
       <section className="card rule-overview"><small>SALARY BASELINE</small><b>{salarySchedule?.expectedAmountMinor ? money(salarySchedule.expectedAmountMinor) : "Not configured"}</b><span>{salarySchedule?.expectedAmountMinor ? `${salarySchedule.frequency.toLowerCase()} expected income · next payday ${salarySchedule.nextPayDate}` : <><Link href="/salary">Set an expected salary</Link> to preview your allocation.</>}</span></section>
@@ -209,6 +212,7 @@ export default function AllocationsPage() {
     </div>
     <div className="twocol" style={{ marginTop: 16 }}>
       <section className="card"><div className="sectiontitle"><div><h3>Salary rules</h3><p className="hint">Rules are evaluated by priority when an eligible deposit is received.</p></div><span>{rules.length} TOTAL</span></div>
+        {actionError && <p className="error" role="alert">{actionError}</p>}
         <div className="rule-filters">{(["ALL", "ACTIVE", "PAUSED"] as const).map(item => <button type="button" key={item} className={ruleFilter === item ? "rule-filter active" : "rule-filter"} onClick={() => setRuleFilter(item)}>{item === "ALL" ? "All" : item === "ACTIVE" ? "Active" : "Paused"} <span>{item === "ALL" ? rules.length : rules.filter(rule => rule.enabled === (item === "ACTIVE")).length}</span></button>)}</div>
         <label className="searchbox" style={{display:"flex",alignItems:"center",gap:8,margin:"12px 0"}}><span className="hint">Search rules</span><input aria-label="Search split rules" placeholder="Search rule or destination" value={ruleSearch} onChange={event => setRuleSearch(event.target.value)}/></label>
         {loading ? <p className="muted">Loading rules…</p> : visibleRules.length === 0 ? <div className="empty"><span>＋</span><div><b>No rules in this view</b><p>Create a rule or change the filter.</p></div></div> : visibleRules.map(rule => <article className="rule rule-figma" key={rule.id}><span className="rule-icon">{rule.type === "FIXED" ? "₦" : "%"}</span><span className="rule-name"><b>{rule.name}</b><small>{rule.type === "FIXED" ? "Fixed amount" : "Percentage of income"} · {rule.destinationType === "BENEFICIARY" ? "Beneficiary account" : (savingsWallets.find(wallet => wallet.id === rule.destinationReference)?.name ?? "Savings wallet")}</small><small>Priority {rule.priority} · {rule.enabled ? (kycApproved ? "Active" : "Execution paused pending KYC") : "Paused"}</small><small>Created {new Intl.DateTimeFormat("en-NG", { dateStyle: "medium" }).format(new Date(rule.createdAt))}</small><small>Allocated this month {money(rule.allocatedThisMonthMinor ?? 0)}</small></span><span className="rule-value"><b>{valueLabel(rule)}</b><small>{rule.destinationType === "BENEFICIARY" ? "External payout" : "Internal wallet"}</small></span><div className="rule-actions"><button type="button" className="secondary small" disabled={busy} onClick={() => edit(rule)}>Edit</button><button type="button" className="secondary small" disabled={busy || (!rule.enabled && !kycApproved)} onClick={() => void toggleRule(rule)}>{rule.enabled ? "Pause" : !kycApproved ? "KYC required" : "Activate"}</button><button className="remove-rule" disabled={busy} onClick={() => void remove(rule)} aria-label={`Delete ${rule.name}`}>×</button></div></article>)}
@@ -222,6 +226,7 @@ export default function AllocationsPage() {
           {destinationType === "BENEFICIARY" && <div><label htmlFor="rule-beneficiary">Saved beneficiary</label><select id="rule-beneficiary" required value={beneficiaryId} onChange={e => { setBeneficiaryId(e.target.value); const selected = beneficiaries.find(item => item.id === e.target.value); if (selected && !name.trim()) setName(selected.accountName); }}><option value="">Choose a beneficiary</option>{beneficiaries.map(item => <option key={item.id} value={item.id}>{item.accountName} · {item.bankName} · {item.maskedAccountNumber}</option>)}</select>{beneficiaries.length === 0 && <small className="helper-text">Add a bank beneficiary before creating a payout rule.</small>}</div>}
           <div><label htmlFor="rule-type">Rule type</label><select id="rule-type" value={type} onChange={e => setType(e.target.value as AllocationRuleType)}><option value="FIXED">Fixed amount (NGN)</option><option value="PERCENTAGE">Percentage of income</option></select></div>
           <div><label htmlFor="rule-value">{type === "FIXED" ? "Amount in naira" : "Percentage"}</label><input id="rule-value" type="number" min={destinationType === "BENEFICIARY" && type === "FIXED" ? "1" : "0.01"} step={destinationType === "BENEFICIARY" && type === "FIXED" ? "1" : "0.01"} required value={value} onChange={e => setValue(e.target.value)} /></div>
+          {ruleError && <p className="error" role="alert">{ruleError}</p>}
           <div className="actions"><button className="primary" disabled={busy}>{busy ? "Saving…" : editingId ? "Update rule" : "Save rule"}</button>{editingId && <button type="button" className="secondary" disabled={busy} onClick={() => { setEditingId(null); setName(""); setValue(""); setPriority("10"); setBeneficiaryId(""); setWalletId(""); }}>Cancel edit</button>}</div>
         </form>
         <p className="helper-text">Savings rules move funds into internal wallets. Beneficiary rules queue a bank payout through the KYC-gated payout dispatcher. Fixed bank payouts must be whole naira; percentage payouts round down to whole naira. Manual splits post savings allocations and queue beneficiary payouts for the backend dispatcher.</p>
@@ -233,6 +238,7 @@ export default function AllocationsPage() {
       <div className="amountpreview">Available balance<strong>{money(wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0)}</strong></div>
       <form onSubmit={runManual} className="actions">
         <input aria-label="Manual allocation amount in naira" type="number" min="0.01" step="0.01" value={manualAmount} onChange={e => setManualAmount(e.target.value)} placeholder="Amount to split (NGN)" />
+        {manualError && <p className="error" role="alert">{manualError}</p>}
         <button className="primary" disabled={!kycApproved || manualBusy || !rules.some(rule => rule.enabled) || (wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0) <= 0}>{manualBusy ? "Allocating…" : "Run manual allocation"}</button>
       </form>
       {manualResult && <p className="feedback success-feedback">Allocated {money(manualResult.totalAllocatedMinor)}. Remaining in Available: {money(manualResult.remainingMinor)}.</p>}

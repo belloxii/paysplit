@@ -48,7 +48,7 @@ export default function AdminSalaryPayInsPage() {
         <div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div>
         <p className="hint">Only authorized administrators can inspect salary test runs.</p>
       </section> : <>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && <section className="card" style={{marginTop:18}}><p className="error" role="alert">{error}</p><button className="secondary" onClick={() => void load(page)} disabled={loading}><RefreshCw size={15}/> Retry loading runs</button></section>}
         <section className="card" style={{marginTop:18}}>
           <div className="sectiontitle"><div><h3>Administrator salary pay-ins</h3><p className="hint">These records are separated from ordinary customer salary receipts and excluded from live salary totals.</p></div><span className="badge pending">{data?.totalElements ?? 0} runs</span></div>
           {loading ? <p className="hint">Loading salary test runs…</p> : data?.content.length ? <div className="tablewrap">

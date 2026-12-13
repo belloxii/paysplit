@@ -28,16 +28,18 @@ export default function AdminSalaryTransactionsPage() {
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [filterError, setFilterError] = useState("");
+  const [detailError, setDetailError] = useState("");
   const [forbidden, setForbidden] = useState(false);
 
   const load = useCallback(async (nextPage = page, filters = applied) => {
-    setLoading(true); setError(""); setForbidden(false);
+    setLoading(true); setLoadError(""); setForbidden(false);
     try {
       setData(await getAdminSalaryDeposits(nextPage, 20, filters.query, filters.status, filters.from, filters.to));
     } catch (cause) {
       if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) setForbidden(true);
-      else setError(cause instanceof Error ? cause.message : "Unable to load salary transactions.");
+      else setLoadError(cause instanceof Error ? cause.message : "Unable to load salary transactions.");
     } finally { setLoading(false); }
   }, [page, applied]);
 
@@ -46,7 +48,7 @@ export default function AdminSalaryTransactionsPage() {
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (Boolean(from) !== Boolean(to) || (from && to && from > to)) {
-      setError("Choose a valid start and end date.");
+      setFilterError("Choose a valid start and end date.");
       return;
     }
     const filters = { query: query.trim(), status, from, to };
@@ -55,9 +57,9 @@ export default function AdminSalaryTransactionsPage() {
   }
 
   async function inspect(id: string) {
-    setDetailLoading(true); setError("");
+    setDetailLoading(true); setDetailError("");
     try { setDetail(await getAdminSalaryDeposit(id)); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to load salary transaction details."); }
+    catch (cause) { setDetailError(cause instanceof Error ? cause.message : "Unable to load salary transaction details."); }
     finally { setDetailLoading(false); }
   }
 
@@ -67,7 +69,7 @@ export default function AdminSalaryTransactionsPage() {
       description="Search confirmed customer salary receipts and inspect their recorded split outcomes."
       action={<div className="actions"><Link className="secondary" href="/admin"><ArrowLeft size={15}/> Admin overview</Link><button className="secondary" onClick={() => void load(page)} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>} />
     {forbidden ? <section className="card" role="alert"><div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div><p className="hint">This ledger is restricted to authorized administrators. The backend enforces the ADMIN role.</p></section> : <>
-      {error && <p className="error" role="alert">{error}</p>}
+      {loadError && <p className="error" role="alert">{loadError}</p>}
       <section className="card" style={{marginTop:18}}>
         <form onSubmit={search} className="actions" style={{alignItems:"end",flexWrap:"wrap"}}>
           <label style={{display:"grid",gap:6,flex:"1 1 240px"}}><span>Search user or payment reference</span><span className="actions"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, email or provider reference"/></span></label>
@@ -76,6 +78,7 @@ export default function AdminSalaryTransactionsPage() {
           <label style={{display:"grid",gap:6}}>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
           <button className="primary" type="submit">Apply filters</button>
         </form>
+        {filterError && <p className="error" role="alert">{filterError}</p>}
         <div className="sectiontitle" style={{marginTop:20}}><div><h3>Customer salary receipts</h3><p className="hint">Admin test pay-ins are intentionally separated from real customer salary receipts.</p></div><span className="badge pending">{data?.totalElements ?? 0} records</span></div>
         {loading ? <p className="hint">Loading salary transactions…</p> : data?.content.length ? <div className="tablewrap"><table>
           <thead><tr><th>Employee</th><th>Provider reference</th><th>Amount</th><th>Status</th><th>Received</th><th> </th></tr></thead>
@@ -93,6 +96,7 @@ export default function AdminSalaryTransactionsPage() {
         </div>}
       </section>
       {detailLoading && <section className="card" style={{marginTop:18}}>Loading transaction details…</section>}
+      {detailError && <section className="card" style={{marginTop:18}}><p className="error" role="alert">{detailError}</p></section>}
       {detail && <section className="card" style={{marginTop:18}}>
         <div className="sectiontitle"><div><h3>Salary transaction details</h3><p className="hint">{detail.payment.userName} · {detail.payment.userEmail} · {detail.payment.payId ?? detail.payment.depositId}</p></div><button className="secondary" onClick={()=>setDetail(null)}>Close</button></div>
         <div className="stats" style={{marginTop:14}}>

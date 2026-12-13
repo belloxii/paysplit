@@ -21,7 +21,9 @@ export default function WalletsPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [formError, setFormError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const [successOpen, setSuccessOpen] = useState(false);
 
@@ -34,7 +36,7 @@ export default function WalletsPage() {
       .catch(cause => {
         if (!active) return;
         if (cause instanceof ApiError && cause.status === 401) { clearAccessToken(); router.replace("/login"); }
-        else setError(cause instanceof Error ? cause.message : "Unable to load savings wallets.");
+        else setLoadError(cause instanceof Error ? cause.message : "Unable to load savings wallets.");
       }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [router]);
@@ -44,15 +46,15 @@ export default function WalletsPage() {
   function beginEdit(wallet: SavingsWallet) {
     setEditing(wallet.id); setName(wallet.name); setCategory(wallet.category);
     setTarget(wallet.targetMinor == null ? "" : String(wallet.targetMinor / 100));
-    setDescription(wallet.description ?? ""); setError(""); setNotice("");
+    setDescription(wallet.description ?? ""); setFormError(""); setNotice("");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setNotice("");
+    event.preventDefault(); setFormError(""); setNotice("");
     const targetMinor = target.trim() ? Math.round(Number(target) * 100) : null;
-    if (!name.trim()) { setError("Enter a wallet name."); return; }
+    if (!name.trim()) { setFormError("Enter a wallet name."); return; }
     if (targetMinor !== null && (!Number.isSafeInteger(targetMinor) || targetMinor <= 0)) {
-      setError("Enter a valid target greater than zero."); return;
+      setFormError("Enter a valid target greater than zero."); return;
     }
     setBusy(true);
     try {
@@ -61,21 +63,21 @@ export default function WalletsPage() {
       if (wasEditing) await updateSavingsWallet(editing!, input); else await createSavingsWallet(input);
       await refresh(); resetForm(); setNotice(wasEditing ? "Savings wallet updated." : "Savings wallet created.");
       if (!wasEditing) setSuccessOpen(true);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save this wallet."); }
+    } catch (cause) { setFormError(cause instanceof Error ? cause.message : "Unable to save this wallet."); }
     finally { setBusy(false); }
   }
 
   async function archive(wallet: SavingsWallet) {
     if (!window.confirm(`Archive “${wallet.name}”? Its balance and history will be retained.`)) return;
-    setBusy(true); setError(""); setNotice("");
+    setBusy(true); setActionError(""); setNotice("");
     try { await archiveSavingsWallet(wallet.id); await refresh(); if (editing === wallet.id) resetForm(); setNotice("Wallet archived. Its financial history remains intact."); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to archive this wallet."); }
+    catch (cause) { setActionError(cause instanceof Error ? cause.message : "Unable to archive this wallet."); }
     finally { setBusy(false); }
   }
 
   return <WorkspaceShell>
     <PageHeading eyebrow="SAVINGS DESTINATIONS" title="Savings wallets" description="Create named savings destinations, set optional targets and connect each wallet to one allocation rule." />
-    {(error || notice) && <p className={error ? "error" : "feedback success-feedback"} role="status">{error || notice}</p>}
+    {loadError && <p className="error" role="alert">{loadError}</p>}{notice && <p className="feedback success-feedback" role="status">{notice}</p>}
     <div className="twocol" style={{ marginTop: 24 }}>
       <section className="card">
         <div className="panel-heading"><b>{editing ? "Edit savings wallet" : "Create a savings wallet"}</b><span>NGN · KOBO</span></div>
@@ -84,11 +86,13 @@ export default function WalletsPage() {
           <div><label htmlFor="wallet-category">Category</label><select id="wallet-category" value={category} onChange={e => setCategory(e.target.value as SavingsWallet["category"])}>{categories.map(item => <option key={item} value={item}>{item.charAt(0) + item.slice(1).toLowerCase()}</option>)}</select></div>
           <div><label htmlFor="wallet-target">Optional target (NGN)</label><input id="wallet-target" type="number" min="0.01" step="0.01" value={target} onChange={e => setTarget(e.target.value)} placeholder="e.g. 500000" /></div>
           <div><label htmlFor="wallet-description">Description (optional)</label><textarea id="wallet-description" maxLength={240} value={description} onChange={e => setDescription(e.target.value)} placeholder="What are you saving for?" rows={3} /></div>
+          {formError && <p className="error" role="alert">{formError}</p>}
           <div className="actions"><button className="primary" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Create wallet"}</button>{editing && <button type="button" className="secondary" disabled={busy} onClick={resetForm}>Cancel</button>}</div>
         </form>
         <p className="helper-text">Targets are for progress tracking only. They do not lock funds or guarantee a withdrawal or transfer.</p>
       </section>
       <section className="card">
+        {actionError && <p className="error" role="alert">{actionError}</p>}
         <div className="panel-heading"><b>Your savings wallets</b><span>{items.length} WALLETS</span></div>
         {loading ? <p className="muted">Loading wallets…</p> : items.length === 0 ? <div className="empty"><span>＋</span><div><b>No savings wallets yet</b><p>Create a wallet for an individual goal, then link it to an allocation rule.</p></div></div> : items.map(wallet => {
           const percent = wallet.targetMinor ? Math.min(100, wallet.balanceMinor / wallet.targetMinor * 100) : null;

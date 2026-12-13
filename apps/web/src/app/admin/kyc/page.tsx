@@ -18,19 +18,20 @@ export default function AdminKycQueuePage() {
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [decisionError, setDecisionError] = useState("");
   const [notice, setNotice] = useState("");
   const [forbidden, setForbidden] = useState(false);
 
   const load = useCallback(async (nextPage = page) => {
     setLoading(true);
-    setError("");
+    setLoadError(""); setDecisionError("");
     setForbidden(false);
     try {
       setData(await getAdminKycReviews(nextPage, 20));
     } catch (cause) {
       if (cause instanceof ApiError && (cause.status === 403 || cause.status === 401)) setForbidden(true);
-      else setError(cause instanceof Error ? cause.message : "Unable to load the KYC review queue.");
+      else setLoadError(cause instanceof Error ? cause.message : "Unable to load the KYC review queue.");
     } finally {
       setLoading(false);
     }
@@ -41,11 +42,11 @@ export default function AdminKycQueuePage() {
   async function decide(decision: "APPROVE" | "REJECT") {
     if (!selected) return;
     if (!reason.trim()) {
-      setError("A review reason is required before making a decision.");
+      setDecisionError("Enter a decision reason before approving or rejecting this verification.");
       return;
     }
     setBusy(true);
-    setError("");
+    setLoadError(""); setDecisionError("");
     setNotice("");
     try {
       const result = await decideAdminKycReview(selected.sessionId, decision, reason.trim());
@@ -54,7 +55,7 @@ export default function AdminKycQueuePage() {
       setReason("");
       await load(page);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to record the KYC decision.");
+      setDecisionError(cause instanceof Error ? cause.message : "Unable to record the KYC decision.");
     } finally {
       setBusy(false);
     }
@@ -70,7 +71,7 @@ export default function AdminKycQueuePage() {
         <div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div>
         <p className="hint">Only an account with the ADMIN role can access manual KYC reviews. Access is enforced by the backend.</p>
       </section> : <>
-        {error && <p className="error" role="alert">{error}</p>}
+        {loadError && <p className="error" role="alert">{loadError}</p>}
         {notice && <p className="feedback success-feedback" role="status">{notice}</p>}
         <section className="card" style={{marginTop:18}}>
           <div className="sectiontitle">
@@ -82,7 +83,7 @@ export default function AdminKycQueuePage() {
               <tbody>{data.content.map(item => <tr key={item.sessionId}>
                 <td><b>{item.fullName}</b><small className="subline">{item.email}</small></td>
                 <td>{item.referenceId}</td><td>{item.idType ?? "—"}</td><td>{checkLabel(item.amlStatus)}</td><td>{checkLabel(item.identityChecksPassed)}</td><td>{checkLabel(item.identityMatchesDojah)}</td><td>{checkLabel(item.livenessPassed)}</td><td>{date(item.completedAt ?? item.createdAt)}</td>
-                <td><button className="secondary" onClick={() => {setSelected(item);setReason("");setError("");}}>Review</button></td>
+                <td><button className="secondary" onClick={() => {setSelected(item);setReason("");setLoadError(""); setDecisionError("");}}>Review</button></td>
               </tr>)}</tbody>
             </table>
           </div> : <div className="empty">No KYC sessions are awaiting manual review.</div>}
@@ -110,7 +111,8 @@ export default function AdminKycQueuePage() {
             <p className="hint">Only check outcomes are retained. Raw identity numbers, selfie images and provider document URLs are not stored in this review record.</p>
           </div>
           <label htmlFor="review-reason" style={{display:"block",marginTop:18}}>Decision reason (required)</label>
-          <textarea id="review-reason" rows={4} maxLength={1000} value={reason} onChange={event=>setReason(event.target.value)} placeholder="Record the concise reason for this decision. Do not include BVN, NIN or other sensitive identity data." style={{width:"100%",marginTop:8}}/>
+          <textarea id="review-reason" rows={4} required maxLength={1000} aria-invalid={Boolean(decisionError)} aria-describedby={decisionError ? "review-reason-error" : undefined} value={reason} onBlur={()=>{if(!reason.trim())setDecisionError("Enter a decision reason before approving or rejecting this verification.");}} onChange={event=>{setReason(event.target.value);setDecisionError("");}} placeholder="Record the concise reason for this decision. Do not include BVN, NIN or other sensitive identity data." style={{width:"100%",marginTop:8}}/>
+          {decisionError && <p id="review-reason-error" className="error" role="alert">{decisionError}</p>}
           <div className="actions" style={{marginTop:14}}>
             <button className="primary" disabled={busy||!reason.trim()} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
             <button className="secondary" disabled={busy||!reason.trim()} onClick={()=>void decide("REJECT")}><XCircle size={16}/>Reject verification</button>

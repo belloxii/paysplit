@@ -33,7 +33,9 @@ export default function SalaryPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [scheduleError, setScheduleError] = useState("");
+  const [cycleError, setCycleError] = useState("");
   const [notice, setNotice] = useState("");
 
   const available = wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0;
@@ -72,33 +74,33 @@ export default function SalaryPage() {
       .catch(cause => {
         if (!mounted) return;
         if (cause instanceof ApiError && cause.status === 401) { clearAccessToken(); router.replace("/login"); }
-        else setError(cause instanceof Error ? cause.message : "Unable to load salary planning data.");
+        else setLoadError(cause instanceof Error ? cause.message : "Unable to load salary planning data.");
       }).finally(() => { if (mounted) setLoading(false); });
     return () => { mounted = false; };
   }, [router]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setNotice("");
+    event.preventDefault(); setScheduleError(""); setCycleError(""); setNotice("");
     const expectedAmountMinor = expectedAmount.trim() ? Math.round(Number(expectedAmount) * 100) : null;
     if (expectedAmountMinor !== null && (!Number.isSafeInteger(expectedAmountMinor) || expectedAmountMinor <= 0)) {
-      setError("Enter a valid expected salary amount."); return;
+      setScheduleError("Enter a valid expected salary amount."); return;
     }
     setSaving(true);
     try {
       const result = await saveSalarySchedule({ frequency, nextPayDate, expectedAmountMinor, active, notes: notes.trim() || null });
       setSchedule(result); setNotice("Salary schedule saved.");
       await refresh();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save your salary schedule."); }
+    } catch (cause) { setScheduleError(cause instanceof Error ? cause.message : "Unable to save your salary schedule."); }
     finally { setSaving(false); }
   }
 
   async function runNow(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setNotice("");
+    event.preventDefault(); setCycleError(""); setNotice("");
     const amountMinor = Math.round(Number(runAmount) * 100);
     if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > available) {
-      setError("Enter an amount greater than zero and no more than your Available balance."); return;
+      setCycleError("Enter an amount greater than zero and no more than your Available balance."); return;
     }
-    if (!hasEnabledRules) { setError("Add at least one enabled allocation rule before running a manual cycle."); return; }
+    if (!hasEnabledRules) { setCycleError("Add at least one enabled allocation rule before running a manual cycle."); return; }
     setRunning(true);
     try {
       const idempotencyKey = runKey ?? crypto.randomUUID();
@@ -106,13 +108,14 @@ export default function SalaryPage() {
       const result = await runSalaryCycleNow(amountMinor, idempotencyKey);
       setCycles(current => [result, ...current]); setRunAmount(""); setRunKey(null);
       await refresh(); setNotice("Manual salary cycle completed and recorded.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to run this salary cycle."); }
+    } catch (cause) { setCycleError(cause instanceof Error ? cause.message : "Unable to run this salary cycle."); }
     finally { setRunning(false); }
   }
 
   return <WorkspaceShell>
     <PageHeading eyebrow="PAYDAY PLANNING" title="Salary schedule" description="Plan your next payday, track verified salary cycles and record deliberate manual allocation runs." />
-    {(error || notice) && <p className={error ? "error" : "feedback success-feedback"} role="status">{error || notice}</p>}
+    {loadError && <p className="error" role="alert">{loadError}</p>}
+    {notice && <p className="feedback success-feedback" role="status">{notice}</p>}
     <div className="twocol" style={{ marginTop: 24 }}>
       <section className="card">
         <div className="panel-heading"><b>Pay schedule</b><span>{schedule?.active ? "ACTIVE" : "PLANNING"}</span></div>
@@ -122,6 +125,7 @@ export default function SalaryPage() {
           <div><label htmlFor="salary-expected">Expected salary (NGN, optional)</label><input id="salary-expected" type="number" min="0.01" step="0.01" value={expectedAmount} onChange={e => setExpectedAmount(e.target.value)} placeholder="e.g. 350000" /></div>
           <div><label htmlFor="salary-notes">Notes (optional)</label><textarea id="salary-notes" maxLength={240} rows={3} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Employer or payroll notes" /></div>
           <label className="checkbox-row"><input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} /> Enable salary cycle tracking</label>
+          {scheduleError && <p className="error" role="alert">{scheduleError}</p>}
           <button className="primary" disabled={saving}>{saving ? "Saving…" : "Save schedule"}</button>
         </form>}
         <p className="helper-text">The schedule is a planning aid. Pay dates do not create deposits, move money or initiate transfers automatically.</p>
@@ -131,6 +135,7 @@ export default function SalaryPage() {
         <div className="amountpreview">Verified Available balance<strong>{money(available)}</strong></div>
         <form onSubmit={runNow} className="rule-form" style={{ gridTemplateColumns: "1fr" }}>
           <div><label htmlFor="salary-run-amount">Amount to allocate (NGN)</label><input id="salary-run-amount" type="number" min="0.01" step="0.01" value={runAmount} onChange={e => { setRunAmount(e.target.value); setRunKey(null); }} placeholder="Amount to split" /></div>
+          {cycleError && <p className="error" role="alert">{cycleError}</p>}
           <button className="primary" disabled={running || loading || !schedule?.active || !hasEnabledRules || available <= 0}>{running ? "Running…" : "Run salary cycle now"}</button>
         </form>
         {!schedule?.active && <p className="helper-text">Save and activate a salary schedule before running a cycle.</p>}
