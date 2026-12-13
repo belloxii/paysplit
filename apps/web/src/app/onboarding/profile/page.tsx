@@ -3,11 +3,12 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Fingerprint, IdCard, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ApiError, getProfile, updateProfile, UserProfile } from "../../../lib/api";
 import { getAccessToken } from "../../../lib/auth";
 import { WorkspaceShell } from "../../../components/ui/workspace-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
+import { VerificationStepsCard } from "../../../components/kyc/verification-steps-card";
 
 const countries = [
   { code: "NG", name: "Nigeria", dial: "+234", nationalLength: 10 },
@@ -85,27 +86,7 @@ export default function ProfileBasicsPage() {
     <WorkspaceShell>
       <PageHeading eyebrow="ACCOUNT SETUP · STEP 1 OF 2" title="Profile basics" description="Confirm your country and phone number. Identity verification is the next step."/>
       <div className="kyc-screen-grid onboarding-wizard--compact" style={{ marginTop: 20 }}>
-        <section className="card kyc-steps-card">
-          <div className="sectiontitle">
-            <div>
-              <h3>Verification steps</h3>
-              <p className="hint">Dojah handles identity and liveness in one secure provider flow.</p>
-            </div>
-          </div>
-          <article className="kyc-step active">
-            <span><UserRound size={19}/></span>
-            <div><small>STEP 1</small><b>Profile Basics</b><p>Your basic account profile is ready.</p></div>
-          </article>
-          <article className="kyc-step">
-            <span><IdCard size={19}/></span>
-            <div><small>STEP 2</small><b>Identity Verification</b><p>Verify your identity using the provider’s secure BVN/NIN flow.</p></div>
-          </article>
-          <article className="kyc-step">
-            <span><Fingerprint size={19}/></span>
-            <div><small>STEP 3</small><b>Biometrics Liveness</b><p>Complete the selfie and liveness prompts in the same secure Dojah session.</p></div>
-          </article>
-          <div className="kyc-privacy-note"><ShieldCheck size={17}/><p><b>Your information is handled securely.</b> Your selected identity number is encrypted before storage and is never displayed again. Dojah separately performs identity and liveness checks.</p></div>
-        </section>
+        <VerificationStepsCard activeStep={1} />
         <section className="card onboarding-wizard-panel onboarding-wizard-panel--compact">
           <div className="onboarding-wizard-actions"><Link href="/dashboard"><ArrowLeft size={15}/> Dashboard</Link><Link href="/kyc">Skip to step 2 <ArrowRight size={15}/></Link></div>
           <h2>Contact details</h2>
