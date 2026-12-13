@@ -180,7 +180,7 @@ export default function KycPage() {
             <p className="error" role="alert">{error}</p>
             <button className="secondary" disabled={busy} onClick={() => void loadExistingSession()}>Retry status check</button>
           </> : !session ? <>
-            <div className="empty"><ShieldCheck size={24}/><div><b>Enter your identity number to begin</b><p>Choose NIN or BVN and enter the same number you will submit in Dojah. PaySplit encrypts it for account setup and checks whether Dojah returns a matching value.</p></div></div>
+            <div className="empty"><ShieldCheck size={24}/><div><b>Enter your identity number to begin</b><p>Choose NIN or BVN and enter that same identity number in Dojah. When Dojah asks which identity document to verify, select the same type you selected here. PaySplit encrypts the number and checks whether Dojah returns matching identity evidence.</p></div></div>
             <label className="profile-form-label">Identity document
               <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
                 <option value="NIN">NIN (National Identification Number)</option>
