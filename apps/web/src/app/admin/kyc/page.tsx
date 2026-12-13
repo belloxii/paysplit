@@ -78,10 +78,10 @@ export default function AdminKycQueuePage() {
             <div className="actions"><span className="badge pending">{data?.totalElements ?? 0} pending</span><button className="secondary" disabled={loading} onClick={() => void load(page)}><RefreshCw size={15}/> Refresh</button></div>
           </div>
           {loading ? <p className="hint">Loading review queue…</p> : data?.content.length ? <div className="tablewrap">
-            <table><thead><tr><th>User</th><th>Reference</th><th>ID type</th><th>AML</th><th>Identity</th><th>Liveness</th><th>Submitted</th><th>Action</th></tr></thead>
+            <table><thead><tr><th>User</th><th>Reference</th><th>ID type</th><th>AML</th><th>Identity checks</th><th>ID number match</th><th>Liveness</th><th>Submitted</th><th>Action</th></tr></thead>
               <tbody>{data.content.map(item => <tr key={item.sessionId}>
                 <td><b>{item.fullName}</b><small className="subline">{item.email}</small></td>
-                <td>{item.referenceId}</td><td>{item.idType ?? "—"}</td><td>{checkLabel(item.amlStatus)}</td><td>{checkLabel(item.identityChecksPassed)}</td><td>{checkLabel(item.livenessPassed)}</td><td>{date(item.completedAt ?? item.createdAt)}</td>
+                <td>{item.referenceId}</td><td>{item.idType ?? "—"}</td><td>{checkLabel(item.amlStatus)}</td><td>{checkLabel(item.identityChecksPassed)}</td><td>{checkLabel(item.identityMatchesDojah)}</td><td>{checkLabel(item.livenessPassed)}</td><td>{date(item.completedAt ?? item.createdAt)}</td>
                 <td><button className="secondary" onClick={() => {setSelected(item);setReason("");setError("");}}>Review</button></td>
               </tr>)}</tbody>
             </table>
@@ -105,6 +105,7 @@ export default function AdminKycQueuePage() {
             <p><b>Overall provider check:</b> {checkLabel(selected.providerOverallStatus)}</p>
             <p><b>AML screening:</b> {checkLabel(selected.amlStatus)}</p>
             <p><b>Identity checks:</b> {checkLabel(selected.identityChecksPassed)}</p>
+            <p><b>Captured NIN/BVN match:</b> {checkLabel(selected.identityMatchesDojah)}</p>
             <p><b>Liveness check:</b> {checkLabel(selected.livenessPassed)}</p>
             <p className="hint">Only check outcomes are retained. Raw identity numbers, selfie images and provider document URLs are not stored in this review record.</p>
           </div>

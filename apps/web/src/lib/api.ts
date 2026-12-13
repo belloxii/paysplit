@@ -752,6 +752,7 @@ export interface AdminKycReviewItem {
   amlStatus: boolean | null;
   identityChecksPassed: boolean | null;
   livenessPassed: boolean | null;
+  identityMatchesDojah: boolean | null;
 }
 export interface AdminKycReviewPage {
   content: AdminKycReviewItem[];
