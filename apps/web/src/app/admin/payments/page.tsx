@@ -30,13 +30,15 @@ export default function AdminPaymentsPage() {
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [reconciling, setReconciling] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [filterError, setFilterError] = useState("");
+  const [actionErrors, setActionErrors] = useState<Record<string, string>>({});
   const [forbidden, setForbidden] = useState(false);
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async (nextStatus = status, nextPage = page, nextQuery = appliedQuery, nextFrom = appliedFrom, nextTo = appliedTo) => {
     setLoading(true);
-    setError("");
+    setLoadError(""); setFilterError("");
     setForbidden(false);
     try {
       const [payments, reconciliation] = await Promise.all([
@@ -58,7 +60,7 @@ export default function AdminPaymentsPage() {
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (Boolean(from) !== Boolean(to)) {
-      setError("Select both a start date and an end date.");
+      setFilterError("Select both a start date and an end date.");
       return;
     }
     setAppliedQuery(query.trim());
@@ -77,7 +79,7 @@ export default function AdminPaymentsPage() {
       setNotice(`Provider verification completed: ${label(updated.reconciliationStatus)}.`);
       await load();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Provider reconciliation failed.");
+      setActionErrors(current => ({ ...current, [payment.id]: reason instanceof Error ? reason.message : "Provider reconciliation failed." }));
     } finally {
       setReconciling(null);
     }
@@ -92,7 +94,7 @@ export default function AdminPaymentsPage() {
       <div className="sectiontitle"><h3><ShieldCheck size={18}/> Administrator access required</h3></div>
       <p className="hint">This operational workspace is restricted to accounts with the ADMIN role. Access is enforced by the API, not by hiding the page in the browser.</p>
     </section> : <>
-      {error && <p className="error" role="alert">{error}</p>}
+      {loadError && <p className="error" role="alert">{loadError}</p>}
       {notice && <p className="hint" role="status">{notice}</p>}
       <div className="stats">
         <article className="card"><div className="sectiontitle"><span>Customer payment intents</span></div><h2>{summary?.totalPaymentIntents ?? "—"}</h2><p className="hint">All hosted checkout attempts</p></article>
@@ -115,6 +117,7 @@ export default function AdminPaymentsPage() {
           <label style={{display:"grid",gap:6}}>To<input type="date" value={to} onChange={event=>setTo(event.target.value)}/></label>
           <button className="primary" type="submit">Apply filters</button>
         </form>
+        {filterError && <p className="error" role="alert">{filterError}</p>}
         {loading ? <p className="hint">Loading payment records…</p> : data?.content.length ? <div className="tablewrap"><table>
           <thead><tr><th>Payment</th><th>Type</th><th>Amount</th><th>Provider status</th><th>Local reconciliation</th><th>Deposit record</th><th>Action</th></tr></thead>
           <tbody>{data.content.map(payment => <tr key={payment.id}>
@@ -126,7 +129,7 @@ export default function AdminPaymentsPage() {
             <td>{payment.linkedDepositId ? <><b>{money(payment.linkedDepositAmountMinor ?? 0, payment.currency)}</b><small className="subline">{label(payment.linkedDepositStatus ?? "Unknown")} · {payment.linkedDepositId.slice(0, 8)}</small></> : <span className="hint">No linked deposit</span>}</td>
             <td><button className="secondary" disabled={!payment.providerTransactionId || reconciling === payment.id} onClick={() => void reconcile(payment)}>
               {reconciling === payment.id ? "Checking…" : "Reconcile"}
-            </button></td>
+            </button>{actionErrors[payment.id] && <small className="error" role="alert">{actionErrors[payment.id]}</small>}</td>
           </tr>)}</tbody>
         </table></div> : <div className="empty">No payment intents found for this filter.</div>}
         {data && data.totalPages > 1 && <div className="actions" style={{justifyContent:"space-between",marginTop:16}}>
