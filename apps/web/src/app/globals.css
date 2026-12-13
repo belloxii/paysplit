@@ -1728,3 +1728,115 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
     padding-right: 12px;
   }
 }
+
+
+/* Phase 5: shared keyboard, motion and responsive-content safeguards. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #0879bd;
+  outline-offset: 3px;
+}
+:where(button, input, select, textarea) {
+  max-width: 100%;
+}
+:where(img, video, canvas, svg) {
+  max-width: 100%;
+}
+.figma-main,
+.figma-main > .content,
+.admin-main,
+.admin-main > *,
+.dashboard-grid > *,
+.stats > *,
+.twocol > *,
+.columns > * {
+  min-width: 0;
+}
+.figma-main :where(p, a, button, td, th, dd, small, strong),
+.admin-main :where(p, a, button, td, th, dd, small, strong) {
+  overflow-wrap: anywhere;
+}
+.figma-main :where(table),
+.admin-main :where(table) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.figma-main :where(input, select, textarea),
+.admin-main :where(input, select, textarea) {
+  min-width: 0;
+}
+@media (pointer: coarse) {
+  :where(button, .navlink, .navlink, .utility-link, .admin-nav a, .figma-bottomnav a) {
+    min-height: 44px;
+  }
+  :where(input, select, textarea) {
+    min-height: 44px;
+  }
+}
+@media (max-width: 480px) {
+  .figma-main > .content {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .figma-page-context {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .figma-main .sectiontitle,
+  .figma-main .page-heading,
+  .admin-main .sectiontitle {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .figma-main .sectiontitle > *,
+  .admin-main .sectiontitle > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .figma-main :where(.actions, .quick-links, .form-actions),
+  .admin-main :where(.actions, .form-actions) {
+    flex-wrap: wrap;
+  }
+  .figma-main :where(.actions > *, .form-actions > *),
+  .admin-main :where(.actions > *, .form-actions > *) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .figma-main :where(input, select, textarea, button),
+  .admin-main :where(input, select, textarea, button) {
+    font-size: max(16px, 1em);
+  }
+}
+@media (max-width: 360px) {
+  .figma-auth .authmain {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+  .figma-auth .authbox {
+    min-width: 0;
+  }
+  .figma-auth .tworow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-header {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .admin-header-actions .secondary {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
