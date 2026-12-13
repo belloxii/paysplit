@@ -4,7 +4,8 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, ShieldCheck, UserRound } from "lucide-react";
-import { ApiError, getProfile, updateProfile, UserProfile } from "../../../lib/api";
+import { ApiError, getProfile, startKycSession, updateProfile, UserProfile } from "../../../lib/api";
+import { setKycPrefill } from "../../../lib/kyc-prefill";
 import { getAccessToken } from "../../../lib/auth";
 import { WorkspaceShell } from "../../../components/ui/workspace-shell";
 import { PageHeading } from "../../../components/ui/page-heading";
@@ -17,6 +18,9 @@ export default function ProfileBasicsPage() {
   const [countryCode, setCountryCode] = useState("NG");
   const [currency, setCurrency] = useState("NGN");
   const [employerName, setEmployerName] = useState("");
+  const [identityType, setIdentityType] = useState<"NIN" | "BVN">("NIN");
+  const [identityNumber, setIdentityNumber] = useState("");
+  const [identityConsent, setIdentityConsent] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -43,6 +47,8 @@ export default function ProfileBasicsPage() {
     if (!profile) return;
     setSaving(true); setError("");
     try {
+      if (!/^[0-9]{11}$/.test(identityNumber)) throw new Error(`Enter your valid 11-digit ${identityType}.`);
+      if (!identityConsent) throw new Error("Please consent to secure identity storage and verification.");
       await updateProfile({
         fullName: fullName.trim(),
         phone: phone.trim() || null,
@@ -50,6 +56,8 @@ export default function ProfileBasicsPage() {
         currency: currency.trim().toUpperCase(),
         employerName: employerName.trim() || null,
       });
+      await startKycSession(identityType, identityNumber, identityConsent);
+      setKycPrefill(identityType, identityNumber);
       router.push("/kyc");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to save your profile.");
@@ -81,13 +89,13 @@ export default function ProfileBasicsPage() {
           </article>
           <div className="kyc-privacy-note">
             <ShieldCheck size={17}/>
-            <p><b>Your information is handled securely.</b> Identity documents and liveness capture are collected by Dojah. PaySplit does not ask you to type NIN or BVN into this page.</p>
+            <p><b>Your information is handled securely.</b> Your identity number is encrypted by PaySplit and held only in page memory while the Dojah widget opens. It is not saved in browser storage or placed in a URL.</p>
           </div>
         </aside>
         <section className="card onboarding-wizard-panel">
           <div className="onboarding-wizard-actions"><Link href="/dashboard"><ArrowLeft size={15}/> Dashboard</Link><Link href="/kyc">Skip step <ArrowRight size={15}/></Link></div>
           <h2>Profile Basics</h2>
-          <p className="hint">Add your country and contact details so PaySplit can prepare the correct verification journey.</p>
+          <p className="hint">Add your contact details and choose the identity document you want to verify with. You will enter its number once here.</p>
           {loading ? <div className="empty">Loading your saved profile…</div> : profile ? <form className="settings-form" onSubmit={submit}>
             <label>Full name<input required maxLength={120} autoComplete="name" value={fullName} onChange={event => setFullName(event.target.value)}/></label>
             <label>Phone number<input required autoComplete="tel" maxLength={30} placeholder="+234…" value={phone} onChange={event => setPhone(event.target.value)}/></label>
@@ -96,8 +104,12 @@ export default function ProfileBasicsPage() {
               <label>Currency<input required pattern="[A-Za-z]{3}" maxLength={3} value={currency} onChange={event => setCurrency(event.target.value.toUpperCase())}/></label>
             </div>
             <label>Employer / organisation <span className="hint">(optional)</span><input maxLength={160} value={employerName} onChange={event => setEmployerName(event.target.value)}/></label>
+            <div className="sectiontitle"><h3>Identity verification</h3></div>
+            <label>Identity document<select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}><option value="NIN">NIN (National Identification Number)</option><option value="BVN">BVN (Bank Verification Number)</option></select></label>
+            <label>11-digit identity number ({identityType})<input type="password" inputMode="numeric" autoComplete="off" maxLength={11} required value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`}/></label>
+            <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)}/><span>I consent to PaySplit securely storing my selected identity number for verification and, after approval, sending it to Flutterwave when I request a permanent collection account.</span></label>
             {error && <p className="error" role="alert">{error}</p>}
-            <button className="primary full" disabled={saving}>{saving ? "Saving profile…" : "Save and continue to verification"} <ArrowRight size={16}/></button>
+            <button className="primary full" disabled={saving || identityNumber.length !== 11 || !identityConsent}>{saving ? "Saving profile and preparing verification…" : "Save and continue to Dojah"} <ArrowRight size={16}/></button>
           </form> : <p className="error" role="alert">{error || "Your profile could not be loaded."}</p>}
           <p className="hint" style={{ marginTop: 16 }}>You can skip this step. Missing information can be added later in Profile & Settings.</p>
         </section>

@@ -10,6 +10,7 @@ type DojahConnectOptions = {
   config: { widget_id: string; debug: boolean };
   metadata: Record<string, string>;
   reference_id: string;
+  gov_data: { bvn?: string; nin?: string };
   onSuccess: (data: unknown) => void;
   onError: (error: unknown) => void;
   onClose: (data: unknown) => void;
@@ -26,6 +27,8 @@ type Props = {
   publicKey: string;
   widgetId: string;
   referenceId: string;
+  identityType: "NIN" | "BVN";
+  identityNumber: string;
   onResponse: (event: DojahEvent, data?: unknown) => void;
 };
 
@@ -98,7 +101,7 @@ function loadDojahScript(): Promise<void> {
   return scriptPromise;
 }
 
-export function DojahWidget({ appId, publicKey, widgetId, referenceId, onResponse }: Props) {
+export function DojahWidget({ appId, publicKey, widgetId, referenceId, identityType, identityNumber, onResponse }: Props) {
   const [message, setMessage] = useState("Preparing secure verification…");
 
   useEffect(() => {
@@ -133,6 +136,9 @@ export function DojahWidget({ appId, publicKey, widgetId, referenceId, onRespons
           config: { widget_id: widgetId, debug: false },
           metadata: { product: "PaySplit" },
           reference_id: referenceId,
+          // Dojah Web React SDK maps govData to Connect option `gov_data`.
+          // Send only the selected identifier; never both NIN and BVN.
+          gov_data: identityType === "NIN" ? { nin: identityNumber } : { bvn: identityNumber },
           onSuccess: data => finish("success", data),
           onError: error => finish("error", error),
           onClose: data => finish("close", data),
@@ -153,7 +159,7 @@ export function DojahWidget({ appId, publicKey, widgetId, referenceId, onRespons
       // Do not remove the provider script: it is a page-level singleton.
       // The published SDK does not document a safe programmatic close method.
     };
-  }, [appId, publicKey, widgetId, referenceId, onResponse]);
+  }, [appId, publicKey, widgetId, referenceId, identityType, identityNumber, onResponse]);
 
   return <p className="hint" role="status">{message}</p>;
 }
