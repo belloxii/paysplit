@@ -34,11 +34,12 @@ test("authentication forms expose labelled required fields", async ({ page }) =>
   for (const path of ["/login", "/register", "/forgot-password"]) {
     await page.goto(path);
     const unlabelled = await page.locator("input").evaluateAll(inputs =>
-      inputs.filter(input =>
-        !input.labels?.length &&
-        !input.getAttribute("aria-label") &&
-        !input.getAttribute("aria-labelledby"),
-      ).map(input => input.outerHTML),
+      inputs.filter(input => {
+        const field = input as HTMLInputElement;
+        return !field.labels?.length &&
+          !field.getAttribute("aria-label") &&
+          !field.getAttribute("aria-labelledby");
+      }).map(input => input.outerHTML),
     );
     expect(unlabelled, `unlabelled input(s) on ${path}`).toEqual([]);
     await expect(page.locator("main")).toHaveCount(1);
