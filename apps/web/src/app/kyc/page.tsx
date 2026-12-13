@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Fingerprint, IdCard, ShieldCheck }
 import { ApiError, getCurrentKycSession, KycSession, startKycSession } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
 import { clearKycPrefill, takeKycPrefill } from "../../lib/kyc-prefill";
+import { clearKycPrefill, takeKycPrefill } from "../../lib/kyc-prefill";
 import { DojahWidget } from "../../components/kyc/dojah-widget";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -238,6 +239,7 @@ export default function KycPage() {
               <button className="primary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save identity number and continue"} <ArrowRight size={16}/></button>
             </>}
             {session.identityCaptured && !identityNumber && !needsManualReview && <div className="empty"><b>Resume securely</b><p>For privacy, your identity number is not retained in browser storage. Re-enter the same 11-digit number already submitted for this verification so Dojah can prefill it. This will not change the identity captured by PaySplit.</p><label className="profile-form-label">11-digit identity number ({session.identityType ?? identityType})<input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\\D/g, "").slice(0, 11))}/></label><button className="primary" disabled={identityNumber.length !== 11} onClick={() => setVerificationStarted(true)}>Continue to Dojah <ArrowRight size={16}/></button></div>}
+            {session.identityCaptured && !identityNumber && !needsManualReview && <div className="empty"><b>Resume securely</b><p>For privacy, your identity number is not retained in browser storage. Re-enter the same 11-digit number already submitted for this verification so Dojah can prefill it. This will not change the identity captured by PaySplit.</p><label className="profile-form-label">11-digit identity number ({session.identityType ?? identityType})<input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))}/></label><button className="primary" disabled={identityNumber.length !== 11} onClick={() => setVerificationStarted(true)}>Continue to Dojah <ArrowRight size={16}/></button></div>}
             <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
               {widgetCanResume && !needsManualReview && session.identityCaptured
                 ? <button className="primary" disabled={busy || !session.identityCaptured} onClick={() => { setWidgetCanResume(false); setWidgetMessage(""); setVerificationStarted(true); }}>Resume verification <ArrowRight size={16}/></button>
