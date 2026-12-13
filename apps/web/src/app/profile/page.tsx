@@ -284,7 +284,7 @@ export default function ProfilePage() {
                   <label>Employer<input value={profile?.employerName ?? ""} onChange={e => profile && setProfile({...profile, employerName: e.target.value || null})} placeholder="Add your employer or income source"/></label>
                   <div className="profile-form-grid">
                     <label>Salary frequency<select value={salary.frequency} onChange={e => setSalary({...salary, frequency: e.target.value as SalaryFrequency})}><option value="MONTHLY">Monthly</option><option value="BIWEEKLY">Biweekly</option><option value="WEEKLY">Weekly</option></select></label>
-                    <label>Expected salary amount<input type="text" inputMode="decimal" maxLength={14} pattern="[0-9]+([.][0-9]{1,2})?" value={salary.expectedAmount} onChange={e => setSalary({...salary, expectedAmount: e.target.value.replace(/[^0-9.]/g, "").replace(/(\\..*)\\./g, "$1").replace(/^(\\d*\\.\\d{0,2}).*$/, "$1")})} placeholder="Enter amount"/></label>
+                    <label>Expected salary amount<input type="text" inputMode="decimal" maxLength={14} pattern="[0-9]+([.][0-9]{1,2})?" value={salary.expectedAmount} onChange={e => setSalary({...salary, expectedAmount: e.target.value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1").replace(/^(\d*\.\d{0,2}).*$/, "$1")})} placeholder="Enter amount"/></label>
                     <label>Next expected payday<input type="date" value={salary.nextPayDate} onChange={e => setSalary({...salary, nextPayDate: e.target.value})}/></label>
                     <label className="profile-schedule-toggle"><input type="checkbox" checked={salary.active} onChange={e => setSalary({...salary, active: e.target.checked})}/> Salary schedule active</label>
                   </div>
