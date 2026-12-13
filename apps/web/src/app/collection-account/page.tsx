@@ -15,7 +15,8 @@ export default function CollectionAccountPage() {
   const [kyc, setKyc] = useState<KycSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [provisionError, setProvisionError] = useState("");
   const [notice, setNotice] = useState("");
 
   const permanentAccount = useMemo(
@@ -42,29 +43,30 @@ export default function CollectionAccountPage() {
       if (cause instanceof ApiError && cause.status === 401) {
         clearAccessToken(); router.replace("/login");
       } else {
-        setError(cause instanceof Error ? cause.message : "Unable to load your collection account.");
+        setLoadError(cause instanceof Error ? cause.message : "Unable to load your collection account.");
       }
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [router]);
 
   async function provision() {
-    setError(""); setNotice("");
-    if (!verified) { setError("Complete identity verification before creating a permanent collection account."); return; }
+    setProvisionError(""); setNotice("");
+    if (!verified) { setProvisionError("Complete identity verification before creating a permanent collection account."); return; }
     setBusy(true);
     try {
       const account = await createPermanentVirtualAccount(crypto.randomUUID());
       setAccounts(current => [account, ...current.filter(item => item.accountType !== "STATIC")]);
       setNotice("Your permanent collection account has been created. Use these details for incoming salary and bank transfers.");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to create your permanent collection account.");
+      setProvisionError(cause instanceof Error ? cause.message : "Unable to create your permanent collection account.");
     } finally { setBusy(false); }
   }
 
   return (
     <WorkspaceShell>
       <PageHeading eyebrow="SALARY FUNDING" title="Your collection account" description="Use one reusable Nigerian bank account for incoming salary and other PaySplit funding."/>
-      {(error || notice) && <p className={error ? "error" : "feedback success-feedback"} role="status">{error || notice}</p>}
+      {loadError && <p className="error" role="alert">{loadError}</p>}
+      {notice && <p className="feedback success-feedback" role="status">{notice}</p>}
       {loading ? <section className="card" style={{ marginTop: 20 }}><p className="hint">Loading your collection account…</p></section> : permanentAccount ? (
         <section className="card" style={{ marginTop: 20 }}>
           <div className="sectiontitle"><div><h3>Permanent salary collection account</h3><p className="hint">This account is reusable and assigned to your PaySplit profile.</p></div><span className="badge success">ACTIVE</span></div>
@@ -88,6 +90,7 @@ export default function CollectionAccountPage() {
           ) : (
             <div className="rule-form" style={{ gridTemplateColumns: "1fr" }}>
               <p className="hint">Your {kyc?.identityType ?? "NIN/BVN"} was captured securely during identity verification. You do not need to enter it again.</p>
+              {provisionError && <p className="error" role="alert">{provisionError}</p>}
               <button className="primary" type="button" disabled={busy} onClick={() => void provision()}>{busy ? "Creating account…" : "Generate Account"} <ArrowRight size={16}/></button>
             </div>         )}
         </section>
