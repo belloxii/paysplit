@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, Fingerprint, IdCard, ShieldCheck } from "lucide-react";
 import { ApiError, getCurrentKycSession, KycSession, startKycSession } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
+import { clearKycPrefill, takeKycPrefill } from "../../lib/kyc-prefill";
 import { DojahWidget } from "../../components/kyc/dojah-widget";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -42,7 +43,14 @@ export default function KycPage() {
     try {
       const existingSession = await getCurrentKycSession();
       setSession(existingSession);
-      if (existingSession.identityType) setIdentityType(existingSession.identityType);
+      const prefill = takeKycPrefill();
+      if (prefill) {
+        setIdentityType(prefill.identityType);
+        setIdentityNumber(prefill.identityNumber);
+        setVerificationStarted(existingSession.status !== "APPROVED" && !terminal(existingSession.status));
+      } else if (existingSession.identityType) {
+        setIdentityType(existingSession.identityType);
+      }
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 404) {
         // A missing session is a legitimate, skippable onboarding state.
@@ -83,6 +91,8 @@ export default function KycPage() {
 
   const onWidgetResponse = useCallback((event: string, data?: unknown) => {
     if (event === "success") {
+      clearKycPrefill();
+      setIdentityNumber("");
       setWidgetMessage("Your verification was submitted. We are waiting for Dojah’s server confirmation. Refresh below to check for an update.");
       setVerificationStarted(false);
       setWidgetCanResume(false);
@@ -134,12 +144,15 @@ export default function KycPage() {
     setWidgetCanResume(false);
     try {
       if (!/^[0-9]{11}$/.test(identityNumber)) { setError(`Enter your valid 11-digit ${identityType} before starting verification.`); return; }
+      if (session?.identityCaptured) {
+        // Resume only the already-captured identity; never mutate an active KYC session.
+        setVerificationStarted(true);
+        return;
+      }
       if (!identityConsent) { setError(`Please consent to secure ${identityType} storage and its use for verification and account provisioning.`); return; }
       const nextSession = await startKycSession(identityType, identityNumber, identityConsent);
       setSession(nextSession);
       if (nextSession.identityType) setIdentityType(nextSession.identityType);
-      setIdentityNumber("");
-      setIdentityConsent(false);
       setVerificationStarted(nextSession.status !== "APPROVED");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Dojah verification could not be started.");
@@ -224,6 +237,7 @@ export default function KycPage() {
               <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
               <button className="primary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Saving securely…" : "Save identity number and continue"} <ArrowRight size={16}/></button>
             </>}
+            {session.identityCaptured && !identityNumber && !needsManualReview && <div className="empty"><b>Resume securely</b><p>For privacy, your identity number is not retained in browser storage. Re-enter the same 11-digit number already submitted for this verification so Dojah can prefill it. This will not change the identity captured by PaySplit.</p><label className="profile-form-label">11-digit identity number ({session.identityType ?? identityType})<input type="password" inputMode="numeric" autoComplete="off" maxLength={11} value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\\D/g, "").slice(0, 11))}/></label><button className="primary" disabled={identityNumber.length !== 11} onClick={() => setVerificationStarted(true)}>Continue to Dojah <ArrowRight size={16}/></button></div>}
             <div className="onboarding-wizard-actions" style={{ justifyContent: "flex-start", gap: 12 }}>
               {widgetCanResume && !needsManualReview && session.identityCaptured
                 ? <button className="primary" disabled={busy || !session.identityCaptured} onClick={() => { setWidgetCanResume(false); setWidgetMessage(""); setVerificationStarted(true); }}>Resume verification <ArrowRight size={16}/></button>
@@ -245,7 +259,7 @@ export default function KycPage() {
             <button className="secondary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Preparing…" : "Start verification again"}</button>
           </> : verificationStarted ? <>
             <p className="hint">Complete the provider instructions. Closing the widget does not approve or reject your account.</p>
-            <div className="dojah-widget-frame"><DojahWidget appId={session.appId} publicKey={session.publicKey} widgetId={session.widgetId} referenceId={session.referenceId} onResponse={onWidgetResponse}/></div>
+            <div className="dojah-widget-frame"><DojahWidget appId={session.appId} publicKey={session.publicKey} widgetId={session.widgetId} referenceId={session.referenceId} identityType={session.identityType ?? identityType} identityNumber={identityNumber} onResponse={onWidgetResponse}/></div>
             <p className="hint">Verification reference: {session.referenceId}</p>
           </> : <>
             <div className="empty"><ShieldCheck size={24}/><div><b>Your verification session is ready</b><p>Start the secure Dojah flow when you are ready. Your existing session will be resumed.</p></div></div>
