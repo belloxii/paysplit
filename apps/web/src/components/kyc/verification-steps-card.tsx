@@ -1,9 +1,9 @@
 import { CheckCircle2, Fingerprint, IdCard, ShieldCheck, UserRound } from "lucide-react";
 
 type VerificationStepsCardProps = {
-  activeStep?: 1 | 2 | 3;
+  activeStep?: 1 | 2 | 3 | undefined;
   completed?: boolean;
-  statusLabel?: string;
+  statusLabel?: string | undefined;
 };
 
 const steps = [
