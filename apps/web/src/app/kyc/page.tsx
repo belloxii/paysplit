@@ -7,7 +7,6 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Fingerprint, IdCard, ShieldCheck }
 import { ApiError, getCurrentKycSession, KycSession, startKycSession } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
 import { clearKycPrefill, takeKycPrefill } from "../../lib/kyc-prefill";
-import { clearKycPrefill, takeKycPrefill } from "../../lib/kyc-prefill";
 import { DojahWidget } from "../../components/kyc/dojah-widget";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -194,7 +193,7 @@ export default function KycPage() {
             <p className="error" role="alert">{error}</p>
             <button className="secondary" disabled={busy} onClick={() => void loadExistingSession()}>Retry status check</button>
           </> : !session ? <>
-            <div className="empty"><ShieldCheck size={24}/><div><b>Enter your identity number to begin</b><p>Choose NIN or BVN and enter that same identity number in Dojah. When Dojah asks which identity document to verify, select the same type you selected here. PaySplit encrypts the number and checks whether Dojah returns matching identity evidence.</p></div></div>
+            <div className="empty"><ShieldCheck size={24}/><div><b>Identity details are collected in Profile Basics</b><p>Choose NIN or BVN and enter the number there. PaySplit will prefill the selected identifier in the shared Dojah widget. If you skipped that step, you can enter it here instead.</p></div></div>
             <label className="profile-form-label">Identity document
               <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
                 <option value="NIN">NIN (National Identification Number)</option>
