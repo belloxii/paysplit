@@ -52,7 +52,11 @@ export default function ProfilePage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [profileError, setProfileError] = useState("");
+  const [salaryError, setSalaryError] = useState("");
+  const [preferencesError, setPreferencesError] = useState("");
+  const [accountError, setAccountError] = useState("");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -86,7 +90,7 @@ export default function ProfilePage() {
       if (k.status === "fulfilled") { setKycStatus(k.value.status); setKycIdentityType(k.value.identityType); }
       else if (k.reason instanceof ApiError && k.reason.status === 404) setKycStatus("NOT_STARTED");
       else { setKycStatus("UNAVAILABLE"); failures.push("verification status"); }
-      if (failures.length) setError("Some profile information could not be loaded: " + failures.join(", ") + ". Check your connection and refresh.");
+      if (failures.length) setLoadError("Some profile information could not be loaded: " + failures.join(", ") + ". Check your connection and refresh.");
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [router]);
@@ -104,7 +108,7 @@ export default function ProfilePage() {
   async function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile) return;
-    setError(""); setNotice(""); setSavingProfile(true);
+    setProfileError(""); setNotice(""); setSavingProfile(true);
     try {
       const updated = await updateProfile({
         fullName: [nameParts.first, nameParts.last].filter(Boolean).join(" "),
@@ -112,32 +116,32 @@ export default function ProfilePage() {
         currency: profile.currency, employerName: profile.employerName
       });
       setProfile(updated); setNotice("Personal details saved.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save personal details."); }
+    } catch (cause) { setProfileError(cause instanceof Error ? cause.message : "Unable to save personal details."); }
     finally { setSavingProfile(false); }
   }
 
   async function submitSalary(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!salary.nextPayDate) { setError("Choose your next expected payday."); return; }
-    setError(""); setNotice(""); setSavingSalary(true);
+    if (!salary.nextPayDate) { setSalaryError("Choose your next expected payday."); return; }
+    setSalaryError(""); setNotice(""); setSavingSalary(true);
     try {
       const expectedAmountMinor = salary.expectedAmount.trim() ? Math.round(Number(salary.expectedAmount) * 100) : null;
       if (expectedAmountMinor !== null && (!Number.isFinite(expectedAmountMinor) || expectedAmountMinor <= 0)) {
-        setError("Enter a valid monthly salary amount."); return;
+        setSalaryError("Enter a valid monthly salary amount."); return;
       }
       await saveSalarySchedule({
         frequency: salary.frequency, nextPayDate: salary.nextPayDate,
         expectedAmountMinor, active: salary.active, notes: null
       });
       setNotice("Salary schedule saved.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save salary details."); }
+    } catch (cause) { setSalaryError(cause instanceof Error ? cause.message : "Unable to save salary details."); }
     finally { setSavingSalary(false); }
   }
 
   async function submitPreferences(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!preferences) return;
-    setError(""); setNotice(""); setSavingPreferences(true);
+    setPreferencesError(""); setNotice(""); setSavingPreferences(true);
     try {
       const updated = await updateNotificationPreferences({
         inAppEnabled: preferences.inAppEnabled,
@@ -145,7 +149,7 @@ export default function ProfilePage() {
         smsEnabled: preferences.smsEnabled
       });
       setPreferences(updated); setNotice("Notification preferences saved.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save notification preferences."); }
+    } catch (cause) { setPreferencesError(cause instanceof Error ? cause.message : "Unable to save notification preferences."); }
     finally { setSavingPreferences(false); }
   }
 
@@ -164,15 +168,15 @@ export default function ProfilePage() {
 
   async function submitPermanentAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(""); setNotice("");
-    if (!verified) { setError("Complete identity verification before generating your salary collection account."); return; }
+    setAccountError(""); setNotice("");
+    if (!verified) { setAccountError("Complete identity verification before generating your salary collection account."); return; }
     setCreatingAccount(true);
     try {
       const created = await createPermanentVirtualAccount(crypto.randomUUID());
       setAccounts(current => [created, ...current.filter(item => item.id !== created.id && item.accountType !== "STATIC")]);
       setNotice("Your salary collection account has been created.");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to generate your salary collection account. Please try again.");
+      setAccountError(cause instanceof Error ? cause.message : "Unable to generate your salary collection account. Please try again.");
     } finally {
       setCreatingAccount(false);
     }
@@ -181,7 +185,7 @@ export default function ProfilePage() {
   async function copyAccountNumber() {
     if (!account?.accountNumber) return;
     try { await navigator.clipboard.writeText(account.accountNumber); setNotice("Account number copied."); }
-    catch { setError("Your browser could not copy the account number."); }
+    catch { setAccountError("Your browser could not copy the account number."); }
   }
 
   return (
@@ -191,7 +195,7 @@ export default function ProfilePage() {
           <div><span className="profile-eyebrow">ACCOUNT</span><h1>Profile &amp; Settings</h1><p>Manage your personal information, salary details and account security.</p></div>
           <span className={verified ? "profile-kyc-pill verified" : "profile-kyc-pill unverified"}><ShieldCheck size={15}/>{verified ? "Verified" : "Unverified"}</span>
         </div>
-        {error && <p className="profile-feedback error" role="alert">{error}</p>}
+        {loadError && <p className="profile-feedback error" role="alert">{loadError}</p>}
         {notice && <p className="profile-feedback success" role="status"><Check size={15}/>{notice}</p>}
         {loading ? <div className="profile-loading">Loading your profile…</div> : (
           <div className="profile-layout">
@@ -226,6 +230,7 @@ export default function ProfilePage() {
                     <p className="profile-account-help">Generate your dedicated NGN account to receive salary payments. PaySplit will not debit your external bank account.</p>
                     <form className="profile-account-generation-form" onSubmit={submitPermanentAccount}>
                       <p className="profile-account-help">Your {kycIdentityType ?? "NIN/BVN"} was securely captured during identity verification. Generate your dedicated NGN salary collection account without entering it again.</p>
+                      {accountError && <p className="error" role="alert">{accountError}</p>}
                       <button className="profile-primary-button" type="submit" disabled={creatingAccount}>
                         <WalletCards size={15}/>{creatingAccount ? "Generating account…" : "Generate Account"}
                       </button>
@@ -274,6 +279,7 @@ export default function ProfilePage() {
                     <label>Email address<input type="email" value={profile.email} readOnly disabled/></label>
                     <label>Phone number<input type="tel" value={profile.phone ?? ""} placeholder="Add your phone number" onChange={e => setProfile({...profile, phone: e.target.value || null})}/></label>
                   </div>
+                  {profileError && <p className="error" role="alert">{profileError}</p>}
                   <div className="profile-form-actions"><span>Email address changes require a separate verification process.</span><button className="profile-primary-button" disabled={savingProfile}><Save size={15}/>{savingProfile ? "Saving…" : "Save personal details"}</button></div>
                 </form> : <p className="profile-empty">Personal details are currently unavailable.</p>}
               </section>
@@ -288,6 +294,7 @@ export default function ProfilePage() {
                     <label>Next expected payday<input type="date" value={salary.nextPayDate} onChange={e => setSalary({...salary, nextPayDate: e.target.value})}/></label>
                     <label className="profile-schedule-toggle"><input type="checkbox" checked={salary.active} onChange={e => setSalary({...salary, active: e.target.checked})}/> Salary schedule active</label>
                   </div>
+                  {salaryError && <p className="error" role="alert">{salaryError}</p>}
                   <div className="profile-form-actions"><span>Salary details are used to plan your allocations.</span><button className="profile-primary-button" disabled={savingSalary}><Save size={15}/>{savingSalary ? "Saving…" : "Save salary details"}</button></div>
                 </form>
               </section>
@@ -298,6 +305,7 @@ export default function ProfilePage() {
                   <label><span><b>Push notifications</b><small>In-app alerts about your account and transactions.</small></span><input type="checkbox" checked={preferences.inAppEnabled} onChange={e => setPreferences({...preferences, inAppEnabled: e.target.checked})}/></label>
                   <label><span><b>SMS alerts</b><small>Text-message alerts when an SMS provider is configured.</small></span><input type="checkbox" checked={preferences.smsEnabled} onChange={e => setPreferences({...preferences, smsEnabled: e.target.checked})}/></label>
                   <label><span><b>Email notifications</b><small>Email updates when email delivery is configured.</small></span><input type="checkbox" checked={preferences.emailEnabled} onChange={e => setPreferences({...preferences, emailEnabled: e.target.checked})}/></label>
+                  {preferencesError && <p className="error" role="alert">{preferencesError}</p>}
                   <div className="profile-form-actions"><span>Preferences are saved to your PaySplit account.</span><button className="profile-primary-button" disabled={savingPreferences}><Save size={15}/>{savingPreferences ? "Saving…" : "Save preferences"}</button></div>
                 </form> : <p className="profile-empty">Notification preferences are unavailable.</p>}
               </section>
