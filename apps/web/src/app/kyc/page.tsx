@@ -40,7 +40,9 @@ export default function KycPage() {
     if (manual) setRefreshing(true);
     setError("");
     try {
-      setSession(await getCurrentKycSession());
+      const existingSession = await getCurrentKycSession();
+      setSession(existingSession);
+      if (existingSession.identityType) setIdentityType(existingSession.identityType);
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 404) {
         // A missing session is a legitimate, skippable onboarding state.
@@ -71,6 +73,7 @@ export default function KycPage() {
       try {
         const latest = await getCurrentKycSession();
         setSession(current => current && current.status !== latest.status ? latest : current);
+        if (latest.identityType) setIdentityType(latest.identityType);
       } catch {
         // Retain the last server-confirmed status; the next poll can recover.
       }
@@ -134,6 +137,7 @@ export default function KycPage() {
       if (!identityConsent) { setError(`Please consent to secure ${identityType} storage and its use for verification and account provisioning.`); return; }
       const nextSession = await startKycSession(identityType, identityNumber, identityConsent);
       setSession(nextSession);
+      if (nextSession.identityType) setIdentityType(nextSession.identityType);
       setIdentityNumber("");
       setIdentityConsent(false);
       setVerificationStarted(nextSession.status !== "APPROVED");
