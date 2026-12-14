@@ -2026,3 +2026,8 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .bank-combobox-option:hover,.bank-combobox-option:focus-visible,.bank-combobox-option.selected{background:var(--blue-soft);outline:none}
 .bank-combobox-option small{color:var(--muted);font-size:11px}
 .bank-combobox-empty{margin:0;padding:12px;color:var(--muted)}
+
+/* Keep page navigation aligned opposite the breadcrumb, not above the title. */
+.pagehead-copy{min-width:0;flex:1}
+.pagehead-topline{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.pagehead-topline .page-back-button{flex-shrink:0;padding:7px 11px}
