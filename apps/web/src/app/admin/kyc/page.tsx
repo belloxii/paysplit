@@ -109,11 +109,13 @@ export default function AdminKycQueuePage() {
             <p><b>Liveness check:</b> {checkLabel(selected.livenessPassed)}</p>
             <p className="hint">Only check outcomes are retained. Raw identity numbers, selfie images and provider document URLs are not stored in this review record.</p>
           </div>
+          {selected.identityMatchesDojah === null && <p className="feedback warning-feedback" role="status">Dojah did not return government identity evidence that PaySplit could compare with the captured NIN/BVN. Approval is available only after an administrator independently reviews the available provider evidence and records the basis for the decision.</p>}
+          {selected.identityMatchesDojah === false && <p className="error" role="alert">The captured NIN/BVN conflicts with Dojah government identity evidence. Approval is blocked. Reject this session and ask the user to restart verification with the correct identity.</p>}
           <label htmlFor="review-reason" style={{display:"block",marginTop:18}}>Review reason (required)</label>
           <textarea id="review-reason" rows={4} required maxLength={1000} aria-invalid={Boolean(decisionError)} aria-describedby={decisionError ? "review-reason-error" : undefined} value={reason} onChange={event=>{setReason(event.target.value);setDecisionError("");}} placeholder="Record the compliance finding and case/reference number. Do not include BVN, NIN or other sensitive identity data." style={{width:"100%",marginTop:8}}/>
           {decisionError && <p id="review-reason-error" className="error" role="alert">{decisionError}</p>}
           <div className="actions" style={{marginTop:14}}>
-            <button className="primary" disabled={busy||!reason.trim()||selected.providerOverallStatus !== true||selected.identityChecksPassed !== true||selected.identityMatchesDojah !== true||selected.livenessPassed !== true} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
+            <button className="primary" disabled={busy||!reason.trim()||selected.providerOverallStatus !== true||selected.identityChecksPassed !== true||selected.identityMatchesDojah === false||selected.livenessPassed !== true} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
             <button className="secondary" disabled={busy||!reason.trim()} onClick={()=>void decide("REJECT")}><XCircle size={16}/>Reject verification</button>
           </div>
         </section>}
