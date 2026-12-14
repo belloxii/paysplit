@@ -39,7 +39,7 @@ export default function RegisterPage() {
           <div className="authbox">
             <small>CREATE YOUR ACCOUNT</small>
             <h2>Get started with PaySplit</h2>
-            <p>Create your account. We’ll send a verification link to your email before you continue.</p>
+            <p>Create your account. We’ll email you a six-digit verification code and an alternative magic link. Use either one to verify your email.</p>
             <form onSubmit={handleSubmit}>
               <div className="tworow">
                 <label>First name<input autoComplete="given-name" placeholder="First name" required maxLength={60} value={firstName} onChange={event => setFirstName(event.target.value)}/></label>
