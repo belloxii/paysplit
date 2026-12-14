@@ -1,29 +1,18 @@
 /* Consistent, moderate typography across the signed-in workspace and admin pages. */
-.figma-shell {
-  font-size: 15px;
-}
+.figma-shell { font-size: 15px; }
 
 /* Header and navigation */
 .figma-shell .navlink,
 .figma-shell .utility-link,
-.figma-shell .figma-page-breadcrumb {
-  font-size: 12px;
-  line-height: 1.4;
-}
+.figma-shell .figma-page-breadcrumb { font-size: 12px; line-height: 1.4; }
 .figma-shell .kyc-status-badge {
-  font-size: 11px;
-  line-height: 1.2;
-  letter-spacing: .25px;
-  padding: 5px 9px;
-  min-height: 25px;
+  font-size: 11px; line-height: 1.2; letter-spacing: .25px;
+  padding: 5px 9px; min-height: 25px;
 }
 .figma-shell .header-popover,
 .figma-shell .header-profile-dropdown,
 .figma-shell .profile-menu-item,
-.figma-shell .profile-menu-identity {
-  font-size: 13px;
-  line-height: 1.45;
-}
+.figma-shell .profile-menu-identity { font-size: 13px; line-height: 1.45; }
 
 /* Page copy, helper text and controls */
 .figma-shell .pagehead p,
@@ -31,129 +20,61 @@
 .figma-shell .helper-text,
 .figma-shell .muted,
 .figma-shell .empty,
-.figma-shell .feedback {
-  font-size: 13px;
-  line-height: 1.55;
-}
+.figma-shell .feedback { font-size: 13px; line-height: 1.55; }
 .figma-shell .pagehead small,
-.figma-shell .eyebrow {
-  font-size: 11px;
-}
-.figma-shell :where(input, select, textarea) {
-  font-size: 14px;
-}
-.figma-shell .badge {
-  font-size: 11px;
-  line-height: 1.25;
-}
+.figma-shell .eyebrow { font-size: 11px; }
+.figma-shell :where(input, select, textarea) { font-size: 14px; }
+.figma-shell .badge { font-size: 11px; line-height: 1.25; }
 
-/* Onboarding: readable step labels, titles, descriptions and statuses. */
-.figma-shell .onboarding-progress-head small {
-  font-size: 11px;
-  line-height: 1.35;
-}
-.figma-shell .onboarding-progress-head h2 {
-  font-size: 18px;
-  line-height: 1.35;
-}
-.figma-shell .onboarding-progress-head > b {
-  font-size: 23px;
-}
-.figma-shell .onboarding-progress-card > .hint {
-  font-size: 12px;
-  line-height: 1.6;
-}
-.figma-shell .onboarding-checklist .sectiontitle span {
-  font-size: 11px;
-  line-height: 1.35;
-}
-.figma-shell .onboarding-step-copy > small {
-  font-size: 10px;
-  line-height: 1.35;
-}
-.figma-shell .onboarding-step-copy > b {
-  font-size: 13px;
-  line-height: 1.4;
-}
-.figma-shell .onboarding-step-copy > p {
-  font-size: 12px;
-  line-height: 1.55;
-}
+/* Onboarding */
+.figma-shell .onboarding-progress-head small { font-size: 11px; line-height: 1.35; }
+.figma-shell .onboarding-progress-head h2 { font-size: 18px; line-height: 1.35; }
+.figma-shell .onboarding-progress-head > b { font-size: 23px; }
+.figma-shell .onboarding-progress-card > .hint { font-size: 12px; line-height: 1.6; }
+.figma-shell .onboarding-checklist .sectiontitle span { font-size: 11px; line-height: 1.35; }
+.figma-shell .onboarding-step-copy > small { font-size: 10px; line-height: 1.35; }
+.figma-shell .onboarding-step-copy > b { font-size: 13px; line-height: 1.4; }
+.figma-shell .onboarding-step-copy > p { font-size: 12px; line-height: 1.55; }
 .figma-shell .onboarding-step-copy > span,
-.figma-shell .onboarding-step-action {
-  font-size: 11px;
-  line-height: 1.4;
-}
+.figma-shell .onboarding-step-action { font-size: 11px; line-height: 1.4; }
 
-/* Tables: make headers and row content comfortably readable without
-   allowing secondary text or status badges to dominate. */
-.figma-shell table th {
-  font-size: 11px;
-  line-height: 1.4;
-}
-.figma-shell table td {
-  font-size: 13px;
-  line-height: 1.5;
-}
-.figma-shell table td .subline {
-  font-size: 11px;
-  line-height: 1.4;
-}
-.figma-shell table .badge {
-  font-size: 11px;
-}
+/* Workspace tables */
+.figma-shell table th { font-size: 11px; line-height: 1.4; }
+.figma-shell table td { font-size: 13px; line-height: 1.5; }
+.figma-shell table td .subline { font-size: 11px; line-height: 1.4; }
+.figma-shell table .badge { font-size: 11px; }
 
-/* Admin workspace shares the same readable scale. */
-.admin-main {
-  font-size: 14px;
-}
+/* Admin tables need explicit overrides for their more-specific legacy rules. */
+.admin-main { font-size: 14px; }
 .admin-main :where(p, label, input, select, textarea, button, .hint, .muted) {
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 13px; line-height: 1.5;
 }
-.admin-main table th {
-  font-size: 11px;
-  line-height: 1.4;
-}
-.admin-main table td {
-  font-size: 13px;
-  line-height: 1.5;
-}
-.admin-main table td .subline {
-  font-size: 11px;
-}
-.admin-main .badge {
-  font-size: 11px;
-}
+.admin-main table th { font-size: 11px; line-height: 1.4; }
+.admin-main table td { font-size: 13px; line-height: 1.5; }
+.admin-main table td .subline { font-size: 11px; }
+.admin-main .badge { font-size: 11px; }
+.admin-main #users > .tablewrap th { font-size: 11px; }
+.admin-main #users > .tablewrap td { font-size: 13px; }
+.admin-main .admin-user-modal th { font-size: 11px; }
+.admin-main .admin-user-modal td { font-size: 13px; }
 
-/* Keep the typography scale balanced on smaller screens too. */
+/* Keep the scale balanced on smaller screens. */
 @media (max-width: 760px) {
-  .figma-shell .onboarding-step-copy > b {
-    font-size: 12px;
-  }
-  .figma-shell .onboarding-step-copy > p {
-    font-size: 12px;
-  }
-  .figma-shell .onboarding-step-action {
-    font-size: 11px;
-  }
-  .figma-shell table th {
-    font-size: 11px;
-  }
-  .figma-shell table td {
-    font-size: 12px;
-  }
+  .figma-shell .onboarding-step-copy > b { font-size: 12px; }
+  .figma-shell .onboarding-step-copy > p { font-size: 12px; }
+  .figma-shell .onboarding-step-action { font-size: 11px; }
+  .figma-shell table th { font-size: 11px; }
+  .figma-shell table td { font-size: 12px; }
+  .admin-main #users > .tablewrap td { font-size: 12px; }
 }
 
 .header-profile-menu[open] .header-profile-dropdown {
   animation: profile-menu-enter 120ms ease-out;
 }
-
 @keyframes profile-menu-enter {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .header-profile-menu[open] .header-profile-dropdown { animation: none; }
 }
