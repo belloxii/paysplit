@@ -2017,3 +2017,12 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
   }
   .profile-meta-row > b { max-width: 100%; text-align: left; }
 }
+
+
+/* Searchable bank selector */
+.bank-combobox{position:relative}
+.bank-combobox-options{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;max-height:260px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(23,37,54,.14);padding:5px}
+.bank-combobox-option{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:0;border-radius:7px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.bank-combobox-option:hover,.bank-combobox-option:focus-visible,.bank-combobox-option.selected{background:var(--blue-soft);outline:none}
+.bank-combobox-option small{color:var(--muted);font-size:11px}
+.bank-combobox-empty{margin:0;padding:12px;color:var(--muted)}
