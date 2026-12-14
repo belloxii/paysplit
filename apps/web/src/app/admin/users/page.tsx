@@ -419,8 +419,6 @@ export default function AdminPage() {
               onClick={()=>void revokeKycApproval()}>{revocationBusy ? "Revoking approval…" : "Revoke KYC approval"}</button>
           </section>}
           <p className="hint" style={{marginTop:12}}>Identity numbers, selfie images and provider document URLs are intentionally not exposed in this workspace.</p>
-          </dl> : <p className="hint">No KYC session has been created.</p>}
-          <p className="hint" style={{marginTop:12}}>Identity numbers, selfie images and provider document URLs are intentionally not exposed in this workspace.</p>
         </>}
         {detailTab === "TRANSACTIONS" && <>
           <div className="sectiontitle" style={{marginTop:18}}>
