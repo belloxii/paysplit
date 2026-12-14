@@ -8,6 +8,7 @@ import { PageHeading } from "../../../components/ui/page-heading";
 import {
   AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, AdminUserWalletActivityPage, ApiError,
   getAdminOverview, getAdminUsers, getAdminUser, getAdminUserWalletActivity, createAdminSalaryPayIn,
+  revokeAdminUserKycApproval,
 } from "../../../lib/api";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", {
@@ -63,6 +64,10 @@ export default function AdminPage() {
   const [ruleStatus, setRuleStatus] = useState("ALL");
   const [beneficiaryQuery, setBeneficiaryQuery] = useState("");
   const [beneficiaryStatus, setBeneficiaryStatus] = useState("ALL");
+  const [revocationReason, setRevocationReason] = useState("");
+  const [revocationBusy, setRevocationBusy] = useState(false);
+  const [revocationError, setRevocationError] = useState("");
+  const [revocationNotice, setRevocationNotice] = useState("");
 
   async function load(nextQuery = appliedQuery, nextPage = page) {
     setLoading(true); setLoadError(""); setForbidden(false);
@@ -145,6 +150,36 @@ export default function AdminPage() {
   }
 
 
+  async function revokeKycApproval() {
+    if (!selected) return;
+    const reason = revocationReason.trim();
+    if (!reason) { setRevocationError("Enter a reason before revoking this approval."); return; }
+    if (reason.length > 1000) { setRevocationError("The reason must be 1,000 characters or fewer."); return; }
+    setRevocationBusy(true);
+    setRevocationError("");
+    setRevocationNotice("");
+    try {
+      const result = await revokeAdminUserKycApproval(selected.user.id, reason);
+      setSelected(current => current ? {
+        ...current,
+        user: { ...current.user, kycStatus: "REVOKED" },
+        kycReview: current.kycReview ? {
+          ...current.kycReview,
+          status: result.status,
+          reviewedAt: result.revokedAt,
+          reviewedBy: result.revokedBy,
+          reviewReason: result.reason,
+        } : current.kycReview,
+      } : current);
+      setRevocationReason("");
+      setRevocationNotice("KYC approval revoked. Restricted financial operations are now blocked until the user completes verification again.");
+      await load();
+    } catch (reason) {
+      setRevocationError(reason instanceof Error ? reason.message : "Unable to revoke this KYC approval.");
+    } finally {
+      setRevocationBusy(false);
+    }
+  }
   function amountToMinor(value: string): number | null {
     if (!/^\d+(?:\.\d{1,2})?$/.test(value.trim())) return null;
     const [whole, fraction = ""] = value.trim().split(".");
@@ -371,6 +406,18 @@ export default function AdminPage() {
             <div><dt>Verification reference</dt><dd>{selected.kycReview.referenceId}</dd></div>
             {selected.kycReview.reviewReason && <div><dt>Review reason</dt><dd>{selected.kycReview.reviewReason}</dd></div>}
           </dl> : <p className="hint">No KYC session has been created.</p>}
+          {revocationNotice && <p className="feedback success-feedback" role="status">{revocationNotice}</p>}
+          {selected.kycReview?.status === "APPROVED" && <section className="card" style={{marginTop:14,borderColor:"#f0caca"}}>
+            <h4>Revoke KYC approval</h4>
+            <p className="hint">This blocks KYC-restricted financial actions for this user. Their existing verification record is retained, and they can submit a new verification afterward.</p>
+            <label htmlFor="kyc-revocation-reason">Reason for revocation</label>
+            <textarea id="kyc-revocation-reason" rows={3} maxLength={1000} value={revocationReason}
+              onChange={event=>setRevocationReason(event.target.value)}
+              placeholder="Explain why this user's KYC approval is being revoked."/>
+            {revocationError && <p className="error" role="alert">{revocationError}</p>}
+            <button type="button" className="secondary" disabled={revocationBusy || !revocationReason.trim()}
+              onClick={()=>void revokeKycApproval()}>{revocationBusy ? "Revoking approval…" : "Revoke KYC approval"}</button>
+          </section>}
           <p className="hint" style={{marginTop:12}}>Identity numbers, selfie images and provider document URLs are intentionally not exposed in this workspace.</p>
         </>}
         {detailTab === "TRANSACTIONS" && <>
