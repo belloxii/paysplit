@@ -229,6 +229,8 @@ test("admin can approve a reviewable KYC session with a recorded reason", async 
     providerStatus: "success", idType: "NIN", providerOverallStatus: true,
     identityChecksPassed: true, livenessPassed: true, identityMatchesDojah: null,
   };
+  await page.route("**/api/v1/profile", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ fullName: "Ada Administrator", email: "admin@example.com" }) }));
+  await page.route("**/api/v1/admin/access", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ allowed: true }) }));
   await page.route("**/admin/kyc/reviews**", route => route.fulfill({
     status: 200,
     contentType: "application/json",
@@ -256,7 +258,7 @@ test("admin can approve a reviewable KYC session with a recorded reason", async 
   );
   await page.getByRole("button", { name: /approve verification/i }).click();
 
-  await expect(page.getByRole("status")).toContainText(/kyc review recorded: approved/i);
+  await expect(page.locator("p.feedback.success-feedback")).toContainText(/kyc review recorded: approved/i);
   expect(decisionBody).toEqual({
     decision: "APPROVE",
     reason: "Provider evidence manually reviewed against the recorded case reference.",
