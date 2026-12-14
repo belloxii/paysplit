@@ -255,7 +255,7 @@ export default function KycPage() {
               <input type="password" inputMode="numeric" autoComplete="off" required minLength={11} maxLength={11} pattern="[0-9]{11}" value={identityNumber} onChange={event => setIdentityNumber(event.target.value.replace(/\D/g, "").slice(0, 11))} placeholder={`Enter your 11-digit ${identityType}`} />
             </label>
             <label className="kyc-consent"><input type="checkbox" checked={identityConsent} onChange={event => setIdentityConsent(event.target.checked)} /><span>I consent to PaySplit securely storing my selected identity number and sending it to Flutterwave when I choose to generate my permanent collection account.</span></label>
-            <button className="secondary" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Preparing…" : "Start verification again"}</button>
+            <button className="primary kyc-start-verification" disabled={busy || identityNumber.length !== 11 || !identityConsent} onClick={() => void startVerification()}>{busy ? "Preparing…" : "Start verification again"}</button>
           </> : verificationStarted ? <>
             <p className="hint">Complete the provider instructions. Closing the widget does not approve or reject your account.</p>
             <div className="dojah-widget-frame"><DojahWidget appId={session.appId} publicKey={session.publicKey} widgetId={session.widgetId} referenceId={session.referenceId} identityType={session.identityType ?? identityType} identityNumber={identityNumber} onResponse={onWidgetResponse}/></div>
