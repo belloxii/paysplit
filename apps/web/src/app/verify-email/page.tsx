@@ -69,7 +69,7 @@ export default function VerifyEmailPage() {
                 <MailCheck size={34} aria-hidden="true"/>
                 <h2>Email verified</h2>
                 <p>Your email address is confirmed. Sign in to continue to your Basic Profile onboarding.</p>
-                <Link className="primary full linkbutton" href="/login">Continue to sign in <ArrowRight size={16}/></Link>
+                <Link className="primary full linkbutton" href="/login?next=%2Fonboarding%2Fprofile">Continue to sign in <ArrowRight size={16}/></Link>
               </>
             ) : (
               <>
