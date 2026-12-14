@@ -67,7 +67,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     function closeProfileMenuOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape" && profileMenuRef.current?.open) {
         profileMenuRef.current.open = false;
-        profileMenuRef.current.querySelector<HTMLSummaryElement>("summary")?.focus();
+        profileMenuRef.current.querySelector<HTMLElement>("summary")?.focus();
       }
     }
     document.addEventListener("pointerdown", closeProfileMenu);
