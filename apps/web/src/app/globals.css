@@ -2035,3 +2035,226 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 /* Keep the Back action opposite the actual workspace breadcrumb. */
 .figma-page-breadcrumb{display:flex;align-items:center;gap:9px;min-width:0}
 .breadcrumb-back-button{flex-shrink:0;padding:7px 11px;font-size:11px}
+
+
+/* Application-wide typography, table sizing and transaction-page consistency. */
+:root {
+  --font-app: "DM Sans", Arial, sans-serif;
+}
+html, body {
+  font-family: var(--font-app);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body, button, input, select, textarea {
+  font-family: var(--font-app);
+}
+h1, h2, h3, h4, h5, h6,
+.brand, .stat strong, .balancecard h2, .amountpreview strong,
+.authbox h2, .authside h1, .admin-modal-stats b {
+  font-family: var(--font-app) !important;
+}
+.pagehead h1 { font-size: 27px; line-height: 1.25; }
+.pagehead p { font-size: 14px; line-height: 1.55; }
+.pagehead small, .eyebrow, .navlabel { font-size: 11px; }
+.hint, .muted { font-size: 12px; line-height: 1.55; }
+.sectiontitle h3, .card h3 { font-size: 15px; }
+.primary, .secondary, .linkbutton,
+button.primary, button.secondary {
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  font-family: var(--font-app);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #35a5ed55;
+  outline-offset: 2px;
+}
+table { width: 100%; border-collapse: collapse; }
+th {
+  font-size: 11px;
+  line-height: 1.35;
+  padding: 13px 10px;
+  white-space: normal;
+}
+td {
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 14px 10px;
+  vertical-align: middle;
+}
+td .subline { font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.badge { font-size: 11px; line-height: 1.25; }
+
+/* Admin user directory: use the available width and wrap long values cleanly. */
+#users { min-width: 0; }
+#users > .tablewrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+#users > .tablewrap table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+#users > .tablewrap th,
+#users > .tablewrap td {
+  padding: 12px 8px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#users > .tablewrap th { font-size: 10px; letter-spacing: .035em; }
+#users > .tablewrap td { font-size: 12px; }
+#users > .tablewrap th:nth-child(1) { width: 13%; }
+#users > .tablewrap th:nth-child(2) { width: 6%; }
+#users > .tablewrap th:nth-child(3) { width: 8%; }
+#users > .tablewrap th:nth-child(4) { width: 8%; }
+#users > .tablewrap th:nth-child(5) { width: 12%; }
+#users > .tablewrap th:nth-child(6),
+#users > .tablewrap th:nth-child(7),
+#users > .tablewrap th:nth-child(8) { width: 8%; }
+#users > .tablewrap th:nth-child(9) { width: 7%; }
+#users > .tablewrap th:nth-child(10) { width: 8%; }
+#users > .tablewrap th:nth-child(11) { width: 14%; }
+#users > .tablewrap td:nth-child(6),
+#users > .tablewrap td:nth-child(7),
+#users > .tablewrap td:nth-child(8),
+#users > .tablewrap td:nth-child(10) { font-variant-numeric: tabular-nums; }
+#users > .tablewrap td:last-child .actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+#users > .tablewrap td:last-child .actions button {
+  min-height: 34px;
+  width: 100%;
+  padding: 7px 8px;
+  font-size: 11px;
+}
+
+/* Admin detail tables share the same readable type scale and predictable sizing. */
+.admin-user-modal .tablewrap { width: 100%; max-width: 100%; overflow-x: auto; }
+.admin-user-modal table { min-width: 620px; }
+.admin-user-modal th { font-size: 11px; }
+.admin-user-modal td { font-size: 12px; }
+
+/* Transactions: remove competing padding rules and keep filters/actions aligned. */
+.transaction-hub { padding: 0 !important; overflow: hidden; }
+.transaction-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  padding: 18px 22px;
+}
+.transaction-toolbar > .actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.transaction-toolbar form.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0;
+}
+.transaction-toolbar .transaction-search {
+  min-width: min(280px, 100%);
+  height: 42px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 9px;
+}
+.transaction-toolbar .transaction-search input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.transaction-toolbar select {
+  width: auto;
+  min-width: 150px;
+  max-width: 190px;
+  height: 42px;
+  margin: 0;
+  font-size: 13px;
+}
+.transaction-toolbar button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+.transaction-tabs { flex-wrap: wrap; gap: 6px; }
+.transaction-tab {
+  min-height: 40px;
+  padding: 9px 13px;
+  font-size: 13px;
+}
+.transaction-tab span { font-size: 11px; }
+.transaction-date-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 22px 0;
+}
+.transaction-date-range label {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #526477;
+}
+.transaction-date-range input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 7px;
+  font-size: 13px;
+}
+.transaction-hub > .hint { margin: 10px 22px 0 !important; }
+.transaction-section { padding: 22px; }
+.transaction-section .sectiontitle { margin-bottom: 13px; }
+.transaction-section .sectiontitle h3 { font-size: 16px; }
+.transaction-section .sectiontitle span { font-size: 11px; }
+.transaction-section .tablewrap { width: 100%; }
+.transaction-section table { width: 100%; }
+.transaction-section th, .transaction-section td { font-size: 12px; }
+.transaction-section td { white-space: normal; overflow-wrap: anywhere; }
+.transaction-section td:first-child { white-space: nowrap; }
+.transaction-hub > .transaction-section:last-child { padding-bottom: 22px; }
+.transaction-hub .actions { gap: 9px; }
+@media (max-width: 900px) {
+  #users > .tablewrap table { min-width: 1120px; table-layout: auto; }
+  #users > .tablewrap th, #users > .tablewrap td { white-space: nowrap; }
+  #users > .tablewrap td:first-child,
+  #users > .tablewrap td:nth-child(5) { white-space: normal; }
+  .transaction-toolbar { align-items: stretch; }
+  .transaction-toolbar > .actions { justify-content: flex-start; }
+}
+@media (max-width: 650px) {
+  .pagehead h1 { font-size: 24px; }
+  .transaction-toolbar { padding: 15px; }
+  .transaction-toolbar > .actions,
+  .transaction-toolbar form.actions { width: 100%; }
+  .transaction-toolbar form.actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .transaction-toolbar .transaction-search { min-width: 0; width: 100%; }
+  .transaction-toolbar > .actions > select { width: 100%; max-width: none; }
+  .transaction-date-range { grid-template-columns: 1fr; gap: 10px; margin: 14px 15px 0; }
+  .transaction-hub > .hint { margin: 10px 15px 0 !important; }
+  .transaction-section { padding: 18px 15px; }
+  .transaction-section table { min-width: 680px; }
+  #users > .tablewrap table { min-width: 1120px; }
+}
