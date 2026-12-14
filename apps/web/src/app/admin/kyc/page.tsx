@@ -99,7 +99,8 @@ export default function AdminKycQueuePage() {
         <p className="hint">Only an account with the ADMIN role can access manual KYC reviews. Access is enforced by the backend.</p>
       </section> : <>
         {loadError && <p className="error" role="alert">{loadError}</p>}
-        {notice && <p className="feedback success-feedback" role="status">{notice}</p>}\n        {data?.amlEnforcementEnabled === false && <p className="error" role="alert" style={{marginTop:14}}>DEMO MODE: AML enforcement is OFF. Manual approvals still require successful provider, identity, government ID match and liveness checks. Do not use for real customers.</p>}
+        {notice && <p className="feedback success-feedback" role="status">{notice}</p>}
+        {data?.amlEnforcementEnabled === false && <p className="error" role="alert" style={{marginTop:14}}>DEMO MODE: AML enforcement is OFF. Manual approvals still require successful provider, identity, government ID match and liveness checks. Do not use for real customers.</p>}
         <section className="card" style={{marginTop:18}}>
           <div className="sectiontitle">
             <div><h3>Awaiting decision</h3><p className="hint">Only the verification reference and basic account details are shown. Raw identity documents, BVN/NIN values and selfie data are not stored or exposed here.</p></div>
