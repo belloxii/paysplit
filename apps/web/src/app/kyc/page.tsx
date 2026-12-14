@@ -12,7 +12,7 @@ import { VerificationStepsCard } from "../../components/kyc/verification-steps-c
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
 
-const terminal = (status: KycSession["status"]) => ["APPROVED", "REJECTED", "FAILED", "ABANDONED"].includes(status);
+const terminal = (status: KycSession["status"]) => ["APPROVED", "REJECTED", "FAILED", "ABANDONED", "REVOKED"].includes(status);
 const awaitingDecision = (status: KycSession["status"]) => ["IN_PROGRESS", "PENDING", "NEEDS_REVIEW"].includes(status);
 const statusText: Record<KycSession["status"], string> = {
   IN_PROGRESS: "In progress",
@@ -22,6 +22,7 @@ const statusText: Record<KycSession["status"], string> = {
   NEEDS_REVIEW: "Needs manual review",
   FAILED: "Failed",
   ABANDONED: "Failed",
+  REVOKED: "Approval revoked",
 };
 
 export default function KycPage() {
@@ -243,7 +244,7 @@ export default function KycPage() {
               <button className="secondary" disabled={refreshing} onClick={() => void loadExistingSession(true)}>{refreshing ? "Refreshing…" : "Refresh status"} <span aria-hidden="true">↻</span></button>
             </div>
           </> : terminal(session.status) ? <>
-            <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>This verification attempt was not successful. You can start a new attempt if Dojah permits another submission.</p></div>
+            <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>This verification attempt is no longer approved. You can submit a fresh verification with Dojah after an administrator revoked the previous approval.</p></div>
             <label className="profile-form-label">Identity document
               <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
                 <option value="NIN">NIN (National Identification Number)</option>
