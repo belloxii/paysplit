@@ -244,7 +244,7 @@ export default function KycPage() {
               <button className="secondary" disabled={refreshing} onClick={() => void loadExistingSession(true)}>{refreshing ? "Refreshing…" : "Refresh status"} <span aria-hidden="true">↻</span></button>
             </div>
           </> : terminal(session.status) ? <>
-            <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>This verification attempt is no longer approved. You can submit a fresh verification with Dojah after an administrator revoked the previous approval.</p></div>
+            <div className="kyc-result"><ShieldCheck size={28}/><h2>{statusText[session.status]}</h2><p>{session.status === "REVOKED" ? "Your previous KYC approval was revoked by an administrator. You can submit a fresh verification with Dojah." : "This verification attempt was not successful. You can start a new attempt if Dojah permits another submission."}</p></div>
             <label className="profile-form-label">Identity document
               <select value={identityType} onChange={event => { setIdentityType(event.target.value as "NIN" | "BVN"); setIdentityNumber(""); setIdentityConsent(false); }}>
                 <option value="NIN">NIN (National Identification Number)</option>
