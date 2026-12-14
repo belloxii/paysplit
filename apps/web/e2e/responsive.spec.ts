@@ -93,7 +93,7 @@ test("verification link confirmation offers sign-in after success", async ({ pag
   await page.getByRole("button", { name: /verify email/i }).click();
 
   await expect(page.getByRole("heading", { name: /email verified/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /continue to sign in/i })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("link", { name: /continue to sign in/i })).toHaveAttribute("href", "/login?next=%2Fonboarding%2Fprofile");
 });
 
 test("verification page can resend a link", async ({ page }) => {
