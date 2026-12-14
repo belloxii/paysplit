@@ -100,6 +100,7 @@ export default function AdminKycQueuePage() {
       </section> : <>
         {loadError && <p className="error" role="alert">{loadError}</p>}
         {notice && <p className="feedback success-feedback" role="status">{notice}</p>}
+        {data?.amlEnforcementEnabled === false && <p className="error" role="alert" style={{marginTop:14}}>DEMO MODE: AML enforcement is OFF. Manual approvals still require successful provider, identity, government ID match and liveness checks. Do not use for real customers.</p>}
         <section className="card" style={{marginTop:18}}>
           <div className="sectiontitle">
             <div><h3>Awaiting decision</h3><p className="hint">Only the verification reference and basic account details are shown. Raw identity documents, BVN/NIN values and selfie data are not stored or exposed here.</p></div>
@@ -132,7 +133,7 @@ export default function AdminKycQueuePage() {
             <p><b>Government ID type:</b> {selected.idType ?? "Unavailable"}</p>
             <p><b>Overall provider check:</b> {checkLabel(selected.providerOverallStatus)}</p>
             <p><b>Original Dojah AML result:</b> {checkLabel(selected.amlStatus)}</p>
-            <p><b>AML compliance decision:</b> {selected.amlClearedAfterReview ? "Cleared after review" : "Not cleared"}</p>
+            <p><b>AML compliance decision:</b> {selected.amlClearedAfterReview ? "Cleared after review" : selected.amlStatus === true ? "Passed by Dojah" : data?.amlEnforcementEnabled === false ? "Bypassed in demo mode" : "Not cleared"}</p>
             {selected.amlClearedAfterReview && <p><b>AML review reason:</b> {selected.amlReviewReason ?? "Recorded"}</p>}
             <p><b>Identity checks:</b> {checkLabel(selected.identityChecksPassed)}</p>
             <p><b>Captured NIN/BVN match:</b> {checkLabel(selected.identityMatchesDojah)}</p>
@@ -149,7 +150,7 @@ export default function AdminKycQueuePage() {
               && selected.identityMatchesDojah === true
               && selected.livenessPassed === true
               && <button className="secondary" disabled={busy||!reason.trim()} onClick={()=>void clearAml()}><ShieldCheck size={16}/>{busy?"Saving…":"Clear AML after review"}</button>}
-            <button className="primary" disabled={busy||!reason.trim()||(!selected.amlClearedAfterReview && selected.amlStatus !== true)||selected.providerOverallStatus !== true||selected.identityChecksPassed !== true||selected.identityMatchesDojah !== true||selected.livenessPassed !== true} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
+            <button className="primary" disabled={busy||!reason.trim()||(data?.amlEnforcementEnabled !== false && !selected.amlClearedAfterReview && selected.amlStatus !== true)||selected.providerOverallStatus !== true||selected.identityChecksPassed !== true||selected.identityMatchesDojah !== true||selected.livenessPassed !== true} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
             <button className="secondary" disabled={busy||!reason.trim()} onClick={()=>void decide("REJECT")}><XCircle size={16}/>Reject verification</button>
           </div>
         </section>}
