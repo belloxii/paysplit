@@ -156,7 +156,7 @@ export default function TransactionsPage() {
         }
       />
       {error && <p className="error" role="alert">{error}</p>}
-      <section className="card transaction-hub" style={{ marginTop: 20, padding: "clamp(16px, 2.5vw, 28px)" }}>
+      <section className="card transaction-hub" style={{ marginTop: 20 }}>
         <div className="transaction-toolbar">
           <div className="transaction-tabs" role="tablist" aria-label="Transaction type">
             {(["ALL", "DEPOSITS", "PAYOUTS"] as ActivityFilter[]).map((item) => (
@@ -194,7 +194,7 @@ export default function TransactionsPage() {
             </select>
           </div>
         </div>
-        <div className="tworow" style={{ marginTop: 14 }}>
+        <div className="transaction-date-range">
           <label>From date<input type="date" value={from} max={to || undefined} onChange={(event) => changeFrom(event.target.value)} /></label>
           <label>To date<input type="date" value={to} min={from || undefined} onChange={(event) => changeTo(event.target.value)} /></label>
         </div>
