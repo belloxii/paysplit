@@ -305,7 +305,7 @@ export function verifyFlutterwavePayment(txRef: string, transactionId: number) {
 export interface KycSession {
   id: string;
   referenceId: string;
-  status: "IN_PROGRESS" | "PENDING" | "APPROVED" | "NEEDS_REVIEW" | "REJECTED" | "FAILED" | "ABANDONED";
+  status: "IN_PROGRESS" | "PENDING" | "APPROVED" | "NEEDS_REVIEW" | "REJECTED" | "FAILED" | "ABANDONED" | "REVOKED";
   createdAt: string;
   widgetId: string;
   appId: string;
@@ -776,6 +776,12 @@ export interface AdminKycReviewDecision {
 export function getAdminKycReviews(page = 0, size = 20) {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
   return request<AdminKycReviewPage>(`/admin/kyc/reviews?${params.toString()}`);
+}
+export function revokeAdminUserKycApproval(userId: string, reason: string) {
+  return request<{ sessionId: string; userId: string; status: "REVOKED"; revokedBy: string; revokedAt: string; reason: string }>(
+    `/admin/users/${encodeURIComponent(userId)}/kyc/revoke`,
+    { method: "POST", body: JSON.stringify({ reason }) },
+  );
 }
 export function decideAdminKycReview(sessionId: string, decision: "APPROVE" | "REJECT", reason: string) {
   return request<AdminKycReviewDecision>(`/admin/kyc/reviews/${encodeURIComponent(sessionId)}/decision`, {
