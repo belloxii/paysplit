@@ -785,6 +785,7 @@ export interface AdminKycReviewPage {
   size: number;
   totalElements: number;
   totalPages: number;
+  amlEnforcementEnabled: boolean;
 }
 export interface AdminKycReviewDecision {
   sessionId: string;
