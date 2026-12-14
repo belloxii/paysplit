@@ -24,12 +24,20 @@ export default function AdminSettingsPage() {
   const [loadError, setLoadError] = useState("");
   const [profileError, setProfileError] = useState("");
   const [passwordError, setPasswordError] = useState("");
-  const [notice, setNotice] = useState("");\n  const [amlSettings, setAmlSettings] = useState<AdminKycAmlEnforcementSettings | null>(null);\n  const [amlSettingsError, setAmlSettingsError] = useState("");\n  const [savingAmlSettings, setSavingAmlSettings] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [amlSettings, setAmlSettings] = useState<AdminKycAmlEnforcementSettings | null>(null);
+  const [amlSettingsError, setAmlSettingsError] = useState("");
+  const [savingAmlSettings, setSavingAmlSettings] = useState(false);
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
     let active = true;
-    getAdminKycAmlEnforcementSettings().then(value => {\n      if (active) setAmlSettings(value);\n    }).catch(cause => {\n      if (active) setAmlSettingsError(cause instanceof Error ? cause.message : "Unable to load AML enforcement settings.");\n    });\n    getProfile().then(value => {
+    getAdminKycAmlEnforcementSettings().then(value => {
+      if (active) setAmlSettings(value);
+    }).catch(cause => {
+      if (active) setAmlSettingsError(cause instanceof Error ? cause.message : "Unable to load AML enforcement settings.");
+    });
+    getProfile().then(value => {
       if (!active) return;
       setProfile(value);
       const parts = (value.fullName ?? "").trim().split(/\s+/);
