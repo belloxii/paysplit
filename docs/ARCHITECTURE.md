@@ -2,30 +2,41 @@
 
 ## Architecture decision
 
-PaySplit will use a separately deployed React frontend and Spring Boot backend. The applications live in independent GitHub repositories and communicate through a versioned JSON REST API.
+PaySplit uses two independently maintained repositories and separately deployed applications:
+
+- A Next.js 15 / React 19 / TypeScript frontend in `belloxii/paysplit`.
+- A Java 21 / Spring Boot 3.5.7 REST API in `belloxii/paysplit-api`.
+
+The frontend communicates with the backend through the versioned `/api/v1` JSON API. PostgreSQL is the system of record, and Flyway manages schema changes.
 
 ## System overview
 
 ```text
 Browser
   |
+  | HTTPS
   v
-Next.js (React + TypeScript)
-  | HTTPS / JSON REST
+Vercel-hosted Next.js frontend
+  |
+  | HTTPS / JSON REST (public API hostname and TLS setup pending)
+  v
+Nginx reverse proxy on AWS EC2
+  |
+  | localhost:8080
   v
 Spring Boot API
   |-- Spring Security: authentication and authorisation
+  |-- Identity/KYC: Dojah sessions and signed webhook decisions
+  |-- Collections and payouts: Flutterwave integration
   |-- Allocation domain: rules, previews and execution orchestration
-  |-- Deposit domain: idempotent deposit intake
-  |-- Ledger domain: immutable allocation records and audit events
+  |-- Wallet and ledger domain: balanced postings and audit history
+  |-- Salary-cycle and notification services
   |
   v
-PostgreSQL
+Neon-hosted PostgreSQL
   |
   +-- Flyway-managed schema migrations
 ```
-
-A payment-provider adapter will isolate provider-specific operations. The first demonstrable flow will use simulated deposits and/or provider test credentials where the provider supports the required operation. No production money movement is implied.
 
 ## Repository boundaries
 
@@ -34,7 +45,7 @@ A payment-provider adapter will isolate provider-specific operations. The first 
 - Next.js App Router and React UI.
 - TypeScript view models and API client.
 - Forms, validation feedback, allocation preview and activity screens.
-- Public project README, architecture notes and tool-choice writeup.
+- Public project README and product/architecture/tool-choice documentation.
 
 ### Backend: `belloxii/paysplit-api`
 
@@ -43,74 +54,68 @@ A payment-provider adapter will isolate provider-specific operations. The first 
 - Spring Security authentication and resource-level authorisation.
 - Spring Data JPA / Hibernate persistence.
 - PostgreSQL and Flyway migrations.
-- JUnit 5 and Mockito tests.
+- JUnit 5 and PostgreSQL-backed integration tests.
+- Flutterwave collections/payouts and Dojah identity-verification adapters.
 
-The backend source is maintained at [belloxii/paysplit-api](https://github.com/belloxii/paysplit-api).
-
-## Initial domain model
+## Core domain concepts
 
 - **User:** owns a private PaySplit workspace.
-- **AllocationRule:** destination label, rule type, value, priority, enabled state and optional recipient details.
+- **AllocationRule:** fixed-amount or percentage rule, priority, enabled state and selected wallet/beneficiary destination.
 - **Deposit:** an incoming income event with currency, amount, source, provider reference and processing status.
-- **AllocationRun:** one processing attempt for a deposit, with an idempotency key and overall status.
-- **AllocationEntry:** the amount assigned to one destination during an allocation run.
+- **AllocationRun:** one processing attempt for a verified deposit or permitted manual allocation, protected by idempotency.
+- **AllocationEntry:** the amount assigned to a destination during an allocation run.
+- **Wallet:** Available, Savings and Pending payouts balances represented by ledger accounts.
+- **Transfer:** a provider-backed payout with a persisted status and reconciliation reference.
 - **AuditEvent:** append-only record of important actions and state transitions.
 
-Amounts are represented as integer minor units. For NGN, ₦1,000.00 is stored as 100000 kobo.
+Amounts are represented as integer minor units. For NGN, ₦1,000.00 is stored as 100000 kobo. Percentage rules use basis points.
 
-## Allocation invariants
+## Financial and security invariants
 
-1. A deposit amount must be positive.
-2. Every amount is represented in integer minor units.
-3. A fixed allocation must be non-negative.
-4. A percentage must be greater than zero and no greater than 100%.
-5. The sum of allocations must never exceed the deposit.
-6. The unallocated balance must equal deposit amount minus the sum of allocations.
-7. The allocation entries for one deposit are committed atomically.
-8. Replaying the same provider reference/idempotency key must not create a second allocation run.
-9. A repeated idempotency key with a different payload must be rejected rather than silently treated as the same request.
-10. A user can only access their own rules, deposits and allocation records.
+1. A deposit amount must be positive and represented in integer minor units.
+2. Fixed allocations cannot be negative; percentage allocations must be greater than zero and no greater than 100%.
+3. Allocation ordering is deterministic and the total allocation cannot exceed the available amount.
+4. Unallocated funds remain available and are not silently discarded.
+5. Every ledger movement is represented by balanced debit and credit entries.
+6. Allocation, deposit and ledger writes are transactional and protected against duplicate provider references and idempotency keys.
+7. A repeated idempotency key with a different payload must be rejected.
+8. A user can only access their own rules, wallets, beneficiaries, deposits and transfer records.
+9. KYC approval is based on signed, server-verified provider evidence; browser widget callbacks are not authoritative.
+10. Payout funds are reserved before provider initiation. Ambiguous outcomes remain reserved for reconciliation; verified failures are refunded idempotently.
+11. Provider secrets, webhook secrets and beneficiary encryption keys remain on the backend.
 
 ## Processing lifecycle
 
-```text
-RECEIVED
-   |
-   v
-VALIDATED
-   |
-   v
-ALLOCATING
-   |
-   +----> FAILED (with reason and audit event)
-   |
-   v
-ALLOCATED
-   |
-   v
-AWAITING_TRANSFER / SIMULATED
-   |
-   v
-COMPLETED (only when provider confirms the relevant operation)
-```
+A provider-backed collection is accepted only after server-side verification. The backend then records the deposit, posts the corresponding wallet ledger entries, executes eligible allocation rules and queues any beneficiary payouts. Payout completion or failure is resolved through verified provider status and webhook events.
 
-For the initial demo, simulated execution is explicitly labelled. A future live provider adapter must distinguish accepted, pending, failed and confirmed transfer states and must reconcile asynchronous provider webhooks.
+Simulated deposits are labelled and retained for demonstration/history only. They never credit a wallet or initiate a real payout.
 
 ## API conventions
 
-- Prefix endpoints with `/api/v1`.
+- Prefix application endpoints with `/api/v1`.
 - Use JSON request and response bodies.
-- Validate all input at the API boundary and again enforce domain invariants in services.
-- Return consistent error responses with a stable error code and useful message.
-- Never trust a user ID supplied by the browser; derive the authenticated principal from the security context.
+- Validate input at API boundaries and enforce financial invariants in domain services.
+- Derive the user identity from the authenticated security context; never trust a browser-supplied user ID.
+- Require idempotency keys for money-moving operations where specified.
+- Verify provider webhooks using their configured signatures/secrets and independently verify provider transactions where supported.
 - Keep provider secrets on the server and out of the frontend repository.
 
-## Deployment shape
+## Current deployment
 
-- Frontend: deploy the Next.js application to a platform that supports Next.js.
-- Backend: deploy the Spring Boot application to a Java-compatible host.
-- Database: managed PostgreSQL with network access restricted to the backend.
-- Secrets: configured as deployment environment variables, never committed.
-- CI: run frontend checks and backend tests/builds on pull requests.
+- **Frontend:** https://paysplit-finance.vercel.app/ (Vercel).
+- **Backend:** Spring Boot service installed and running under systemd on AWS EC2, listening internally on port 8080.
+- **Database:** Neon PostgreSQL. The deployed application connected successfully; Flyway validated 40 migrations and applied migrations 39 and 40, bringing the schema to version 40.
+- **Reverse proxy and public API:** Nginx is installed on EC2, but the public reverse-proxy and HTTPS endpoint still need to be completed and verified.
+- **Frontend/API integration:** The Vercel API base URL and backend CORS allowlist must use the final HTTPS API hostname. The frontend must not call the backend using a relative path or plain HTTP from its HTTPS origin.
 
-The final hosting providers will be recorded in the tool-choice writeup after free-tier limits and current deployment requirements are verified.
+The backend process starting successfully does not, by itself, prove public reachability, TLS, CORS, webhook delivery or successful provider sandbox round trips. Those remain deployment acceptance checks.
+
+## Deployment and secrets
+
+- The frontend is deployed independently on Vercel.
+- The API runs as a systemd-managed Spring Boot service on Ubuntu EC2.
+- The database is managed PostgreSQL on Neon.
+- Nginx is intended to terminate public HTTPS and proxy requests to the backend's internal port 8080.
+- Set `NEXT_PUBLIC_API_BASE_URL` in Vercel to the final absolute HTTPS API URL ending in `/api/v1`.
+- Set backend `CORS_ALLOWED_ORIGINS` to the exact frontend origin, `https://paysplit-finance.vercel.app`.
+- Store JWT, database, Flutterwave, Dojah, SMTP and beneficiary-protection secrets only in backend environment/secret configuration. Never commit them or expose them through `NEXT_PUBLIC_*` variables.
