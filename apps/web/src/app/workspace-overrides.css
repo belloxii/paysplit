@@ -1,49 +1,231 @@
-/* Workspace readability and profile-menu dismissal improvements. */
-.figma-shell {
-  font-size: 15px;
-}
+/* Consistent, moderate typography across the signed-in workspace and admin pages. */
+.figma-shell { font-size: 15px; }
 
-/* Raise the small utility text used throughout the signed-in workspace by 1px
-   while leaving display headings and monetary figures on their existing scale. */
-.figma-shell :where(
-  .navlink,
-  .utility-link,
-  .figma-page-breadcrumb,
-  .pagehead p,
-  .hint,
-  .helper-text,
-  .muted,
-  .empty,
-  .feedback,
-  .header-popover,
-  .header-profile-dropdown,
-  .profile-menu-item,
-  .profile-menu-identity,
-  .badge,
-  .kyc-status-badge,
-  .sandbox-label,
-  label,
-  th,
-  td,
-  .notificationbody p,
-  .notificationbody small
-) {
-  font-size: calc(1em + 1px);
+/* Header and navigation */
+.figma-shell .navlink,
+.figma-shell .utility-link,
+.figma-shell .figma-page-breadcrumb { font-size: 12px; line-height: 1.4; }
+.figma-shell .kyc-status-badge {
+  font-size: 11px; line-height: 1.2; letter-spacing: .25px;
+  padding: 5px 9px; min-height: 25px;
 }
+.figma-shell .header-popover,
+.figma-shell .header-profile-dropdown,
+.figma-shell .profile-menu-item,
+.figma-shell .profile-menu-identity { font-size: 13px; line-height: 1.45; }
 
-.figma-shell :where(input, select, textarea) {
-  font-size: 14px;
+/* Page copy, helper text and controls */
+.figma-shell .pagehead p,
+.figma-shell .hint,
+.figma-shell .helper-text,
+.figma-shell .muted,
+.figma-shell .empty,
+.figma-shell .feedback { font-size: 13px; line-height: 1.55; }
+.figma-shell .pagehead small,
+.figma-shell .eyebrow { font-size: 11px; }
+.figma-shell :where(input, select, textarea) { font-size: 14px; }
+.figma-shell .badge { font-size: 11px; line-height: 1.25; }
+
+/* Onboarding */
+.figma-shell .onboarding-progress-head small { font-size: 11px; line-height: 1.35; }
+.figma-shell .onboarding-progress-head h2 { font-size: 18px; line-height: 1.35; }
+.figma-shell .onboarding-progress-head > b { font-size: 23px; }
+.figma-shell .onboarding-progress-card > .hint { font-size: 12px; line-height: 1.6; }
+.figma-shell .onboarding-checklist .sectiontitle span { font-size: 11px; line-height: 1.35; }
+.figma-shell .onboarding-step-copy > small { font-size: 10px; line-height: 1.35; }
+.figma-shell .onboarding-step-copy > b { font-size: 13px; line-height: 1.4; }
+.figma-shell .onboarding-step-copy > p { font-size: 12px; line-height: 1.55; }
+.figma-shell .onboarding-step-copy > span,
+.figma-shell .onboarding-step-action { font-size: 11px; line-height: 1.4; }
+
+/* Workspace tables */
+.figma-shell table th { font-size: 11px; line-height: 1.4; }
+.figma-shell table td { font-size: 13px; line-height: 1.5; }
+.figma-shell table td .subline { font-size: 11px; line-height: 1.4; }
+.figma-shell table .badge { font-size: 11px; }
+
+/* Admin tables need explicit overrides for their more-specific legacy rules. */
+.admin-main { font-size: 14px; }
+.admin-main :where(p, label, input, select, textarea, button, .hint, .muted) {
+  font-size: 13px; line-height: 1.5;
+}
+.admin-main table th { font-size: 11px; line-height: 1.4; }
+.admin-main table td { font-size: 13px; line-height: 1.5; }
+.admin-main table td .subline { font-size: 11px; }
+.admin-main .badge { font-size: 11px; }
+.admin-main #users > .tablewrap th { font-size: 11px; }
+.admin-main #users > .tablewrap td { font-size: 13px; }
+.admin-main .admin-user-modal th { font-size: 11px; }
+.admin-main .admin-user-modal td { font-size: 13px; }
+
+/* Keep the scale balanced on smaller screens. */
+@media (max-width: 760px) {
+  .figma-shell .onboarding-step-copy > b { font-size: 12px; }
+  .figma-shell .onboarding-step-copy > p { font-size: 12px; }
+  .figma-shell .onboarding-step-action { font-size: 11px; }
+  .figma-shell table th { font-size: 11px; }
+  .figma-shell table td { font-size: 12px; }
+  .admin-main #users > .tablewrap td { font-size: 12px; }
 }
 
 .header-profile-menu[open] .header-profile-dropdown {
   animation: profile-menu-enter 120ms ease-out;
 }
-
 @keyframes profile-menu-enter {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .header-profile-menu[open] .header-profile-dropdown { animation: none; }
+}
+
+
+/* Admin KYC approval revocation: visually distinct, structured and accessible. */
+.admin-kyc-revocation {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid #f0caca;
+  border-left: 4px solid #c65353;
+  border-radius: 13px;
+  background: #fffafa;
+}
+.admin-kyc-revocation-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.admin-kyc-revocation-icon {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #fdecec;
+  color: #a83232;
+}
+.admin-kyc-revocation-heading h4 {
+  margin: 0;
+  color: #842d2d;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.admin-kyc-revocation-tag {
+  display: inline-block;
+  margin-top: 4px;
+  color: #a34b4b;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+.admin-kyc-revocation-description {
+  max-width: 760px;
+  margin: 0;
+  color: #6d4b4b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.admin-kyc-revocation-field {
+  display: grid;
+  gap: 7px;
+}
+.admin-kyc-revocation-field label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #344256;
+  font-size: 12px;
+  font-weight: 700;
+}
+.admin-kyc-revocation-field label span {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #fce8e8;
+  color: #a83232;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.admin-kyc-revocation-field textarea {
+  width: 100%;
+  min-height: 104px;
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid #e5caca;
+  border-radius: 9px;
+  background: #fff;
+  color: #26384b;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.admin-kyc-revocation-field textarea:focus {
+  border-color: #c65353;
+  outline: 3px solid #c6535322;
+}
+.admin-kyc-revocation-field-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 18px;
+}
+.admin-kyc-revocation-field-footer > span,
+.admin-kyc-revocation-field-footer small {
+  color: #8792a0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.admin-kyc-revocation-field-footer small {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.admin-kyc-revocation-error {
+  margin: 0;
+  color: #a83232;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.admin-kyc-revocation-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+.admin-kyc-revoke-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border: 1px solid #a83232;
+  border-radius: 9px;
+  background: #a83232;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.admin-kyc-revoke-button:hover:not(:disabled) {
+  border-color: #842525;
+  background: #842525;
+}
+.admin-kyc-revoke-button:focus-visible {
+  outline: 3px solid #c6535355;
+  outline-offset: 2px;
+}
+.admin-kyc-revoke-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .admin-kyc-revocation { padding: 16px; gap: 12px; }
+  .admin-kyc-revocation-actions { justify-content: stretch; }
+  .admin-kyc-revoke-button { width: 100%; }
 }
