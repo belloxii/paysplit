@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./workspace-overrides.css";
 import { NumberInputGuard } from "../components/ui/number-input-guard";
 
 export const metadata: Metadata = {
