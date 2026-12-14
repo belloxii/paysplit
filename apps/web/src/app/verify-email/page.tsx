@@ -14,7 +14,7 @@ function SixDigitCodeInput({ value, onChange, disabled = false }: {
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
 
   function updateFrom(index: number, rawValue: string) {
-    const digits = rawValue.replace(/\\D/g, "");
+    const digits = rawValue.replace(/\D/g, "");
     if (!digits) {
       const next = value.padEnd(6, " ").split("");
       next[index] = " ";
@@ -26,13 +26,12 @@ function SixDigitCodeInput({ value, onChange, disabled = false }: {
     digits.slice(0, 6 - index).split("").forEach((digit, offset) => {
       next[index + offset] = digit;
     });
-    const nextValue = next.join("").slice(0, 6);
     onChange(next.join(""));
     inputs.current[Math.min(index + digits.length, 5)]?.focus();
   }
 
   function handlePaste(event: ClipboardEvent<HTMLDivElement>) {
-    const digits = event.clipboardData.getData("text").replace(/\\D/g, "").slice(0, 6);
+    const digits = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
     if (!digits) return;
     event.preventDefault();
     onChange(digits.padEnd(6, " "));
@@ -61,7 +60,7 @@ function SixDigitCodeInput({ value, onChange, disabled = false }: {
           value={value[index] && value[index] !== " " ? value[index] : ""}
           onChange={event => updateFrom(index, event.target.value)}
           onKeyDown={event => {
-            if (event.key === "Backspace" && !value[index] && index > 0) {
+            if (event.key === "Backspace" && (!value[index] || value[index] === " ") && index > 0) {
               inputs.current[index - 1]?.focus();
             } else if (event.key === "ArrowLeft" && index > 0) {
               event.preventDefault();
@@ -137,7 +136,7 @@ export default function VerifyEmailPage() {
     setError("");
     setBusy(true);
     try {
-      await confirmEmailVerificationOtp(code.replace(/\\s/g, ""));
+      await confirmEmailVerificationOtp(code.replace(/\s/g, ""));
       setVerified(true);
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "This verification code is invalid or expired.");
@@ -178,7 +177,7 @@ export default function VerifyEmailPage() {
               <form onSubmit={confirmWithCode}>
                 <label>Six-digit verification code</label>
                 <SixDigitCodeInput value={code} onChange={setCode} disabled={busy}/>
-                <button className="primary full" disabled={busy || code.replace(/\\s/g, "").length !== 6}>
+                <button className="primary full" disabled={busy || code.replace(/\s/g, "").length !== 6}>
                   {busy ? "Verifying…" : "Verify with code"} <ArrowRight size={16}/>
                 </button>
               </form>
@@ -198,7 +197,7 @@ export default function VerifyEmailPage() {
                 <form onSubmit={confirmWithCode} className="verification-code-form">
                   <label>Six-digit verification code</label>
                   <SixDigitCodeInput value={code} onChange={setCode} disabled={busy}/>
-                  <button className="primary full" disabled={busy || code.replace(/\\s/g, "").length !== 6}>
+                  <button className="primary full" disabled={busy || code.replace(/\s/g, "").length !== 6}>
                     {busy ? "Verifying…" : "Verify email with code"} <ArrowRight size={16}/>
                   </button>
                 </form>
