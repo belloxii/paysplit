@@ -156,7 +156,7 @@ export default function TransactionsPage() {
         }
       />
       {error && <p className="error" role="alert">{error}</p>}
-      <section className="card transaction-hub" style={{ marginTop: 20 }}>
+      <section className="card transaction-hub" style={{ marginTop: 20, padding: "clamp(16px, 2.5vw, 28px)" }}>
         <div className="transaction-toolbar">
           <div className="transaction-tabs" role="tablist" aria-label="Transaction type">
             {(["ALL", "DEPOSITS", "PAYOUTS"] as ActivityFilter[]).map((item) => (
