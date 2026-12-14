@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   ArrowDownToLine,
+  ArrowLeft,
   ArrowLeftRight,
   ArrowUpRight,
   Bell,
@@ -106,6 +107,11 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     } finally { setMarkingNotification(null); }
   }
 
+  function goBack() {
+    if (window.history.length > 1) router.back();
+    else router.push("/dashboard");
+  }
+
   function signOut() {
     const confirmed = window.confirm("Are you sure you want to log out of PaySplit?");
     if (!confirmed) return;
@@ -170,7 +176,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         <span className="sandbox-label">SANDBOX · TEST ENVIRONMENT</span>
       </div>
       <main className="figma-main" id="main-content" tabIndex={-1}>
-        <div className="figma-page-context"><span>Workspace</span><span aria-hidden="true">/</span><b>{title}</b></div>
+        <div className="figma-page-context"><div className="figma-page-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><b>{title}</b></div><button type="button" className="secondary small breadcrumb-back-button" onClick={goBack}><ArrowLeft size={14} />Back</button></div>
         <div className="content">{children}</div>
       </main>
       <nav className="bottomnav figma-bottomnav" aria-label="Mobile navigation">
