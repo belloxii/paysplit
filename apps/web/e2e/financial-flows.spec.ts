@@ -48,3 +48,56 @@ test("six-digit email verification accepts a pasted code and confirms success", 
   expect(confirmationBody).toEqual(expect.objectContaining({ code: "482619" }));
   await expect(page.getByRole("link", { name: /continue to sign in/i })).toBeVisible();
 });
+
+
+test("registration sends the user to email verification after account creation", async ({ page }) => {
+  let registration: unknown;
+  await page.route("**/api/v1/auth/register", async route => {
+    registration = route.request().postDataJSON();
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({ message: "Verification email sent." }),
+    });
+  });
+
+  await page.goto("/register");
+  await page.getByLabel("First name").fill("Ada");
+  await page.getByLabel("Last name").fill("Lovelace");
+  await page.getByLabel("Email address").fill("ada@example.com");
+  await page.getByLabel("Create password").fill("A-secure-test-password-123");
+  await page.getByRole("button", { name: /create account/i }).click();
+
+  await expect(page).toHaveURL(/\/verify-email\?sent=1&email=ada%40example\.com$/);
+  expect(registration).toEqual(expect.objectContaining({
+    fullName: "Ada Lovelace",
+    email: "ada@example.com",
+    password: "A-secure-test-password-123",
+  }));
+});
+
+test("registration displays a server-side duplicate-email error", async ({ page }) => {
+  await page.route("**/api/v1/auth/register", route => route.fulfill({
+    status: 409,
+    contentType: "application/json",
+    body: JSON.stringify({ message: "An account with this email already exists." }),
+  }));
+
+  await page.goto("/register");
+  await page.getByLabel("First name").fill("Ada");
+  await page.getByLabel("Last name").fill("Lovelace");
+  await page.getByLabel("Email address").fill("ada@example.com");
+  await page.getByLabel("Create password").fill("A-secure-test-password-123");
+  await page.getByRole("button", { name: /create account/i }).click();
+
+  await expect(page.locator("p.error")).toContainText(/already exists/i);
+  await expect(page).toHaveURL(/\/register$/);
+});
+
+test("salary and KYC workspaces redirect unauthenticated visitors to sign in", async ({ page }) => {
+  await page.goto("/salary");
+  await expect(page).toHaveURL(/\/login$/);
+
+  await page.goto("/kyc");
+  await expect(page).toHaveURL(/\/login$/);
+});
