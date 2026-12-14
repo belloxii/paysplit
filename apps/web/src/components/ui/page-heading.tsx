@@ -13,11 +13,13 @@ export function PageHeading({ eyebrow, title, description, action }: { eyebrow: 
 
   return (
     <div className="pagehead">
-      <div>
-        <button type="button" className="secondary small page-back-button" onClick={goBack}>
-          <ArrowLeft size={15} /> Back
-        </button>
-        <small>{eyebrow}</small>
+      <div className="pagehead-copy">
+        <div className="pagehead-topline">
+          <small>{eyebrow}</small>
+          <button type="button" className="secondary small page-back-button" onClick={goBack}>
+            <ArrowLeft size={15} /> Back
+          </button>
+        </div>
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
