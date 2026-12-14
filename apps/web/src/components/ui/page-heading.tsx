@@ -1,3 +1,27 @@
+"use client";
+
+import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
+
 export function PageHeading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: React.ReactNode }) {
-  return <div className="pagehead"><div><small>{eyebrow}</small><h1>{title}</h1><p>{description}</p></div>{action}</div>;
+  const router = useRouter();
+
+  function goBack() {
+    if (window.history.length > 1) router.back();
+    else router.push("/dashboard");
+  }
+
+  return (
+    <div className="pagehead">
+      <div>
+        <button type="button" className="secondary small page-back-button" onClick={goBack}>
+          <ArrowLeft size={15} /> Back
+        </button>
+        <small>{eyebrow}</small>
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </div>
+      {action}
+    </div>
+  );
 }
