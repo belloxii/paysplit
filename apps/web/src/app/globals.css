@@ -823,6 +823,12 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .profile-identity-card{padding:17px 15px 14px;border-radius:15px;background:linear-gradient(145deg,#eaf7ff 0%,#f5fbff 100%);border:1px solid #e3f1fa}
 .profile-identity-top{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #dcecf6}
 .profile-avatar-large{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;background:#d8efff;color:#168bd5;font-size:17px;font-weight:800;border:3px solid #fff;box-shadow:0 1px 4px #9ab8ca55}
+.profile-avatar-image{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+.profile-photo-input{display:none}
+.profile-photo-button{cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.profile-photo-button:hover:not(:disabled){background:#f0f9ff;border-color:#4aa6dc}
+.profile-photo-button:focus-visible{outline:3px solid #168bd5;outline-offset:2px}
+.profile-photo-error{font-size:11px;color:#c0392b;margin:7px 0 0;text-align:center}
 .profile-identity-top h2{font-size:15px;margin:0 0 5px;color:#1e2b3b}
 .profile-tier{font-size:10px;color:#8794a2}.profile-tier.verified{color:#168651;font-weight:700}
 .profile-meta-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:13px;font-size:10px}

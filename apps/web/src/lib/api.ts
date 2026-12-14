@@ -186,6 +186,7 @@ export interface UserProfile {
   employerName: string | null;
   emailVerified: boolean;
   createdAt: string;
+  profilePhotoUrl: string | null;
 }
 export function getUserDataExport() {
   return request<Record<string, unknown>>("/profile/export");
@@ -193,6 +194,46 @@ export function getUserDataExport() {
 
 export function getProfile() {
   return request<UserProfile>("/profile");
+}
+
+export async function getProfilePhoto(): Promise<Blob | null> {
+  const token = getAccessToken();
+  if (!token) {
+    redirectToLogin();
+    throw new ApiError("Your session is unavailable. Please sign in again.", 401);
+  }
+  const response = await fetch(`${API_BASE_URL}/profile/photo`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new ApiError("Unable to load your profile photo.", response.status);
+  return response.blob();
+}
+
+export async function uploadProfilePhoto(file: File): Promise<UserProfile> {
+  const token = getAccessToken();
+  if (!token) {
+    redirectToLogin();
+    throw new ApiError("Your session is unavailable. Please sign in again.", 401);
+  }
+  const form = new FormData();
+  form.append("file", file, "profile-photo.jpg");
+  const response = await fetch(`${API_BASE_URL}/profile/photo`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    let message = "Unable to upload your profile photo.";
+    try {
+      const body = await response.json();
+      message = body.message ?? body.detail ?? body.error ?? message;
+    } catch { /* keep fallback */ }
+    throw new ApiError(message, response.status);
+  }
+  return response.json() as Promise<UserProfile>;
 }
 export function updateProfile(input: {
   fullName: string; phone: string | null; countryCode: string;

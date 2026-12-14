@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -12,7 +12,7 @@ import {
   getProfile, getSavingsWallets, getSalarySchedule, getVirtualAccounts, getWallets, WalletAccount,
   createPermanentVirtualAccount, NotificationPreferences, SalaryFrequency, SavingsWallet,
   UserProfile, VirtualAccount, updateNotificationPreferences, updateProfile,
-  saveSalarySchedule
+  saveSalarySchedule, getProfilePhoto, uploadProfilePhoto
 } from "../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
@@ -30,6 +30,47 @@ const money = (minor: number, currency: string) =>
 
 const dateLabel = (value: string) =>
   new Intl.DateTimeFormat("en-NG", { month: "long", year: "numeric" }).format(new Date(value));
+
+
+async function compressProfilePhoto(file: File): Promise<File> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    if (bitmap.width > 6000 || bitmap.height > 6000) {
+      throw new Error("Choose an image with dimensions below 6000 × 6000 pixels.");
+    }
+    const side = Math.min(bitmap.width, bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Your browser could not process this image.");
+    context.drawImage(
+      bitmap,
+      (bitmap.width - side) / 2,
+      (bitmap.height - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      256,
+      256,
+    );
+    const blob = await new Promise<Blob | null>(resolve =>
+      canvas.toBlob(resolve, "image/jpeg", 0.58),
+    );
+    if (!blob) throw new Error("Your browser could not compress this image.");
+    if (blob.size > 150 * 1024) {
+      const smaller = await new Promise<Blob | null>(resolve =>
+        canvas.toBlob(resolve, "image/jpeg", 0.42),
+      );
+      if (!smaller) throw new Error("Your browser could not compress this image.");
+      return new File([smaller], "profile-photo.jpg", { type: "image/jpeg" });
+    }
+    return new File([blob], "profile-photo.jpg", { type: "image/jpeg" });
+  } finally {
+    bitmap.close();
+  }
+}
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -58,6 +99,10 @@ export default function ProfilePage() {
   const [preferencesError, setPreferencesError] = useState("");
   const [accountError, setAccountError] = useState("");
   const [notice, setNotice] = useState("");
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
@@ -94,6 +139,58 @@ export default function ProfilePage() {
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [router]);
+
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+    if (!profile?.profilePhotoUrl) {
+      setPhotoPreview(null);
+      return;
+    }
+    getProfilePhoto().then(blob => {
+      if (!active || !blob) return;
+      objectUrl = URL.createObjectURL(blob);
+      setPhotoPreview(objectUrl);
+    }).catch(() => {
+      if (active) setPhotoPreview(null);
+    });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [profile?.profilePhotoUrl]);
+
+  useEffect(() => () => {
+    if (photoPreview?.startsWith("blob:")) URL.revokeObjectURL(photoPreview);
+  }, [photoPreview]);
+
+  async function handleProfilePhotoChange(event: ChangeEvent<HTMLInputElement>) {
+    const original = event.target.files?.[0];
+    event.target.value = "";
+    if (!original) return;
+    setPhotoError("");
+    if (!["image/jpeg", "image/png"].includes(original.type)) {
+      setPhotoError("Choose a JPEG or PNG image.");
+      return;
+    }
+    if (original.size > 5 * 1024 * 1024) {
+      setPhotoError("Choose an image smaller than 5 MB.");
+      return;
+    }
+    setUploadingPhoto(true);
+    try {
+      const compressed = await compressProfilePhoto(original);
+      const updated = await uploadProfilePhoto(compressed);
+      setProfile(updated);
+      setPhotoPreview(URL.createObjectURL(compressed));
+      setNotice("Profile picture updated.");
+    } catch (cause) {
+      setPhotoError(cause instanceof Error ? cause.message : "Unable to update your profile picture.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
 
   const nameParts = useMemo(() => {
     const parts = (profile?.fullName ?? "").trim().split(/\s+/).filter(Boolean);
@@ -202,13 +299,15 @@ export default function ProfilePage() {
             <aside className="profile-sidebar">
               <section className="profile-identity-card">
                 <div className="profile-identity-top">
-                  <span className="profile-avatar-large">{initials || <UserRound size={26}/>}</span>
+                  <span className="profile-avatar-large">{photoPreview ? <img className="profile-avatar-image" src={photoPreview} alt="Your profile picture"/> : initials || <UserRound size={26}/>}</span>
                   <div><h2>{profile?.fullName ?? "Your PaySplit account"}</h2><span className={verified ? "profile-tier verified" : "profile-tier"}>{verified ? "Identity verified" : "Verification pending"}</span></div>
                 </div>
                 <div className="profile-meta-row"><span>Account ID</span><b title={profile?.id ?? ""}>{profile?.accountId ?? "Not available"}</b></div>
                 <div className="profile-meta-row"><span>Member since</span><b>{profile?.createdAt ? dateLabel(profile.createdAt) : "Not available"}</b></div>
-                <button className="profile-photo-button" type="button" disabled title="Profile photo uploads are not available yet">Change profile photo</button>
-                <p className="profile-muted-note">Profile photo updates are not available yet.</p>
+                <input ref={photoInputRef} className="profile-photo-input" type="file" accept="image/jpeg,image/png" onChange={handleProfilePhotoChange}/>
+                <button className="profile-photo-button" type="button" disabled={uploadingPhoto} onClick={() => photoInputRef.current?.click()}>{uploadingPhoto ? "Uploading picture…" : "Change profile picture"}</button>
+                {photoError && <p className="profile-photo-error" role="alert">{photoError}</p>}
+                <p className="profile-muted-note">JPEG or PNG. Cropped and compressed to 256 × 256 pixels.</p>
               </section>
 
               <section className="profile-card profile-account-card">
