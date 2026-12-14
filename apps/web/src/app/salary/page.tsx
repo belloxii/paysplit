@@ -124,7 +124,10 @@ export default function SalaryPage() {
           <div><label htmlFor="salary-date">Next expected payday</label><input id="salary-date" type="date" required value={nextPayDate} min={(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })()} onChange={e => setNextPayDate(e.target.value)} /></div>
           <div><label htmlFor="salary-expected">Expected salary (NGN, optional)</label><input id="salary-expected" type="number" min="0.01" step="0.01" value={expectedAmount} onChange={e => setExpectedAmount(e.target.value)} placeholder="e.g. 350000" /></div>
           <div><label htmlFor="salary-notes">Notes (optional)</label><textarea id="salary-notes" maxLength={240} rows={3} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Employer or payroll notes" /></div>
-          <label className="checkbox-row"><input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} /> Enable salary cycle tracking</label>
+          <label className="salary-schedule-checkbox" htmlFor="salary-tracking-enabled">
+  <input id="salary-tracking-enabled" type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} />
+  <span>Enable salary cycle tracking</span>
+</label>
           {scheduleError && <p className="error" role="alert">{scheduleError}</p>}
           <button className="primary" disabled={saving}>{saving ? "Saving…" : "Save schedule"}</button>
         </form>}
