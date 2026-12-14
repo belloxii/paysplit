@@ -744,6 +744,20 @@ export function getAdminUserWalletActivity(userId: string, page = 0, size = 10, 
   return request<AdminUserWalletActivityPage>(`/admin/users/${encodeURIComponent(userId)}/wallet-activity?${params.toString()}`);
 }
 
+export interface AdminKycAmlEnforcementSettings {
+  amlEnforcementEnabled: boolean;
+  canDisableAmlEnforcement: boolean;
+  environmentMode: "PRODUCTION" | "DEMO" | "NON_DEMO" | string;
+}
+export function getAdminKycAmlEnforcementSettings() {
+  return request<AdminKycAmlEnforcementSettings>("/admin/settings/kyc-aml");
+}
+export function updateAdminKycAmlEnforcementSettings(amlEnforcementEnabled: boolean) {
+  return request<AdminKycAmlEnforcementSettings>("/admin/settings/kyc-aml", {
+    method: "PUT", body: JSON.stringify({ amlEnforcementEnabled }),
+  });
+}
+
 export interface AdminKycReviewItem {
   sessionId: string;
   userId: string;
