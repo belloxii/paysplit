@@ -2035,3 +2035,9 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 /* Keep the Back action opposite the actual workspace breadcrumb. */
 .figma-page-breadcrumb{display:flex;align-items:center;gap:9px;min-width:0}
 .breadcrumb-back-button{flex-shrink:0;padding:7px 11px;font-size:11px}
+
+
+/* Salary schedule tracking checkbox: keep the control and label text aligned. */
+.salary-schedule-checkbox{display:flex!important;align-items:center;justify-content:flex-start;gap:11px;margin:8px 0 4px!important;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;color:var(--ink)!important;font-size:13px!important;font-weight:600!important;line-height:1.4;cursor:pointer}
+.salary-schedule-checkbox input[type="checkbox"]{appearance:auto;-webkit-appearance:checkbox;flex:0 0 18px;width:18px!important;height:18px!important;min-width:18px;margin:0!important;padding:0;border:0;border-radius:4px;accent-color:var(--green);box-shadow:none!important;cursor:pointer}
+.salary-schedule-checkbox span{display:block;margin:0;line-height:1.45}
