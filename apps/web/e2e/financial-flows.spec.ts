@@ -190,24 +190,6 @@ test("transfer submission sends the selected beneficiary, wallet and whole-naira
       currency: "NGN", balanceMinor: 1_000_000, createdAt: "2026-12-14T10:00:00Z",
     }]),
   }));
-  await page.route("**/api/v1/transfers", async route => {
-    if (route.request().method() === "GET") {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
-      return;
-    }
-    const body = route.request().postDataJSON();
-    await route.fulfill({
-      status: 201,
-      contentType: "application/json",
-      body: JSON.stringify({
-        id: "transfer-1", beneficiaryId: body.beneficiaryId, walletAccountId: body.walletAccountId,
-        amountMinor: body.amountMinor, currency: "NGN", reference: "PST-E2E-1",
-        status: "PENDING_REVIEW", providerTransferId: null, narration: body.narration,
-        createdAt: "2026-12-14T10:00:00Z",
-      }),
-    });
-  });
-
   let transferBody: unknown;
   await page.route("**/api/v1/transfers", async route => {
     if (route.request().method() === "GET") {
