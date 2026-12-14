@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownToLine,
   ArrowLeft,
@@ -57,6 +57,26 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
   const [markingNotification, setMarkingNotification] = useState<string | null>(null);
+  const profileMenuRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    function closeProfileMenu(event: PointerEvent) {
+      const menu = profileMenuRef.current;
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    }
+    function closeProfileMenuOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && profileMenuRef.current?.open) {
+        profileMenuRef.current.open = false;
+        profileMenuRef.current.querySelector<HTMLSummaryElement>("summary")?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", closeProfileMenu);
+    document.addEventListener("keydown", closeProfileMenuOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeProfileMenu);
+      document.removeEventListener("keydown", closeProfileMenuOnEscape);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -153,7 +173,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           <span className={`kyc-status-badge ${verificationStatus}`} role="status" aria-live="polite">
             {verificationStatus === "checking" ? "CHECKING" : verificationStatus === "verified" ? "✓ VERIFIED" : verificationStatus === "unverified" ? "UNVERIFIED" : "STATUS UNAVAILABLE"}
           </span>
-          <details className="header-profile-menu">
+          <details className="header-profile-menu" ref={profileMenuRef}>
             <summary className="header-avatar-trigger" aria-label="Open profile menu">
               <span className="header-avatar"><UserRound size={18} /></span>
               <ChevronDown className="header-avatar-chevron" size={14} />
