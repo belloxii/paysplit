@@ -76,6 +76,10 @@ export interface AuthResponse {
   expiresIn: number;
 }
 
+export interface RegistrationResponse {
+  message: string;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -127,7 +131,7 @@ async function request<T>(
     throw new ApiError(message, response.status, code, requestId);
   }
 
-  if (response.status === 204) return undefined as T;
+  if (response.status === 202 || response.status === 204 || response.status === 205) return undefined as T;
   return response.json() as Promise<T>;
 }
 
@@ -136,7 +140,7 @@ export function registerAccount(input: {
   email: string;
   password: string;
 }) {
-  return request<AuthResponse>(
+  return request<RegistrationResponse>(
     "/auth/register",
     { method: "POST", body: JSON.stringify(input) },
     false,
