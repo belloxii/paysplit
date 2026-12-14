@@ -12,16 +12,16 @@ test("login reports a controlled authentication failure without creating a sessi
   await page.getByLabel("Password").fill("incorrect-password");
   await page.getByRole("button", { name: /sign in/i }).click();
 
-  await expect(page.getByRole("alert")).toContainText(/invalid email or password/i);
+  await expect(page.locator("p.error")).toContainText(/invalid email or password/i);
   await expect(page).toHaveURL(/\/login$/);
   const token = await page.evaluate(() =>
-    sessionStorage.getItem("paysplit_access_token") ?? localStorage.getItem("paysplit_access_token"),
+    Object.keys(localStorage).concat(Object.keys(sessionStorage)).filter(key => /token|auth/i.test(key)),
   );
-  expect(token).toBeNull();
+  expect(token).toEqual([]);
 });
 
 test("forgot-password flow displays the privacy-preserving confirmation", async ({ page }) => {
-  await page.route("**/api/v1/auth/password/forgot", route => route.fulfill({ status: 202 }));
+  await page.route("**/api/v1/auth/password-reset/request", route => route.fulfill({ status: 202 }));
 
   await page.goto("/forgot-password");
   await page.getByLabel("Email address").fill("ada@example.com");
