@@ -757,6 +757,10 @@ export interface AdminKycReviewItem {
   idType: string | null;
   providerOverallStatus: boolean | null;
   amlStatus: boolean | null;
+  amlClearedAfterReview: boolean;
+  amlReviewedBy: string | null;
+  amlReviewedAt: string | null;
+  amlReviewReason: string | null;
   identityChecksPassed: boolean | null;
   livenessPassed: boolean | null;
   identityMatchesDojah: boolean | null;
@@ -783,6 +787,12 @@ export function getAdminKycReviews(page = 0, size = 20) {
 export function revokeAdminUserKycApproval(userId: string, reason: string) {
   return request<{ sessionId: string; userId: string; status: "REVOKED"; revokedBy: string; revokedAt: string; reason: string }>(
     `/admin/users/${encodeURIComponent(userId)}/kyc/revoke`,
+    { method: "POST", body: JSON.stringify({ reason }) },
+  );
+}
+export function clearAdminKycAmlAfterReview(sessionId: string, reason: string) {
+  return request<{ sessionId: string; userId: string; amlReviewStatus: "CLEARED_AFTER_REVIEW"; reviewedBy: string; reviewedAt: string; reason: string }>(
+    `/admin/kyc/reviews/${encodeURIComponent(sessionId)}/aml-clearance`,
     { method: "POST", body: JSON.stringify({ reason }) },
   );
 }

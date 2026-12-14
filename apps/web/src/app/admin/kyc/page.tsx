@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
-import { ApiError, AdminKycReviewItem, AdminKycReviewPage, getAdminKycReviews, decideAdminKycReview } from "../../../lib/api";
+import { ApiError, AdminKycReviewItem, AdminKycReviewPage, getAdminKycReviews, decideAdminKycReview, clearAdminKycAmlAfterReview } from "../../../lib/api";
 import { PageHeading } from "../../../components/ui/page-heading";
 
 const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Needs review" : "Unavailable";
@@ -38,6 +38,33 @@ export default function AdminKycQueuePage() {
   }, [page]);
 
   useEffect(() => { void load(page); }, [load, page]);
+
+  async function clearAml() {
+    if (!selected) return;
+    if (!reason.trim()) {
+      setDecisionError("Enter the compliance review reason and case reference before clearing AML.");
+      return;
+    }
+    setBusy(true);
+    setLoadError(""); setDecisionError(""); setNotice("");
+    try {
+      const result = await clearAdminKycAmlAfterReview(selected.sessionId, reason.trim());
+      setSelected(current => current ? {
+        ...current,
+        amlClearedAfterReview: true,
+        amlReviewedBy: result.reviewedBy,
+        amlReviewedAt: result.reviewedAt,
+        amlReviewReason: result.reason,
+      } : current);
+      setNotice("AML marked cleared after compliance review. Dojah's original AML result remains unchanged. You can now make the final KYC decision.");
+      setReason("");
+      await load(page);
+    } catch (cause) {
+      setDecisionError(cause instanceof Error ? cause.message : "Unable to record AML clearance.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function decide(decision: "APPROVE" | "REJECT") {
     if (!selected) return;
@@ -104,17 +131,25 @@ export default function AdminKycQueuePage() {
             <p><b>Provider status:</b> {selected.providerStatus ?? "Unavailable"}</p>
             <p><b>Government ID type:</b> {selected.idType ?? "Unavailable"}</p>
             <p><b>Overall provider check:</b> {checkLabel(selected.providerOverallStatus)}</p>
-            <p><b>AML screening:</b> {checkLabel(selected.amlStatus)}</p>
+            <p><b>Original Dojah AML result:</b> {checkLabel(selected.amlStatus)}</p>
+            <p><b>AML compliance decision:</b> {selected.amlClearedAfterReview ? "Cleared after review" : "Not cleared"}</p>
+            {selected.amlClearedAfterReview && <p><b>AML review reason:</b> {selected.amlReviewReason ?? "Recorded"}</p>}
             <p><b>Identity checks:</b> {checkLabel(selected.identityChecksPassed)}</p>
             <p><b>Captured NIN/BVN match:</b> {checkLabel(selected.identityMatchesDojah)}</p>
             <p><b>Liveness check:</b> {checkLabel(selected.livenessPassed)}</p>
             <p className="hint">Only check outcomes are retained. Raw identity numbers, selfie images and provider document URLs are not stored in this review record.</p>
           </div>
-          <label htmlFor="review-reason" style={{display:"block",marginTop:18}}>Decision reason (required)</label>
-          <textarea id="review-reason" rows={4} required maxLength={1000} aria-invalid={Boolean(decisionError)} aria-describedby={decisionError ? "review-reason-error" : undefined} value={reason} onBlur={()=>{if(!reason.trim())setDecisionError("Enter a decision reason before approving or rejecting this verification.");}} onChange={event=>{setReason(event.target.value);setDecisionError("");}} placeholder="Record the concise reason for this decision. Do not include BVN, NIN or other sensitive identity data." style={{width:"100%",marginTop:8}}/>
+          <label htmlFor="review-reason" style={{display:"block",marginTop:18}}>Review reason (required)</label>
+          <textarea id="review-reason" rows={4} required maxLength={1000} aria-invalid={Boolean(decisionError)} aria-describedby={decisionError ? "review-reason-error" : undefined} value={reason} onChange={event=>{setReason(event.target.value);setDecisionError("");}} placeholder="Record the compliance finding and case/reference number. Do not include BVN, NIN or other sensitive identity data." style={{width:"100%",marginTop:8}}/>
           {decisionError && <p id="review-reason-error" className="error" role="alert">{decisionError}</p>}
           <div className="actions" style={{marginTop:14}}>
-            <button className="primary" disabled={busy||!reason.trim()} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
+            {selected.amlStatus === false && !selected.amlClearedAfterReview
+              && selected.providerOverallStatus === true
+              && selected.identityChecksPassed === true
+              && selected.identityMatchesDojah === true
+              && selected.livenessPassed === true
+              && <button className="secondary" disabled={busy||!reason.trim()} onClick={()=>void clearAml()}><ShieldCheck size={16}/>{busy?"Saving…":"Clear AML after review"}</button>}
+            <button className="primary" disabled={busy||!reason.trim()||(!selected.amlClearedAfterReview && selected.amlStatus !== true)||selected.providerOverallStatus !== true||selected.identityChecksPassed !== true||selected.identityMatchesDojah !== true||selected.livenessPassed !== true} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
             <button className="secondary" disabled={busy||!reason.trim()} onClick={()=>void decide("REJECT")}><XCircle size={16}/>Reject verification</button>
           </div>
         </section>}
