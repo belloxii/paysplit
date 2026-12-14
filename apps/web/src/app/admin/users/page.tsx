@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { FormEvent } from "react";
-import { Search, Users, ShieldCheck, ArrowDownToLine, AlertTriangle, RefreshCw, UserRound, MapPin, CalendarDays, Wallet, GitBranch, CalendarClock } from "lucide-react";
+import { Search, Users, ShieldCheck, ArrowDownToLine, AlertTriangle, RefreshCw, UserRound, MapPin, CalendarDays, Wallet, GitBranch, CalendarClock, Eye } from "lucide-react";
 import { PageHeading } from "../../../components/ui/page-heading";
 import {
   AdminOverview, AdminUserDetail, AdminUserPage, AdminUserSummary, AdminUserWalletActivityPage, ApiError,
@@ -284,7 +284,7 @@ export default function AdminPage() {
             <td>{money(user.totalSalaryPaidMinor)}</td>
             <td>{user.expectedSalaryDate ?? "—"}</td>
             <td>{user.expectedSalaryAmountMinor == null ? "—" : money(user.expectedSalaryAmountMinor)}</td>
-            <td><div className="actions"><button className="secondary" onClick={()=>void openUser(user)}>Inspect</button><button className="primary" disabled={!user.eligibleForAdminPayIn} title={user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>void openUser(user,true)}>Pay salary</button></div></td>
+            <td><div className="actions"><button type="button" className="secondary" aria-label={`Inspect ${user.fullName}`} title={`Inspect ${user.fullName}`} onClick={()=>void openUser(user)}><Eye size={16} aria-hidden="true"/></button><button className="primary" disabled={!user.eligibleForAdminPayIn} title={user.eligibilityReason ?? "Initiate sandbox salary pay-in"} onClick={()=>void openUser(user,true)}>Pay salary</button></div></td>
           </tr>)}</tbody>
         </table></div> : <div className="empty">No users match this search.</div>}
         {users && users.totalPages > 1 && <div className="actions" style={{justifyContent:"space-between",marginTop:16}}>
