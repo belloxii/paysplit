@@ -133,7 +133,7 @@ test("permanent collection account is provisioned only after approved KYC", asyn
   await page.getByRole("button", { name: /generate account/i }).click();
 
   await expect(page.getByText("0123456789")).toBeVisible();
-  await expect(page.getByRole("status")).toContainText(/permanent collection account has been created/i);
+  await expect(page.locator("p.feedback.success-feedback")).toContainText(/permanent collection account has been created/i);
   expect(idempotencyKey).toBeTruthy();
 });
 
@@ -167,7 +167,7 @@ test("deposit page creates a temporary bank-transfer account with the exact amou
   await page.getByRole("button", { name: /get bank transfer details/i }).click();
 
   await expect(page.getByText("1234567890")).toBeVisible();
-  await expect(page.getByRole("status")).toContainText(/temporary flutterwave bank-transfer account has been created/i);
+  await expect(page.locator("p.feedback.success-feedback")).toContainText(/temporary flutterwave bank-transfer account has been created/i);
   expect(accountRequest).toEqual({ amountMinor: 5_000_000 });
 });
 
@@ -212,7 +212,7 @@ test("transfer submission sends the selected beneficiary, wallet and whole-naira
   await page.getByLabel("Amount (NGN)").fill("250");
   await page.getByRole("button", { name: /initiate bank transfer/i }).click();
 
-  await expect(page.getByRole("status")).toContainText(/awaiting reconciliation/i);
+  await expect(page.locator("p.feedback.success-feedback")).toContainText(/awaiting reconciliation/i);
   expect(transferBody).toEqual(expect.objectContaining({
     beneficiaryId: "beneficiary-1",
     walletAccountId: "wallet-available",
@@ -229,7 +229,7 @@ test("admin can approve a reviewable KYC session with a recorded reason", async 
     providerStatus: "success", idType: "NIN", providerOverallStatus: true,
     identityChecksPassed: true, livenessPassed: true, identityMatchesDojah: null,
   };
-  await page.route("**/api/v1/admin/kyc/reviews**", route => route.fulfill({
+  await page.route("**/admin/kyc/reviews**", route => route.fulfill({
     status: 200,
     contentType: "application/json",
     body: JSON.stringify({ content: [review], page: 0, size: 20, totalElements: 1, totalPages: 1 }),
