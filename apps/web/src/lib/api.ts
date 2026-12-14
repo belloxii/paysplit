@@ -745,7 +745,6 @@ export function getAdminUserWalletActivity(userId: string, page = 0, size = 10, 
 }
 
 export interface AdminKycAmlEnforcementSettings {
-  amlEnforcementEnabled: boolean;
   canDisableAmlEnforcement: boolean;
   environmentMode: "PRODUCTION" | "DEMO" | "NON_DEMO" | string;
 }
@@ -770,11 +769,6 @@ export interface AdminKycReviewItem {
   providerStatus: string | null;
   idType: string | null;
   providerOverallStatus: boolean | null;
-  amlStatus: boolean | null;
-  amlClearedAfterReview: boolean;
-  amlReviewedBy: string | null;
-  amlReviewedAt: string | null;
-  amlReviewReason: string | null;
   identityChecksPassed: boolean | null;
   livenessPassed: boolean | null;
   identityMatchesDojah: boolean | null;
@@ -805,12 +799,7 @@ export function revokeAdminUserKycApproval(userId: string, reason: string) {
     { method: "POST", body: JSON.stringify({ reason }) },
   );
 }
-export function clearAdminKycAmlAfterReview(sessionId: string, reason: string) {
-  return request<{ sessionId: string; userId: string; amlReviewStatus: "CLEARED_AFTER_REVIEW"; reviewedBy: string; reviewedAt: string; reason: string }>(
-    `/admin/kyc/reviews/${encodeURIComponent(sessionId)}/aml-clearance`,
-    { method: "POST", body: JSON.stringify({ reason }) },
-  );
-}
+
 export function decideAdminKycReview(sessionId: string, decision: "APPROVE" | "REJECT", reason: string) {
   return request<AdminKycReviewDecision>(`/admin/kyc/reviews/${encodeURIComponent(sessionId)}/decision`, {
     method: "POST",
