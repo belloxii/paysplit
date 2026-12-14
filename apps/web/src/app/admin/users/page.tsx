@@ -407,16 +407,29 @@ export default function AdminPage() {
             {selected.kycReview.reviewReason && <div><dt>Review reason</dt><dd>{selected.kycReview.reviewReason}</dd></div>}
           </dl> : <p className="hint">No KYC session has been created.</p>}
           {revocationNotice && <p className="feedback success-feedback" role="status">{revocationNotice}</p>}
-          {selected.kycReview?.status === "APPROVED" && <section className="card" style={{marginTop:14,borderColor:"#f0caca"}}>
-            <h4>Revoke KYC approval</h4>
-            <p className="hint">This blocks KYC-restricted financial actions for this user. Their existing verification record is retained, and they can submit a new verification afterward.</p>
-            <label htmlFor="kyc-revocation-reason">Reason for revocation</label>
-            <textarea id="kyc-revocation-reason" rows={3} maxLength={1000} value={revocationReason}
-              onChange={event=>setRevocationReason(event.target.value)}
-              placeholder="Explain why this user's KYC approval is being revoked."/>
-            {revocationError && <p className="error" role="alert">{revocationError}</p>}
-            <button type="button" className="secondary" disabled={revocationBusy || !revocationReason.trim()}
-              onClick={()=>void revokeKycApproval()}>{revocationBusy ? "Revoking approval…" : "Revoke KYC approval"}</button>
+          {selected.kycReview?.status === "APPROVED" && <section className="admin-kyc-revocation" aria-labelledby="kyc-revocation-title">
+            <div className="admin-kyc-revocation-heading">
+              <span className="admin-kyc-revocation-icon" aria-hidden="true"><AlertTriangle size={18}/></span>
+              <div>
+                <h4 id="kyc-revocation-title">Revoke KYC approval</h4>
+                <span className="admin-kyc-revocation-tag">Sensitive admin action</span>
+              </div>
+            </div>
+            <p className="admin-kyc-revocation-description">Revoking approval blocks KYC-restricted financial actions for this user. Their existing verification record is retained, and they can submit a new verification afterward.</p>
+            <div className="admin-kyc-revocation-field">
+              <label htmlFor="kyc-revocation-reason">Reason for revocation <span>Required</span></label>
+              <textarea id="kyc-revocation-reason" rows={4} maxLength={1000} value={revocationReason}
+                onChange={event=>setRevocationReason(event.target.value)}
+                placeholder="Provide a clear reason for this decision."/>
+              <div className="admin-kyc-revocation-field-footer">
+                {revocationError ? <p className="admin-kyc-revocation-error" role="alert">{revocationError}</p> : <span>Record the reason for the audit trail.</span>}
+                <small>{revocationReason.length}/1000</small>
+              </div>
+            </div>
+            <div className="admin-kyc-revocation-actions">
+              <button type="button" className="admin-kyc-revoke-button" disabled={revocationBusy || !revocationReason.trim()}
+                onClick={()=>void revokeKycApproval()}>{revocationBusy ? <><RefreshCw size={15} className="admin-user-modal-spinner"/> Revoking approval…</> : "Revoke KYC approval"}</button>
+            </div>
           </section>}
           <p className="hint" style={{marginTop:12}}>Identity numbers, selfie images and provider document URLs are intentionally not exposed in this workspace.</p>
         </>}
