@@ -35,9 +35,10 @@ export default function RecipientsPage() {
     Promise.all([getBanks(), getBeneficiaries()])
       .then(([bankData, beneficiaryData]) => {
         if (!active) return;
-        setBanks(bankData);
+        const uniqueBanks = Array.from(new Map(bankData.map(bank => [bank.code, bank])).values());
+        setBanks(uniqueBanks);
         setItems(beneficiaryData);
-        if (bankData[0]) setBankCode(bankData[0].code);
+        if (uniqueBanks[0]) setBankCode(uniqueBanks[0].code);
       })
       .catch(cause => {
         if (!active) return;
