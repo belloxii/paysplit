@@ -144,10 +144,11 @@ export default function RecipientsPage() {
                 }}
                 onKeyDown={event => {
                   if (event.key === "Escape") setBankListOpen(false);
-                  if (event.key === "Enter" && filteredBanks.length === 1) {
+                  const onlyMatch = filteredBanks.length === 1 ? filteredBanks[0] : undefined;
+                  if (event.key === "Enter" && onlyMatch) {
                     event.preventDefault();
-                    setBankCode(filteredBanks[0].code);
-                    setBankSearch(filteredBanks[0].name);
+                    setBankCode(onlyMatch.code);
+                    setBankSearch(onlyMatch.name);
                     setBankListOpen(false);
                   }
                 }}
