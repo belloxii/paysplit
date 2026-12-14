@@ -397,7 +397,6 @@ export default function AdminPage() {
             <div><dt>Status</dt><dd>{selected.kycReview.status.replace(/_/g," ")}</dd></div>
             <div><dt>Provider status</dt><dd>{selected.kycReview.providerStatus ?? "Unavailable"}</dd></div>
             <div><dt>Government ID type</dt><dd>{selected.kycReview.idType ?? "Unavailable"}</dd></div>
-            <div><dt>AML screening</dt><dd>{checkLabel(selected.kycReview.amlStatus)}</dd></div>
             <div><dt>Identity checks</dt><dd>{checkLabel(selected.kycReview.identityChecksPassed)}</dd></div>
             <div><dt>Liveness</dt><dd>{checkLabel(selected.kycReview.livenessPassed)}</dd></div>
             <div><dt>Completed</dt><dd>{selected.kycReview.completedAt ? date(selected.kycReview.completedAt) : "—"}</dd></div>
