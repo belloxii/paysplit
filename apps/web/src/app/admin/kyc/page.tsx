@@ -149,7 +149,7 @@ export default function AdminKycQueuePage() {
               && selected.identityMatchesDojah === true
               && selected.livenessPassed === true
               && <button className="secondary" disabled={busy||!reason.trim()} onClick={()=>void clearAml()}><ShieldCheck size={16}/>{busy?"Saving…":"Clear AML after review"}</button>}
-            <button className="primary" disabled={busy||!reason.trim()} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
+            <button className="primary" disabled={busy||!reason.trim()||(!selected.amlClearedAfterReview && selected.amlStatus !== true)||selected.providerOverallStatus !== true||selected.identityChecksPassed !== true||selected.identityMatchesDojah !== true||selected.livenessPassed !== true} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
             <button className="secondary" disabled={busy||!reason.trim()} onClick={()=>void decide("REJECT")}><XCircle size={16}/>Reject verification</button>
           </div>
         </section>}
