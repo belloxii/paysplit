@@ -42,7 +42,7 @@ This writeup records the tools actually selected and implemented for the assessm
 - KYC is gated by Dojah's signed server-to-server webhook. A widget callback or a Dojah `Completed` state alone cannot approve a user; the top-level result and individual verification steps must pass.
 - Payouts reserve wallet funds before the provider request. A signed transfer webhook is independently verified with Flutterwave. Failed transfers are refunded with an idempotent ledger credit; ambiguous provider responses remain reserved for reconciliation.
 - Provider secret keys and webhook secrets remain backend-only. Frontend configuration contains only public Dojah widget values and the API base URL.
-- The browser currently uses the existing bearer-token session adapter. A production hardening step is migration to secure HttpOnly cookies/BFF sessions, strict CSP, refresh-token rotation and additional session controls.
+- The current browser authentication flow uses verified email/password sign-in and bearer-token sessions. OTP as an alternative sign-in method and MFA are not currently implemented; the shared Scope describes OTP as an alternative and MFA as a bonus. Email-verification links/codes and any provider-required KYC challenge are separate flows. Production hardening still includes evaluating secure HttpOnly cookies/BFF sessions, strict CSP, refresh-token rotation and additional session controls.
 
 ## Provider integration status
 
@@ -102,7 +102,7 @@ For example, generate each independently with `openssl rand -base64 32`. Keep se
 | [Render](https://render.com/docs) | Spring Boot API | Docker deployment with environment-variable configuration | Free instances may spin down and have limited memory. |
 | [Neon](https://neon.com/docs/introduction/plans) | Managed PostgreSQL | Managed PostgreSQL with a free assessment-sized tier | Free compute/storage quotas and scale-to-zero behaviour. |
 
-The actual public deployments and provider sandbox credentials are not configured in this branch. Email/SMS notification delivery is not connected; the current notification channel is in-app only. Before deployment, configure:
+The actual public deployments and provider sandbox credentials are not configured in this branch. The backend contains an asynchronous SMTP adapter with retry handling; account-action email and opted-in transactional email delivery are supported in code. Actual delivery depends on valid SMTP host, port, username, password and sender configuration, and must be verified with a real test message. In-app notifications are implemented; SMS delivery is not connected. The default-on optional email preference and separate successful-sign-in security alert are proposed in open companion PRs [backend #30](https://github.com/belloxii/paysplit-api/pull/30) and [frontend #36](https://github.com/belloxii/paysplit/pull/36); they are not yet part of the respective `main` branches as of 14 December 2026. Before deployment, configure:
 1. Neon database connection values.
 2. Render backend secrets and the exact Vercel origin in `CORS_ALLOWED_ORIGINS`.
 3. Vercel `NEXT_PUBLIC_API_BASE_URL` with the deployed API origin plus `/api/v1`.
@@ -118,3 +118,12 @@ The actual public deployments and provider sandbox credentials are not configure
 - Deploy frontend, backend and database; record the real public URLs.
 - Add browser-level end-to-end tests and capture the requested 3–5 minute demonstration.
 - Review production hardening, compliance, provider terms, data retention, key rotation and operational support before enabling live funds.
+
+
+## Authentication and notification implementation status (14 December 2026)
+
+- Current sign-in on the backend is verified email/password and bearer-token based. OTP sign-in and MFA are not implemented; do not claim that they are available.
+- Email verification and password/account-action emails use the SMTP adapter. The adapter sends asynchronously, retries transient mail failures, and logs final delivery failures without blocking the primary account workflow.
+- In-app notifications are implemented. Optional email notifications are preference-controlled on the current backend main branch; the default-on migration and successful-sign-in security alert are pending backend PR #30. The corresponding settings explanation is pending frontend PR #36.
+- The PRs above are open, not merged. Their implementation should be described as pending until merged, CI-checked and exercised with configured SMTP credentials.
+- Email delivery is not considered operationally accepted until a configured relay successfully delivers test messages for verification, password/account actions, transactional events and sign-in alerts as applicable.
