@@ -4,7 +4,7 @@ const publicRoutes = [
   { path: "/", heading: /salary partitions/i },
   { path: "/login", heading: /welcome back/i },
   { path: "/register", heading: /get started with paysplit/i },
-  { path: "/verify-email", heading: /send a verification link/i },
+  { path: "/verify-email", heading: /verify your email/i },
   { path: "/forgot-password", heading: /forgot password/i },
 ];
 
@@ -100,8 +100,8 @@ test("verification page can resend a link", async ({ page }) => {
   await page.route("**/api/v1/auth/email-verification/request", route => route.fulfill({ status: 202 }));
   await page.goto("/verify-email?email=ada%40example.com");
   await expect(page.getByLabel("Email address")).toHaveValue("ada@example.com");
-  await page.getByRole("button", { name: /send verification link/i }).click();
+  await page.getByRole("button", { name: /send verification email/i }).click();
 
   await expect(page.getByRole("heading", { name: /check your inbox/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /resend verification link/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /resend code and magic link/i })).toBeVisible();
 });

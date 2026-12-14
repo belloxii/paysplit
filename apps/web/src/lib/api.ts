@@ -229,6 +229,9 @@ export function requestEmailVerification(email: string) {
 export function confirmEmailVerification(token: string) {
   return request<void>("/auth/email-verification/confirm", { method: "POST", body: JSON.stringify({ token }) }, false);
 }
+export function confirmEmailVerificationOtp(code: string) {
+  return request<void>("/auth/email-verification/confirm-otp", { method: "POST", body: JSON.stringify({ code }) }, false);
+}
 export function updateRule(id: string, input: {
   name: string; type: AllocationRuleType; value: number; priority: number;
   enabled: boolean; destinationType: string; destinationReference: string | null;

@@ -4,11 +4,12 @@ import Link from "next/link";
 import { Brand } from "../../components/ui/brand";
 import { FormEvent, useEffect, useState } from "react";
 import { ArrowRight, MailCheck } from "lucide-react";
-import { ApiError, confirmEmailVerification, requestEmailVerification } from "../../lib/api";
+import { ApiError, confirmEmailVerification, confirmEmailVerificationOtp, requestEmailVerification } from "../../lib/api";
 
 export default function VerifyEmailPage() {
   const [token, setToken] = useState("");
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [verified, setVerified] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -35,7 +36,7 @@ export default function VerifyEmailPage() {
     }
   }
 
-  async function confirm() {
+  async function confirmWithLink() {
     if (!token) return;
     setError("");
     setBusy(true);
@@ -44,6 +45,20 @@ export default function VerifyEmailPage() {
       setVerified(true);
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "This verification link is invalid or expired.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmWithCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      await confirmEmailVerificationOtp(code.trim());
+      setVerified(true);
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : "This verification code is invalid or expired.");
     } finally {
       setBusy(false);
     }
@@ -63,34 +78,55 @@ export default function VerifyEmailPage() {
       <section className="authmain">
         <div className="authbox">
           <small>EMAIL VERIFICATION</small>
-          {token ? (
-            verified ? (
-              <>
-                <MailCheck size={34} aria-hidden="true"/>
-                <h2>Email verified</h2>
-                <p>Your email address is confirmed. Sign in to continue to your Basic Profile onboarding.</p>
-                <Link className="primary full linkbutton" href="/login?next=%2Fonboarding%2Fprofile">Continue to sign in <ArrowRight size={16}/></Link>
-              </>
-            ) : (
-              <>
-                <h2>Verify your email</h2>
-                <p>Confirm that you own the email address associated with this PaySplit account.</p>
-                <button className="primary full" disabled={busy} onClick={() => void confirm()}>
-                  {busy ? "Verifying…" : "Verify email"} <ArrowRight size={16}/>
+          {verified ? (
+            <>
+              <MailCheck size={34} aria-hidden="true"/>
+              <h2>Email verified</h2>
+              <p>Your email address is confirmed. Sign in to continue to your Basic Profile onboarding.</p>
+              <Link className="primary full linkbutton" href="/login?next=%2Fonboarding%2Fprofile">Continue to sign in <ArrowRight size={16}/></Link>
+            </>
+          ) : token ? (
+            <>
+              <h2>Verify your email</h2>
+              <p>Confirm that you own the email address associated with this PaySplit account.</p>
+              <button className="primary full" disabled={busy} onClick={() => void confirmWithLink()}>
+                {busy ? "Verifying…" : "Verify email with magic link"} <ArrowRight size={16}/>
+              </button>
+              <p className="authfoot">Alternatively, enter the six-digit code sent in the same email.</p>
+              <form onSubmit={confirmWithCode}>
+                <label>Six-digit verification code
+                  <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
+                    required value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                    placeholder="000000"/>
+                </label>
+                <button className="primary full" disabled={busy || code.length !== 6}>
+                  {busy ? "Verifying…" : "Verify with code"} <ArrowRight size={16}/>
                 </button>
-              </>
-            )
+              </form>
+            </>
           ) : (
             <>
-              <h2>{sent ? "Check your inbox" : "Send a verification link"}</h2>
-              {sent && <div className="feedback success-feedback" role="status">If this account needs verification, we’ve sent a one-time link. Check your inbox and spam folder.</div>}
-              <p>{sent ? "Didn’t receive the email? You can request another link below." : "Enter the email address you used to create your PaySplit account."}</p>
+              <h2>{sent ? "Check your inbox" : "Verify your email"}</h2>
+              {sent && <div className="feedback success-feedback" role="status">We’ve sent a six-digit code and an alternative one-time magic link. Check your inbox and spam folder.</div>}
+              <p>{sent ? "Enter the six-digit code below, or open the magic link in the same email. The code expires in 10 minutes; the link expires in 24 hours." : "Enter the email address you used to create your PaySplit account. We’ll send a code and a magic link; either method will verify your email."}</p>
               <form onSubmit={request}>
                 <label>Email address<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com"/></label>
                 <button className="primary full" disabled={busy || !email.trim()}>
-                  {busy ? "Sending…" : sent ? "Resend verification link" : "Send verification link"} <ArrowRight size={16}/>
+                  {busy ? "Sending…" : sent ? "Resend code and magic link" : "Send verification email"} <ArrowRight size={16}/>
                 </button>
               </form>
+              {sent && (
+                <form onSubmit={confirmWithCode} className="verification-code-form">
+                  <label>Six-digit verification code
+                    <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
+                      required value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                      placeholder="000000"/>
+                  </label>
+                  <button className="primary full" disabled={busy || code.length !== 6}>
+                    {busy ? "Verifying…" : "Verify email with code"} <ArrowRight size={16}/>
+                  </button>
+                </form>
+              )}
             </>
           )}
           {error && <p className="error" role="alert">{error}</p>}
