@@ -16,6 +16,8 @@ export default function RecipientsPage() {
   const [banks, setBanks] = useState<Bank[]>([]);
   const [items, setItems] = useState<Beneficiary[]>([]);
   const [bankCode, setBankCode] = useState("");
+  const [bankSearch, setBankSearch] = useState("");
+  const [bankListOpen, setBankListOpen] = useState(false);
   const [accountNumber, setAccountNumber] = useState("");
   const [category, setCategory] = useState("FAMILY");
   const [narration, setNarration] = useState("");
@@ -38,7 +40,10 @@ export default function RecipientsPage() {
         const uniqueBanks = Array.from(new Map(bankData.map(bank => [bank.code, bank])).values());
         setBanks(uniqueBanks);
         setItems(beneficiaryData);
-        if (uniqueBanks[0]) setBankCode(uniqueBanks[0].code);
+        if (uniqueBanks[0]) {
+          setBankCode(uniqueBanks[0].code);
+          setBankSearch(uniqueBanks[0].name);
+        }
       })
       .catch(cause => {
         if (!active) return;
@@ -55,6 +60,13 @@ export default function RecipientsPage() {
     });
     return () => { active = false; };
   }, [router]);
+
+  const filteredBanks = useMemo(() => {
+    const normalized = bankSearch.trim().toLowerCase();
+    return banks.filter(bank => !normalized || bank.name.toLowerCase().includes(normalized) || bank.code.toLowerCase().includes(normalized));
+  }, [banks, bankSearch]);
+
+  const selectedBank = banks.find(bank => bank.code === bankCode);
 
   const filtered = useMemo(() => items.filter(item =>
     `${item.accountName} ${item.bankName} ${item.maskedAccountNumber} ${item.category}`
@@ -105,15 +117,65 @@ export default function RecipientsPage() {
         description="Save verified bank destinations and manage the rules that use them." />
       {loadError && <p className="error" role="alert">{loadError}</p>}
       {notice && <p className="feedback success-feedback" role="status">{notice}</p>}
-      <div className="twocol" style={{ marginTop: 20 }}>
+      <div className="twocol" style={{ marginTop: 20 }} onClick={event => { if (!(event.target as HTMLElement).closest(".bank-combobox")) setBankListOpen(false); }}>
         <section className="card">
           <div className="sectiontitle"><h3>Add a bank beneficiary</h3><span className="badge pending">FLUTTERWAVE</span></div>
           <form onSubmit={resolve}>
-            <label htmlFor="beneficiary-bank">Bank</label>
-            <select id="beneficiary-bank" value={bankCode} onChange={event => { setBankCode(event.target.value); setResolved(null); }} disabled={loading || busy}>
-              <option value="">Choose a bank</option>
-              {banks.map(bank => <option key={bank.code} value={bank.code}>{bank.name}</option>)}
-            </select>
+            <label htmlFor="beneficiary-bank-search">Bank</label>
+            <div className="bank-combobox">
+              <input
+                id="beneficiary-bank-search"
+                type="search"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={bankListOpen}
+                aria-controls="beneficiary-bank-options"
+                aria-label="Search banks by name"
+                placeholder="Search bank name or code"
+                value={bankSearch}
+                disabled={loading || busy}
+                autoComplete="off"
+                onFocus={() => setBankListOpen(true)}
+                onChange={event => {
+                  setBankSearch(event.target.value);
+                  setBankCode("");
+                  setResolved(null);
+                  setBankListOpen(true);
+                }}
+                onKeyDown={event => {
+                  if (event.key === "Escape") setBankListOpen(false);
+                  const onlyMatch = filteredBanks.length === 1 ? filteredBanks[0] : undefined;
+                  if (event.key === "Enter" && onlyMatch) {
+                    event.preventDefault();
+                    setBankCode(onlyMatch.code);
+                    setBankSearch(onlyMatch.name);
+                    setBankListOpen(false);
+                  }
+                }}
+              />
+              {bankListOpen && !loading && (
+                <div id="beneficiary-bank-options" className="bank-combobox-options" role="listbox" aria-label="Available banks">
+                  {filteredBanks.length ? filteredBanks.map(bank => (
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={bank.code === bankCode}
+                      className={bank.code === bankCode ? "bank-combobox-option selected" : "bank-combobox-option"}
+                      key={bank.code}
+                      onClick={() => {
+                        setBankCode(bank.code);
+                        setBankSearch(bank.name);
+                        setResolved(null);
+                        setBankListOpen(false);
+                      }}
+                    >
+                      <span>{bank.name}</span><small>{bank.code}</small>
+                    </button>
+                  )) : <p className="bank-combobox-empty">No banks match “{bankSearch}”.</p>}
+                </div>
+              )}
+            </div>
+            {selectedBank && <small className="hint">Selected bank: {selectedBank.name}</small>}
             <label htmlFor="beneficiary-account">Account number</label>
             <input id="beneficiary-account" inputMode="numeric" maxLength={10} value={accountNumber}
               onChange={event => { setAccountNumber(event.target.value.replace(/\D/g, "").slice(0, 10)); setResolved(null); }}
