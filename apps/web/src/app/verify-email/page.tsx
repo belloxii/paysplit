@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Brand } from "../../components/ui/brand";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { ClipboardEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, MailCheck } from "lucide-react";
 import { ApiError, confirmEmailVerification, confirmEmailVerificationOtp, requestEmailVerification } from "../../lib/api";
 
@@ -31,7 +31,7 @@ function SixDigitCodeInput({ value, onChange, disabled = false }: {
     inputs.current[Math.min(index + digits.length, 5)]?.focus();
   }
 
-  function handlePaste(event: React.ClipboardEvent<HTMLDivElement>) {
+  function handlePaste(event: ClipboardEvent<HTMLDivElement>) {
     const digits = event.clipboardData.getData("text").replace(/\\D/g, "").slice(0, 6);
     if (!digits) return;
     event.preventDefault();
