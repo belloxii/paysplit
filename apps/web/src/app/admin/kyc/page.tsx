@@ -82,7 +82,7 @@ export default function AdminKycQueuePage() {
             <table><thead><tr><th>User</th><th>Reference</th><th>ID type</th><th>Identity checks</th><th>ID number match</th><th>Liveness</th><th>Submitted</th><th>Action</th></tr></thead>
               <tbody>{data.content.map(item => <tr key={item.sessionId}>
                 <td><b>{item.fullName}</b><small className="subline">{item.email}</small></td>
-                <td>{item.referenceId}</td><td>{item.idType ?? "—"}</td><td><td>{checkLabel(item.identityChecksPassed)}</td><td>{checkLabel(item.identityMatchesDojah)}</td><td>{checkLabel(item.livenessPassed)}</td><td>{date(item.completedAt ?? item.createdAt)}</td>
+                <td>{item.referenceId}</td><td>{item.idType ?? "—"}</td><td>{checkLabel(item.identityChecksPassed)}<td>{checkLabel(item.identityMatchesDojah)}</td><td>{checkLabel(item.livenessPassed)}</td><td>{date(item.completedAt ?? item.createdAt)}</td>
                 <td><button className="secondary" onClick={() => {setSelected(item);setReason("");setLoadError(""); setDecisionError("");}}>Review</button></td>
               </tr>)}</tbody>
             </table>
