@@ -145,7 +145,7 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .utility-link.active,.utility-link:hover{color:#168bd5}
 .sandbox-label{margin-left:auto;color:#9b711f;background:#fff7e8;border-radius:20px;padding:6px 10px;font-size:9px;font-weight:800;letter-spacing:.5px}
 .figma-main{max-width:1600px;margin:0 auto;min-width:0}
-.figma-page-context{display:flex;gap:9px;align-items:center;padding:19px clamp(18px,4vw,64px) 0;color:#98a4b2;font-size:11px}
+.figma-page-context{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:19px clamp(18px,4vw,64px) 0;color:#98a4b2;font-size:11px}
 .figma-page-context b{color:#526477;font-weight:700}
 .figma-shell .content{padding:25px clamp(18px,4vw,64px) 70px;max-width:none}
 .figma-shell .pagehead{margin-bottom:24px}
@@ -2031,3 +2031,7 @@ td{font-size:11px;padding:13px 12px;border-bottom:1px solid #f0f3f6}
 .pagehead-copy{min-width:0;flex:1}
 .pagehead-topline{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .pagehead-topline .page-back-button{flex-shrink:0;padding:7px 11px}
+
+/* Keep the Back action opposite the actual workspace breadcrumb. */
+.figma-page-breadcrumb{display:flex;align-items:center;gap:9px;min-width:0}
+.breadcrumb-back-button{flex-shrink:0;padding:7px 11px;font-size:11px}
