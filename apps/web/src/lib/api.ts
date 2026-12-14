@@ -131,7 +131,7 @@ async function request<T>(
     throw new ApiError(message, response.status, code, requestId);
   }
 
-  if (response.status === 204) return undefined as T;
+  if (response.status === 202 || response.status === 204 || response.status === 205) return undefined as T;
   return response.json() as Promise<T>;
 }
 
