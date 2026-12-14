@@ -1,0 +1,49 @@
+/* Workspace readability and profile-menu dismissal improvements. */
+.figma-shell {
+  font-size: 15px;
+}
+
+/* Raise the small utility text used throughout the signed-in workspace by 1px
+   while leaving display headings and monetary figures on their existing scale. */
+.figma-shell :where(
+  .navlink,
+  .utility-link,
+  .figma-page-breadcrumb,
+  .pagehead p,
+  .hint,
+  .helper-text,
+  .muted,
+  .empty,
+  .feedback,
+  .header-popover,
+  .header-profile-dropdown,
+  .profile-menu-item,
+  .profile-menu-identity,
+  .badge,
+  .kyc-status-badge,
+  .sandbox-label,
+  label,
+  th,
+  td,
+  .notificationbody p,
+  .notificationbody small
+) {
+  font-size: calc(1em + 1px);
+}
+
+.figma-shell :where(input, select, textarea) {
+  font-size: 14px;
+}
+
+.header-profile-menu[open] .header-profile-dropdown {
+  animation: profile-menu-enter 120ms ease-out;
+}
+
+@keyframes profile-menu-enter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-profile-menu[open] .header-profile-dropdown { animation: none; }
+}
