@@ -13,7 +13,7 @@ test("login reports a controlled authentication failure without creating a sessi
   await page.getByRole("button", { name: /sign in/i }).click();
 
   await expect(page.locator("p.error")).toContainText(/invalid email or password/i);
-  await expect(page).toHaveURL(/\/login$/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
   const token = await page.evaluate(() =>
     Object.keys(localStorage).concat(Object.keys(sessionStorage)).filter(key => /token|auth/i.test(key)),
   );
@@ -96,8 +96,8 @@ test("registration displays a server-side duplicate-email error", async ({ page 
 
 test("salary and KYC workspaces redirect unauthenticated visitors to sign in", async ({ page }) => {
   await page.goto("/salary");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
 
   await page.goto("/kyc");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
 });
