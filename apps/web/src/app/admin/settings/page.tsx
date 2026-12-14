@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, Save, ShieldCheck, UserRound } from "lucide-react";
-import { ApiError, changePassword, getProfile, updateProfile, UserProfile, AdminKycAmlEnforcementSettings, getAdminKycAmlEnforcementSettings, updateAdminKycAmlEnforcementSettings } from "../../../lib/api";
+import { ApiError, changePassword, getProfile, updateProfile, UserProfile } from "../../../lib/api";
 import { clearAccessToken, getAccessToken } from "../../../lib/auth";
 import { PageHeading } from "../../../components/ui/page-heading";
 
@@ -25,18 +25,10 @@ export default function AdminSettingsPage() {
   const [profileError, setProfileError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [notice, setNotice] = useState("");
-  const [amlSettings, setAmlSettings] = useState<AdminKycAmlEnforcementSettings | null>(null);
-  const [amlSettingsError, setAmlSettingsError] = useState("");
-  const [savingAmlSettings, setSavingAmlSettings] = useState(false);
 
   useEffect(() => {
     if (!getAccessToken()) { router.replace("/login"); return; }
     let active = true;
-    getAdminKycAmlEnforcementSettings().then(value => {
-      if (active) setAmlSettings(value);
-    }).catch(cause => {
-      if (active) setAmlSettingsError(cause instanceof Error ? cause.message : "Unable to load AML enforcement settings.");
-    });
     getProfile().then(value => {
       if (!active) return;
       setProfile(value);
@@ -49,21 +41,6 @@ export default function AdminSettingsPage() {
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [router]);
-
-  async function toggleAmlEnforcement(enabled: boolean) {
-    if (!amlSettings || savingAmlSettings) return;
-    setSavingAmlSettings(true); setAmlSettingsError(""); setNotice("");
-    try {
-      const updated = await updateAdminKycAmlEnforcementSettings(enabled);
-      setAmlSettings(updated);
-      setNotice(updated.amlEnforcementEnabled
-        ? "AML enforcement is ON. KYC approvals require a passing AML result or a recorded compliance clearance."
-        : "DEMO MODE: AML enforcement is OFF. This setting is restricted to the isolated demo environment.");
-    } catch (cause) {
-      setAmlSettingsError(cause instanceof Error ? cause.message : "Unable to update AML enforcement.");
-      try { setAmlSettings(await getAdminKycAmlEnforcementSettings()); } catch { /* retain last known setting */ }
-    } finally { setSavingAmlSettings(false); }
-  }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

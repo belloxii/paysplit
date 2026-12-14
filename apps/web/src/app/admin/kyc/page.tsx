@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
-import { ApiError, AdminKycReviewItem, AdminKycReviewPage, getAdminKycReviews, decideAdminKycReview, clearAdminKycAmlAfterReview } from "../../../lib/api";
+import { ApiError, AdminKycReviewItem, AdminKycReviewPage, getAdminKycReviews, decideAdminKycReview } from "../../../lib/api";
 import { PageHeading } from "../../../components/ui/page-heading";
 
 const checkLabel = (value: boolean | null) => value === true ? "Passed" : value === false ? "Needs review" : "Unavailable";
@@ -39,33 +39,6 @@ export default function AdminKycQueuePage() {
 
   useEffect(() => { void load(page); }, [load, page]);
 
-  async function clearAml() {
-    if (!selected) return;
-    if (!reason.trim()) {
-      setDecisionError("Enter the compliance review reason and case reference before clearing AML.");
-      return;
-    }
-    setBusy(true);
-    setLoadError(""); setDecisionError(""); setNotice("");
-    try {
-      const result = await clearAdminKycAmlAfterReview(selected.sessionId, reason.trim());
-      setSelected(current => current ? {
-        ...current,
-        amlClearedAfterReview: true,
-        amlReviewedBy: result.reviewedBy,
-        amlReviewedAt: result.reviewedAt,
-        amlReviewReason: result.reason,
-      } : current);
-      setNotice("AML marked cleared after compliance review. Dojah's original AML result remains unchanged. You can now make the final KYC decision.");
-      setReason("");
-      await load(page);
-    } catch (cause) {
-      setDecisionError(cause instanceof Error ? cause.message : "Unable to record AML clearance.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function decide(decision: "APPROVE" | "REJECT") {
     if (!selected) return;
     if (!reason.trim()) {
@@ -100,17 +73,16 @@ export default function AdminKycQueuePage() {
       </section> : <>
         {loadError && <p className="error" role="alert">{loadError}</p>}
         {notice && <p className="feedback success-feedback" role="status">{notice}</p>}
-        {data?.amlEnforcementEnabled === false && <p className="error" role="alert" style={{marginTop:14}}>DEMO MODE: AML enforcement is OFF. Manual approvals still require successful provider, identity, government ID match and liveness checks. Do not use for real customers.</p>}
         <section className="card" style={{marginTop:18}}>
           <div className="sectiontitle">
             <div><h3>Awaiting decision</h3><p className="hint">Only the verification reference and basic account details are shown. Raw identity documents, BVN/NIN values and selfie data are not stored or exposed here.</p></div>
             <div className="actions"><span className="badge pending">{data?.totalElements ?? 0} pending</span><button className="secondary" disabled={loading} onClick={() => void load(page)}><RefreshCw size={15}/> Refresh</button></div>
           </div>
           {loading ? <p className="hint">Loading review queue…</p> : data?.content.length ? <div className="tablewrap">
-            <table><thead><tr><th>User</th><th>Reference</th><th>ID type</th><th>AML</th><th>Identity checks</th><th>ID number match</th><th>Liveness</th><th>Submitted</th><th>Action</th></tr></thead>
+            <table><thead><tr><th>User</th><th>Reference</th><th>ID type</th><th>Identity checks</th><th>ID number match</th><th>Liveness</th><th>Submitted</th><th>Action</th></tr></thead>
               <tbody>{data.content.map(item => <tr key={item.sessionId}>
                 <td><b>{item.fullName}</b><small className="subline">{item.email}</small></td>
-                <td>{item.referenceId}</td><td>{item.idType ?? "—"}</td><td>{checkLabel(item.amlStatus)}</td><td>{checkLabel(item.identityChecksPassed)}</td><td>{checkLabel(item.identityMatchesDojah)}</td><td>{checkLabel(item.livenessPassed)}</td><td>{date(item.completedAt ?? item.createdAt)}</td>
+                <td>{item.referenceId}</td><td>{item.idType ?? "—"}</td><td>{checkLabel(item.identityChecksPassed)}</td><td>{checkLabel(item.identityMatchesDojah)}</td><td>{checkLabel(item.livenessPassed)}</td><td>{date(item.completedAt ?? item.createdAt)}</td>
                 <td><button className="secondary" onClick={() => {setSelected(item);setReason("");setLoadError(""); setDecisionError("");}}>Review</button></td>
               </tr>)}</tbody>
             </table>
@@ -132,9 +104,6 @@ export default function AdminKycQueuePage() {
             <p><b>Provider status:</b> {selected.providerStatus ?? "Unavailable"}</p>
             <p><b>Government ID type:</b> {selected.idType ?? "Unavailable"}</p>
             <p><b>Overall provider check:</b> {checkLabel(selected.providerOverallStatus)}</p>
-            <p><b>Original Dojah AML result:</b> {checkLabel(selected.amlStatus)}</p>
-            <p><b>AML compliance decision:</b> {selected.amlClearedAfterReview ? "Cleared after review" : selected.amlStatus === true ? "Passed by Dojah" : data?.amlEnforcementEnabled === false ? "Bypassed in demo mode" : "Not cleared"}</p>
-            {selected.amlClearedAfterReview && <p><b>AML review reason:</b> {selected.amlReviewReason ?? "Recorded"}</p>}
             <p><b>Identity checks:</b> {checkLabel(selected.identityChecksPassed)}</p>
             <p><b>Captured NIN/BVN match:</b> {checkLabel(selected.identityMatchesDojah)}</p>
             <p><b>Liveness check:</b> {checkLabel(selected.livenessPassed)}</p>
@@ -144,13 +113,7 @@ export default function AdminKycQueuePage() {
           <textarea id="review-reason" rows={4} required maxLength={1000} aria-invalid={Boolean(decisionError)} aria-describedby={decisionError ? "review-reason-error" : undefined} value={reason} onChange={event=>{setReason(event.target.value);setDecisionError("");}} placeholder="Record the compliance finding and case/reference number. Do not include BVN, NIN or other sensitive identity data." style={{width:"100%",marginTop:8}}/>
           {decisionError && <p id="review-reason-error" className="error" role="alert">{decisionError}</p>}
           <div className="actions" style={{marginTop:14}}>
-            {selected.amlStatus === false && !selected.amlClearedAfterReview
-              && selected.providerOverallStatus === true
-              && selected.identityChecksPassed === true
-              && selected.identityMatchesDojah === true
-              && selected.livenessPassed === true
-              && <button className="secondary" disabled={busy||!reason.trim()} onClick={()=>void clearAml()}><ShieldCheck size={16}/>{busy?"Saving…":"Clear AML after review"}</button>}
-            <button className="primary" disabled={busy||!reason.trim()||(data?.amlEnforcementEnabled !== false && !selected.amlClearedAfterReview && selected.amlStatus !== true)||selected.providerOverallStatus !== true||selected.identityChecksPassed !== true||selected.identityMatchesDojah !== true||selected.livenessPassed !== true} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
+            <button className="primary" disabled={busy||!reason.trim()||selected.providerOverallStatus !== true||selected.identityChecksPassed !== true||selected.identityMatchesDojah !== true||selected.livenessPassed !== true} onClick={()=>void decide("APPROVE")}><CheckCircle2 size={16}/>{busy?"Saving…":"Approve verification"}</button>
             <button className="secondary" disabled={busy||!reason.trim()} onClick={()=>void decide("REJECT")}><XCircle size={16}/>Reject verification</button>
           </div>
         </section>}
