@@ -2,9 +2,91 @@
 
 import Link from "next/link";
 import { Brand } from "../../components/ui/brand";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, MailCheck } from "lucide-react";
 import { ApiError, confirmEmailVerification, confirmEmailVerificationOtp, requestEmailVerification } from "../../lib/api";
+
+function SixDigitCodeInput({ value, onChange, disabled = false }: {
+  value: string;
+  onChange: (nextValue: string) => void;
+  disabled?: boolean;
+}) {
+  const inputs = useRef<Array<HTMLInputElement | null>>([]);
+
+  function updateFrom(index: number, rawValue: string) {
+    const digits = rawValue.replace(/\\D/g, "");
+    if (!digits) {
+      const next = value.split("");
+      next[index] = "";
+      onChange(next.join("").slice(0, 6));
+      return;
+    }
+
+    const next = value.split("");
+    digits.slice(0, 6 - index).split("").forEach((digit, offset) => {
+      next[index + offset] = digit;
+    });
+    const nextValue = next.join("").slice(0, 6);
+    onChange(nextValue);
+    inputs.current[Math.min(index + digits.length, 5)]?.focus();
+  }
+
+  function handlePaste(event: React.ClipboardEvent<HTMLDivElement>) {
+    const digits = event.clipboardData.getData("text").replace(/\\D/g, "").slice(0, 6);
+    if (!digits) return;
+    event.preventDefault();
+    onChange(digits);
+    inputs.current[Math.min(digits.length, 5)]?.focus();
+  }
+
+  return (
+    <div
+      role="group"
+      aria-label="Six-digit verification code"
+      onPaste={handlePaste}
+      style={{ display: "flex", gap: 10, justifyContent: "flex-start", marginTop: 8 }}
+    >
+      {Array.from({ length: 6 }, (_, index) => (
+        <input
+          key={index}
+          ref={element => { inputs.current[index] = element; }}
+          aria-label={`Digit ${index + 1} of 6`}
+          type="text"
+          inputMode="numeric"
+          autoComplete={index === 0 ? "one-time-code" : "off"}
+          pattern="[0-9]*"
+          maxLength={6}
+          required
+          disabled={disabled}
+          value={value[index] ?? ""}
+          onChange={event => updateFrom(index, event.target.value)}
+          onKeyDown={event => {
+            if (event.key === "Backspace" && !value[index] && index > 0) {
+              inputs.current[index - 1]?.focus();
+            } else if (event.key === "ArrowLeft" && index > 0) {
+              event.preventDefault();
+              inputs.current[index - 1]?.focus();
+            } else if (event.key === "ArrowRight" && index < 5) {
+              event.preventDefault();
+              inputs.current[index + 1]?.focus();
+            }
+          }}
+          style={{
+            width: 46,
+            height: 52,
+            padding: 0,
+            textAlign: "center",
+            fontSize: 22,
+            fontWeight: 600,
+            borderRadius: 10,
+            flex: "0 1 46px",
+            minWidth: 0,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
 
 export default function VerifyEmailPage() {
   const [token, setToken] = useState("");
@@ -94,11 +176,8 @@ export default function VerifyEmailPage() {
               </button>
               <p className="authfoot">Alternatively, enter the six-digit code sent in the same email.</p>
               <form onSubmit={confirmWithCode}>
-                <label>Six-digit verification code
-                  <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
-                    required value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                    placeholder="000000"/>
-                </label>
+                <label>Six-digit verification code</label>
+                <SixDigitCodeInput value={code} onChange={setCode} disabled={busy}/>
                 <button className="primary full" disabled={busy || code.length !== 6}>
                   {busy ? "Verifying…" : "Verify with code"} <ArrowRight size={16}/>
                 </button>
@@ -117,11 +196,8 @@ export default function VerifyEmailPage() {
               </form>
               {sent && (
                 <form onSubmit={confirmWithCode} className="verification-code-form">
-                  <label>Six-digit verification code
-                    <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
-                      required value={code} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                      placeholder="000000"/>
-                  </label>
+                  <label>Six-digit verification code</label>
+                  <SixDigitCodeInput value={code} onChange={setCode} disabled={busy}/>
                   <button className="primary full" disabled={busy || code.length !== 6}>
                     {busy ? "Verifying…" : "Verify email with code"} <ArrowRight size={16}/>
                   </button>
