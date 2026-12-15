@@ -22,8 +22,9 @@ export default function RegisterPage() {
     setError("");
     setLoading(true);
     try {
-      await registerAccount({ fullName: `${firstName.trim()} ${lastName.trim()}`.trim(), email: email.trim(), password });
-      router.replace(`/verify-email?sent=1&email=${encodeURIComponent(email.trim())}`);
+      const result = await registerAccount({ fullName: `${firstName.trim()} ${lastName.trim()}`.trim(), email: email.trim(), password });
+      const resumed = result.message.toLowerCase().includes("has not been verified");
+      router.replace(`/verify-email?sent=1&email=${encodeURIComponent(email.trim())}${resumed ? "&resumed=1" : ""}`);
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "Unable to create your account right now.");
     } finally {
