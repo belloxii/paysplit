@@ -133,7 +133,67 @@ async function getApiError(response: Response, fallback: string): Promise<ApiErr
   return new ApiError(message, response.status, code, requestId);
 }
 
-async function request<T>(
+// Deduplicate concurrent reads and briefly reuse profile/notification responses.
+// Cache entries are scoped to the active access token and invalidated by every write.
+type ReadEntry = { promise: Promise<unknown>; expiresAt: number | null };
+const inFlightReads = new Map<string, ReadEntry>();
+const REUSE_MS: Record<string, number> = {
+  "/profile": 30_000,
+  "/notifications": 15_000,
+};
+let cacheToken: string | null | undefined;
+
+function clearRequestCache(): void {
+  inFlightReads.clear();
+}
+
+function request<T>(
+  path: string,
+  options: RequestInit = {},
+  authenticated = true,
+): Promise<T> {
+  const method = (options.method ?? "GET").toUpperCase();
+  if (method !== "GET") {
+    clearRequestCache();
+    return rawRequest<T>(path, options, authenticated);
+  }
+  if (!authenticated || options.body) return rawRequest<T>(path, options, authenticated);
+
+  const token = getAccessToken();
+  if (!token) return rawRequest<T>(path, options, authenticated);
+  if (cacheToken !== token) {
+    clearRequestCache();
+    cacheToken = token;
+  }
+
+  const key = path;
+  const now = Date.now();
+  const cached = inFlightReads.get(key);
+  if (cached && (cached.expiresAt === null || now < cached.expiresAt)) {
+    return cached.promise as Promise<T>;
+  }
+  if (cached) inFlightReads.delete(key);
+
+  const entry: ReadEntry = { promise: Promise.resolve(undefined), expiresAt: null };
+  const promise = rawRequest<T>(path, options, authenticated);
+  entry.promise = promise;
+  inFlightReads.set(key, entry);
+
+  promise.then(
+    () => {
+      if (inFlightReads.get(key) !== entry) return;
+      const reuseMs = REUSE_MS[path];
+      if (reuseMs) entry.expiresAt = Date.now() + reuseMs;
+      else inFlightReads.delete(key);
+    },
+    () => {
+      if (inFlightReads.get(key) === entry) inFlightReads.delete(key);
+    },
+  );
+  return promise;
+}
+
+async function rawRequest<T>(
   path: string,
   options: RequestInit = {},
   authenticated = true,
@@ -260,6 +320,7 @@ export async function uploadProfilePhoto(file: File): Promise<UserProfile> {
   if (!response.ok) {
     throw await getApiError(response, "Unable to upload your profile photo.");
   }
+  clearRequestCache();
   return response.json() as Promise<UserProfile>;
 }
 export function updateProfile(input: {
