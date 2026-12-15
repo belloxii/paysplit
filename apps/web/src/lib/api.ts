@@ -650,9 +650,7 @@ export async function downloadWalletStatement(from: string, to: string) {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) {
-    let message = "Unable to download your statement.";
-    try { const body = await response.json(); message = body.message ?? body.error ?? message; } catch { /* keep default */ }
-    throw new ApiError(message, response.status);
+    throw await getApiError(response, "Unable to download your statement.");
   }
   const blob = await response.blob();
   const objectUrl = URL.createObjectURL(blob);
@@ -673,9 +671,7 @@ export async function downloadWalletStatementPdf(from: string, to: string) {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) {
-    let message = "Unable to download your PDF statement.";
-    try { const body = await response.json(); message = body.detail ?? body.message ?? body.error ?? message; } catch { /* keep default */ }
-    throw new ApiError(message, response.status);
+    throw await getApiError(response, "Unable to download your PDF statement.");
   }
   const blob = await response.blob();
   const objectUrl = URL.createObjectURL(blob);
