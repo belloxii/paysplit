@@ -10,7 +10,7 @@
 
 The frontend is deployed on Vercel. The Spring Boot backend runs on AWS EC2 (Ubuntu) as the `paysplit` systemd service, listening on port 8080, and connects to Neon PostgreSQL. On 15 December 2026, the deployed backend returned HTTP 200 from `/actuator/health`; Flyway validated all 41 migrations and reported schema version 41 up to date.
 
-**Deployment status:** The application process and database connection are healthy from the EC2 host. The Vercel-to-API browser path still requires final verification: a previous browser preflight request from the Vercel origin failed CORS, so do not describe the deployed frontend/API integration as fully verified until registration/sign-in and authenticated workflows pass from the live site. Use an HTTPS API origin and an exact `CORS_ALLOWED_ORIGINS=https://paysplit-finance.vercel.app` entry; do not use plain HTTP from the HTTPS frontend.
+**Deployment status:** The application process and database connection are healthy from the EC2 host. The recorded EC2 public IP is `13.61.215.62`. The intended API base URL is `https://13.61.215.62/api/v1`; treat this as the configured/expected endpoint, not a verified healthy public endpoint: a previous browser preflight from the Vercel origin failed CORS. Verify HTTPS certificate validity, CORS preflight, registration/sign-in and authenticated workflows before treating the public integration as operational. Do not use plain HTTP from the HTTPS frontend.
 
 ## Repositories
 
@@ -104,7 +104,7 @@ Configure backend variables using the [provider integration guide](https://githu
 
 The deployed backend service is managed by systemd on EC2 and listens on port 8080. Its local health check has returned HTTP 200. The remaining deployment acceptance work is to:
 
-1. Confirm the exact public HTTPS API origin configured in Vercel's `NEXT_PUBLIC_API_BASE_URL`, including the `/api/v1` prefix.
+1. Confirm Vercel `NEXT_PUBLIC_API_BASE_URL` is set to `https://13.61.215.62/api/v1` or to the final verified HTTPS API hostname, including `/api/v1`.
 2. Confirm backend `CORS_ALLOWED_ORIGINS` includes exactly `https://paysplit-finance.vercel.app` (preserving any required development origins).
 3. Restart the systemd service after backend environment changes and redeploy the frontend after Vercel environment changes.
 4. From the live Vercel site, verify OPTIONS preflight, registration, email verification, sign-in, dashboard loading and the main authenticated workflows.
