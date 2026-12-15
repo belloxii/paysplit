@@ -92,7 +92,39 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(
+// Reads that several components request at the same moment (the page shell and the page
+// itself both load the profile and verification status) share one network call. Only
+// in-flight requests are shared, plus a short reuse window for data that rarely changes.
+// Any write clears the cache, and the cache is keyed by token so a new sign-in never sees
+// the previous user's data.
+const inFlightReads = new Map<string, { at: number; promise: Promise<unknown> }>();
+const REUSE_MS: Record<string, number> = { "/profile": 30_000, "/notifications": 15_000 };
+
+function request<T>(
+  path: string,
+  options: RequestInit = {},
+  authenticated = true,
+): Promise<T> {
+  const method = (options.method ?? "GET").toUpperCase();
+  if (method !== "GET" || !authenticated || options.body) {
+    if (method !== "GET") inFlightReads.clear();
+    return rawRequest<T>(path, options, authenticated);
+  }
+  const key = `${getAccessToken() ?? ""}|${path}`;
+  const hit = inFlightReads.get(key);
+  const reuseMs = REUSE_MS[path];
+  if (hit && (reuseMs === undefined || Date.now() - hit.at <= reuseMs)) {
+    return hit.promise as Promise<T>;
+  }
+  const promise = rawRequest<T>(path, options, authenticated);
+  const entry = { at: Date.now(), promise };
+  inFlightReads.set(key, entry);
+  const release = () => { if (inFlightReads.get(key) === entry) inFlightReads.delete(key); };
+  promise.then(() => { if (!REUSE_MS[path]) release(); }, release);
+  return promise;
+}
+
+async function rawRequest<T>(
   path: string,
   options: RequestInit = {},
   authenticated = true,
