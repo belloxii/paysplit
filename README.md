@@ -8,9 +8,9 @@
 
 **Frontend:** https://paysplit-finance.vercel.app/
 
-The frontend is deployed on Vercel. The Spring Boot backend is running on AWS EC2 and has connected successfully to the Neon PostgreSQL database. Flyway validated the existing migrations and applied migrations 39 and 40 during deployment.
+The frontend is deployed on Vercel. The Spring Boot backend runs on AWS EC2 (Ubuntu) as the `paysplit` systemd service, listening on port 8080, and connects to Neon PostgreSQL. On 15 December 2026, the deployed backend returned HTTP 200 from `/actuator/health`; Flyway validated all 41 migrations and reported schema version 41 up to date.
 
-**Deployment limitation:** The backend's public HTTPS API endpoint and final Vercel-to-API connection are not yet confirmed. The live frontend currently needs the correct absolute API base URL and matching backend CORS configuration before sign-in and other API-backed flows can be considered operational. Do not use the EC2 IP as an HTTP API URL from the HTTPS frontend.
+**Deployment status:** The application process and database connection are healthy from the EC2 host. The Vercel-to-API browser path still requires final verification: a previous browser preflight request from the Vercel origin failed CORS, so do not describe the deployed frontend/API integration as fully verified until registration/sign-in and authenticated workflows pass from the live site. Use an HTTPS API origin and an exact `CORS_ALLOWED_ORIGINS=https://paysplit-finance.vercel.app` entry; do not use plain HTTP from the HTTPS frontend.
 
 ## Repositories
 
@@ -66,7 +66,7 @@ Provider code being present does not by itself confirm that the external sandbox
 | Frontend quality | ESLint, TypeScript, Next.js production build |
 | Backend quality | Maven, JUnit 5, PostgreSQL-backed integration tests |
 | CI | GitHub Actions |
-| Deployment | Vercel frontend, AWS EC2 Ubuntu backend, Neon PostgreSQL; Nginx HTTPS reverse proxy pending |
+| Deployment | Vercel frontend, AWS EC2 Ubuntu backend (systemd/JAR), Neon PostgreSQL; public browser/API integration verification pending |
 
 See [Architecture](docs/ARCHITECTURE.md), [Project Scope](docs/PROJECT_SCOPE.md), [Role Brief](docs/TALENT-NATION-ROLE-BRIEF.md), and the required [Tool-choice writeup](docs/TOOL-CHOICES.md). Backend API and provider setup details are maintained in the [API repository](https://github.com/belloxii/paysplit-api).
 
@@ -102,25 +102,25 @@ Configure backend variables using the [provider integration guide](https://githu
 
 ## Deployment configuration
 
-For the deployed frontend and backend to communicate:
+The deployed backend service is managed by systemd on EC2 and listens on port 8080. Its local health check has returned HTTP 200. The remaining deployment acceptance work is to:
 
-1. Complete the Nginx reverse-proxy configuration on EC2 and publish the backend through a domain with a valid TLS certificate.
-2. Set Vercel's `NEXT_PUBLIC_API_BASE_URL` to the absolute HTTPS API base URL ending in `/api/v1`.
-3. Set backend `CORS_ALLOWED_ORIGINS` to the exact frontend origin: `https://paysplit-finance.vercel.app`.
-4. Restart the backend after changing its environment file and redeploy the frontend after changing its Vercel environment variable.
-5. Verify the API health endpoint, browser preflight/CORS response, sign-in and the main authenticated workflows.
+1. Confirm the exact public HTTPS API origin configured in Vercel's `NEXT_PUBLIC_API_BASE_URL`, including the `/api/v1` prefix.
+2. Confirm backend `CORS_ALLOWED_ORIGINS` includes exactly `https://paysplit-finance.vercel.app` (preserving any required development origins).
+3. Restart the systemd service after backend environment changes and redeploy the frontend after Vercel environment changes.
+4. From the live Vercel site, verify OPTIONS preflight, registration, email verification, sign-in, dashboard loading and the main authenticated workflows.
+5. Check the public API health/readiness endpoint over HTTPS.
 
-Do not use a relative URL, a bare IP address without a scheme, or an HTTP API endpoint from the HTTPS frontend.
+A previous live-browser request failed CORS preflight, so a healthy localhost health check alone does not prove the browser integration works. Do not use plain HTTP from the HTTPS frontend.
 
 ## Assessment delivery
 
 The required tool-choice writeup is maintained in [docs/TOOL-CHOICES.md](docs/TOOL-CHOICES.md). Before final acceptance:
 
-1. Confirm the frontend's API base URL and backend CORS origin are correct.
-2. Verify the public HTTPS API endpoint and health/readiness response.
-3. Configure sandbox credentials and SMTP secrets in the backend host.
-4. Complete Flutterwave and Dojah sandbox round-trip, duplicate, retry, failure and reconciliation tests.
-5. Verify the deployed Flyway schema and run the relevant backend/frontend checks.
+1. Verify the live Vercel-to-EC2 API HTTPS/CORS path and complete registration, verification, sign-in and authenticated dashboard checks.
+2. Configure and verify Flutterwave and Dojah sandbox credentials, webhook subscriptions and SMTP delivery.
+3. Complete provider round-trip, duplicate, retry, failure and reconciliation tests; provider code being present is not proof of every sandbox path.
+4. Verify the deployed Flyway schema (currently version 41) and run current frontend/backend CI checks.
+5. Complete and test account deletion before describing it as available; the current implemented Settings capability is personal-data export, not self-service account deletion.
 6. Record the requested 3–5 minute demo video.
 
 No live payment keys or real-money transfers should be used for this assessment.
