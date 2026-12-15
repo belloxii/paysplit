@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowUpRight, CalendarDays, LockKeyhole, Split, Wallet } from "lucide-react";
-import { ApiError, AllocationRule, Deposit, KycSession, SalarySchedule, Transfer, UserProfile, WalletAccount, getDashboardSummary } from "../../lib/api";
+import { AllocationRule, Deposit, KycSession, SalarySchedule, UserProfile, WalletAccount, getDashboardSummary } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -17,7 +17,6 @@ type MonthFlow = { key: string; label: string; incoming: number; outgoing: numbe
 export default function DashboardPage() {
   const [rules, setRules] = useState<AllocationRule[]>([]);
   const [deposits, setDeposits] = useState<Deposit[]>([]);
-  const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [wallets, setWallets] = useState<WalletAccount[]>([]);
   const [schedule, setSchedule] = useState<SalarySchedule | null>(null);
   const [kyc, setKyc] = useState<KycSession | null>(null);
@@ -40,7 +39,6 @@ export default function DashboardPage() {
         setRules(summary.rules);
         setDeposits(summary.recentDeposits);
         setWallets(summary.wallets);
-        setTransfers(summary.recentTransfers);
         setSchedule(summary.salarySchedule);
         setDeposited(summary.depositedMinor);
         setAllocated(summary.allocatedMinor);
