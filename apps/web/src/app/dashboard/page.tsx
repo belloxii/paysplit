@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowUpRight, CalendarDays, LockKeyhole, Split, Wallet } from "lucide-react";
-import { ApiError, AllocationRule, Deposit, KycSession, SalarySchedule, Transfer, UserProfile, WalletAccount, getCurrentKycSession, getDeposits, getProfile, getRules, getSalarySchedule, getTransfers, getWallets } from "../../lib/api";
+import { ApiError, AllocationRule, Deposit, KycSession, SalarySchedule, Transfer, UserProfile, WalletAccount, getDashboardSummary } from "../../lib/api";
 import { getAccessToken } from "../../lib/auth";
 import { WorkspaceShell } from "../../components/ui/workspace-shell";
 import { PageHeading } from "../../components/ui/page-heading";
@@ -11,8 +11,6 @@ import { StatCard } from "../../components/dashboard/stat-card";
 
 const money = (minor: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(minor / 100);
 const when = (value: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
-const shortMonth = (value: Date) => new Intl.DateTimeFormat("en-NG", { month: "short" }).format(value);
-const successful = (status: string) => status.toUpperCase().includes("SUCCESS");
 
 type MonthFlow = { key: string; label: string; incoming: number; outgoing: number };
 
@@ -27,50 +25,40 @@ export default function DashboardPage() {
   const [kycChecked, setKycChecked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [deposited, setDeposited] = useState(0);
+  const [allocated, setAllocated] = useState(0);
+  const [monthlyFlow, setMonthlyFlow] = useState<MonthFlow[]>([]);
 
   useEffect(() => {
     if (!getAccessToken()) return;
     let active = true;
-    Promise.all([
-      getProfile(),
-      getCurrentKycSession().catch(cause => {
-        if (cause instanceof ApiError && cause.status === 404) return null;
-        throw cause;
-      })
-    ])
-      .then(([profileData, kycData]) => {
+    getDashboardSummary()
+      .then(summary => {
         if (!active) return;
-        setProfile(profileData);
-        setKyc(kycData);
-      })
-      .catch(cause => {
-        if (!active) return;
-        setError(cause instanceof Error ? cause.message : "Unable to check your account setup status.");
-      })
-      .finally(() => { if (active) setKycChecked(true); });
-    Promise.all([getRules(), getDeposits(), getWallets(), getTransfers(), getSalarySchedule()])
-      .then(([ruleData, depositData, walletData, transferData, salaryData]) => {
-        if (active) {
-          setRules(ruleData);
-          setDeposits(depositData);
-          setWallets(walletData);
-          setTransfers(transferData);
-          setSchedule(salaryData);
-        }
+        setProfile(summary.profile);
+        setKyc(summary.kyc);
+        setRules(summary.rules);
+        setDeposits(summary.recentDeposits);
+        setWallets(summary.wallets);
+        setTransfers(summary.recentTransfers);
+        setSchedule(summary.salarySchedule);
+        setDeposited(summary.depositedMinor);
+        setAllocated(summary.allocatedMinor);
+        setMonthlyFlow(summary.monthlyFlow);
       })
       .catch(cause => {
         if (!active) return;
         setError(cause instanceof Error ? cause.message : "Unable to load dashboard data.");
       })
-      .finally(() => { if (active) setLoading(false); });
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+          setKycChecked(true);
+        }
+      });
     return () => { active = false; };
   }, []);
 
-  const verifiedDeposits = deposits.filter(deposit => deposit.source !== "SIMULATED");
-  const successfulDeposits = verifiedDeposits.filter(deposit => successful(deposit.status));
-  const successfulTransfers = transfers.filter(transfer => successful(transfer.status));
-  const deposited = successfulDeposits.reduce((sum, item) => sum + item.amountMinor, 0);
-  const allocated = successfulDeposits.reduce((sum, item) => sum + item.totalAllocatedMinor, 0);
   const available = wallets.find(wallet => wallet.type === "AVAILABLE")?.balanceMinor ?? 0;
   const savings = wallets.filter(wallet => wallet.type === "SAVINGS").reduce((sum, wallet) => sum + wallet.balanceMinor, 0);
   const pendingPayouts = wallets.find(wallet => wallet.type === "PAYOUT_HOLD")?.balanceMinor ?? 0;
@@ -82,22 +70,7 @@ export default function DashboardPage() {
   const onboardingHref = profileComplete ? "/kyc" : "/onboarding/profile";
   const onboardingAction = profileComplete ? "Continue to verification" : "Continue to profile";
 
-  const monthlyFlow = useMemo<MonthFlow[]>(() => {
-    const now = new Date();
-    const months = Array.from({ length: 6 }, (_, index) => new Date(now.getFullYear(), now.getMonth() - 5 + index, 1));
-    return months.map(month => {
-      const key = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`;
-      const incoming = successfulDeposits.filter(item => {
-        const date = new Date(item.receivedAt);
-        return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
-      }).reduce((sum, item) => sum + item.amountMinor, 0);
-      const outgoing = successfulTransfers.filter(item => {
-        const date = new Date(item.createdAt);
-        return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
-      }).reduce((sum, item) => sum + item.amountMinor, 0);
-      return { key, label: shortMonth(month), incoming, outgoing };
-    });
-  }, [successfulDeposits, successfulTransfers]);
+
 
   const chartMax = Math.max(1, ...monthlyFlow.flatMap(item => [item.incoming, item.outgoing]));
   const availablePct = totalWallets ? available / totalWallets * 100 : 0;
