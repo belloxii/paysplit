@@ -140,6 +140,7 @@ const inFlightReads = new Map<string, ReadEntry>();
 const REUSE_MS: Record<string, number> = {
   "/profile": 30_000,
   "/notifications": 15_000,
+  "/dashboard/summary": 10_000,
 };
 let cacheToken: string | null | undefined;
 
@@ -669,6 +670,30 @@ export function getTransfersPage(input: { from?: string; to?: string; query?: st
 }
 export function getTransfers() {
   return request<Transfer[]>("/transfers");
+}
+
+export interface DashboardMonthlyFlow {
+  key: string;
+  label: string;
+  incoming: number;
+  outgoing: number;
+}
+
+export interface DashboardSummary {
+  profile: UserProfile;
+  kyc: KycSession | null;
+  rules: AllocationRule[];
+  recentDeposits: Deposit[];
+  wallets: WalletAccount[];
+  recentTransfers: Transfer[];
+  salarySchedule: SalarySchedule | null;
+  depositedMinor: number;
+  allocatedMinor: number;
+  monthlyFlow: DashboardMonthlyFlow[];
+}
+
+export function getDashboardSummary() {
+  return request<DashboardSummary>("/dashboard/summary");
 }
 
 export interface ManualAllocation {
