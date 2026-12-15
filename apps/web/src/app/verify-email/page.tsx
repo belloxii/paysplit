@@ -92,6 +92,7 @@ export default function VerifyEmailPage() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
+  const [resumed, setResumed] = useState(false);
   const [verified, setVerified] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -101,6 +102,7 @@ export default function VerifyEmailPage() {
     setToken(params.get("token") ?? "");
     setEmail(params.get("email") ?? "");
     setSent(params.get("sent") === "1");
+    setResumed(params.get("resumed") === "1");
   }, []);
 
   async function request(event: FormEvent<HTMLFormElement>) {
@@ -185,7 +187,9 @@ export default function VerifyEmailPage() {
           ) : (
             <>
               <h2>{sent ? "Check your inbox" : "Verify your email"}</h2>
-              {sent && <div className="feedback success-feedback" role="status">We’ve sent a six-digit code and an alternative one-time magic link. Check your inbox and spam folder.</div>}
+              {sent && <div className="feedback success-feedback" role="status">{resumed
+                ? "This account was created earlier but has not been verified. We’ve sent a fresh six-digit code and magic link. After verifying, sign in with the password you originally chose. If you no longer remember it, use Forgot password."
+                : "We’ve sent a six-digit code and an alternative one-time magic link. Check your inbox and spam folder."}</div>}
               <p>{sent ? "Enter the six-digit code below, or open the magic link in the same email. The code expires in 10 minutes; the link expires in 24 hours." : "Enter the email address you used to create your PaySplit account. We’ll send a code and a magic link; either method will verify your email."}</p>
               <form onSubmit={request}>
                 <label>Email address<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com"/></label>

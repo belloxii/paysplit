@@ -92,6 +92,47 @@ export class ApiError extends Error {
   }
 }
 
+const genericHttpMessages = new Set([
+  "bad request", "unauthorized", "forbidden", "not found", "conflict",
+  "unprocessable entity", "too many requests", "internal server error",
+]);
+
+function fallbackApiMessage(status: number, fallback: string): string {
+  switch (status) {
+    case 400: return "Please check the information you entered and try again.";
+    case 401: return "Your session has expired or your credentials are incorrect. Please sign in again.";
+    case 403: return "You do not have permission to perform this action.";
+    case 404: return "The requested information could not be found.";
+    case 409: return "This action conflicts with an existing record. Review your entries and try again.";
+    case 422: return "Some of the information you entered is invalid. Please review the form.";
+    case 429: return "Too many attempts. Please wait a moment and try again.";
+    default: return status >= 500 ? "PaySplit is temporarily unavailable. Please try again." : fallback;
+  }
+}
+
+async function getApiError(response: Response, fallback: string): Promise<ApiError> {
+  let message = fallbackApiMessage(response.status, fallback);
+  let code: string | undefined;
+  let requestId: string | undefined;
+  try {
+    const body = await response.json();
+    code = typeof body.code === "string" ? body.code : undefined;
+    requestId = typeof body.requestId === "string" ? body.requestId : undefined;
+    const fieldErrors = body.fieldErrors && typeof body.fieldErrors === "object"
+      ? Object.values(body.fieldErrors).filter((value): value is string => typeof value === "string")
+      : [];
+    const candidates = [body.message, body.detail, body.title, body.error];
+    const useful = candidates.find(value =>
+      typeof value === "string" && value.trim() && !genericHttpMessages.has(value.trim().toLowerCase())
+    );
+    if (fieldErrors.length) message = [...new Set(fieldErrors)].join(" ");
+    else if (typeof useful === "string") message = useful;
+  } catch {
+    // Use a clear status-specific message when the server returns no JSON body.
+  }
+  return new ApiError(message, response.status, code, requestId);
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -116,19 +157,9 @@ async function request<T>(
   });
 
   if (!response.ok) {
-    let message = "Something went wrong. Please try again.";
-    let code: string | undefined;
-    let requestId: string | undefined;
-    try {
-      const body = await response.json();
-      message = body.message ?? body.detail ?? body.error ?? message;
-      code = body.code;
-      requestId = body.requestId;
-    } catch {
-      // Keep the generic message when the server does not return JSON.
-    }
+    const error = await getApiError(response, "Something went wrong. Please try again.");
     if (authenticated && response.status === 401) redirectToLogin();
-    throw new ApiError(message, response.status, code, requestId);
+    throw error;
   }
 
   if (response.status === 202 || response.status === 204 || response.status === 205) return undefined as T;
@@ -185,6 +216,7 @@ export interface UserProfile {
   currency: string;
   employerName: string | null;
   emailVerified: boolean;
+  role: string;
   createdAt: string;
   profilePhotoUrl: string | null;
 }
@@ -226,12 +258,7 @@ export async function uploadProfilePhoto(file: File): Promise<UserProfile> {
     cache: "no-store",
   });
   if (!response.ok) {
-    let message = "Unable to upload your profile photo.";
-    try {
-      const body = await response.json();
-      message = body.message ?? body.detail ?? body.error ?? message;
-    } catch { /* keep fallback */ }
-    throw new ApiError(message, response.status);
+    throw await getApiError(response, "Unable to upload your profile photo.");
   }
   return response.json() as Promise<UserProfile>;
 }
@@ -623,9 +650,7 @@ export async function downloadWalletStatement(from: string, to: string) {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) {
-    let message = "Unable to download your statement.";
-    try { const body = await response.json(); message = body.message ?? body.error ?? message; } catch { /* keep default */ }
-    throw new ApiError(message, response.status);
+    throw await getApiError(response, "Unable to download your statement.");
   }
   const blob = await response.blob();
   const objectUrl = URL.createObjectURL(blob);
@@ -646,9 +671,7 @@ export async function downloadWalletStatementPdf(from: string, to: string) {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) {
-    let message = "Unable to download your PDF statement.";
-    try { const body = await response.json(); message = body.detail ?? body.message ?? body.error ?? message; } catch { /* keep default */ }
-    throw new ApiError(message, response.status);
+    throw await getApiError(response, "Unable to download your PDF statement.");
   }
   const blob = await response.blob();
   const objectUrl = URL.createObjectURL(blob);

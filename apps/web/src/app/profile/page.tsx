@@ -200,6 +200,7 @@ export default function ProfilePage() {
   const staticAccount = accounts.find(item => item.accountType === "STATIC") ?? null;
   const account = staticAccount ?? accounts[0] ?? null;
   const totalWalletBalance = wallets.reduce((sum, wallet) => sum + wallet.balanceMinor, 0);
+  const isAdmin = profile?.role === "ADMIN";
   const verified = kycStatus === "APPROVED";
 
   async function submitProfile(event: FormEvent<HTMLFormElement>) {
@@ -266,6 +267,7 @@ export default function ProfilePage() {
   async function submitPermanentAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAccountError(""); setNotice("");
+    if (isAdmin) { setAccountError("Salary collection accounts are not available to administrator accounts."); return; }
     if (!verified) { setAccountError("Complete identity verification before generating your salary collection account."); return; }
     setCreatingAccount(true);
     try {
@@ -290,7 +292,7 @@ export default function ProfilePage() {
       <div className="profile-page">
         <div className="profile-page-heading">
           <div><span className="profile-eyebrow">ACCOUNT</span><h1>Profile &amp; Settings</h1><p>Manage your personal information, salary details and account security.</p></div>
-          <span className={verified ? "profile-kyc-pill verified" : "profile-kyc-pill unverified"}><ShieldCheck size={15}/>{verified ? "Verified" : "Unverified"}</span>
+          <span className={isAdmin ? "profile-kyc-pill" : verified ? "profile-kyc-pill verified" : "profile-kyc-pill unverified"}><ShieldCheck size={15}/>{isAdmin ? "Administrator" : verified ? "Verified" : "Unverified"}</span>
         </div>
         {loadError && <p className="profile-feedback error" role="alert">{loadError}</p>}
         {notice && <p className="profile-feedback success" role="status"><Check size={15}/>{notice}</p>}
@@ -300,7 +302,7 @@ export default function ProfilePage() {
               <section className="profile-identity-card">
                 <div className="profile-identity-top">
                   <span className="profile-avatar-large">{photoPreview ? <img className="profile-avatar-image" src={photoPreview} alt="Your profile picture"/> : initials || <UserRound size={26}/>}</span>
-                  <div><h2>{profile?.fullName ?? "Your PaySplit account"}</h2><span className={verified ? "profile-tier verified" : "profile-tier"}>{verified ? "Identity verified" : "Verification pending"}</span></div>
+                  <div><h2>{profile?.fullName ?? "Your PaySplit account"}</h2><span className={isAdmin ? "profile-tier verified" : verified ? "profile-tier verified" : "profile-tier"}>{isAdmin ? "Administrator account" : verified ? "Identity verified" : "Verification pending"}</span></div>
                 </div>
                 <div className="profile-meta-row"><span>Account ID</span><b title={profile?.id ?? ""}>{profile?.accountId ?? "Not available"}</b></div>
                 <div className="profile-meta-row"><span>Member since</span><b>{profile?.createdAt ? dateLabel(profile.createdAt) : "Not available"}</b></div>
@@ -312,7 +314,7 @@ export default function ProfilePage() {
 
               <section className="profile-card profile-account-card">
                 <h3><WalletCards size={17}/>Salary Collection Account</h3>
-                {staticAccount ? <>
+                {isAdmin ? <p className="profile-empty">Identity verification and salary collection accounts are not applicable to administrator accounts.</p> : staticAccount ? <>
                   <span className="profile-field-label">Account Number</span>
                   <div className="profile-account-number"><strong>{staticAccount.accountNumber}</strong><button type="button" onClick={copyAccountNumber} aria-label="Copy account number"><Copy size={16}/></button></div>
                   <span className="profile-field-label">Bank Name</span><b>{staticAccount.bankName}</b>
