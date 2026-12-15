@@ -2276,3 +2276,26 @@ td .subline { font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
 .kyc-widget-card button.kyc-start-verification { background: #258bd0 !important; color: #fff !important; border: 1px solid #258bd0 !important; }
 .kyc-widget-card .kyc-start-verification:hover:not(:disabled) { background: #1977b8 !important; border-color: #1977b8 !important; }
 .kyc-widget-card .kyc-start-verification:disabled { color: #fff !important; opacity: .55; }
+
+/* Keep the user inspection and salary actions together in one row. */
+#users > .tablewrap td:last-child .actions {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  white-space: nowrap;
+}
+#users > .tablewrap td:last-child .actions button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 36px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+#users > .tablewrap td:last-child .actions button[aria-label^="Inspect"] {
+  width: 36px;
+  padding: 7px;
+}
