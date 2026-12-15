@@ -43,7 +43,7 @@ function SixDigitCodeInput({ value, onChange, disabled = false }: {
       role="group"
       aria-label="Six-digit verification code"
       onPaste={handlePaste}
-      style={{ display: "flex", gap: 10, justifyContent: "flex-start", marginTop: 8 }}
+      style={{ display: "flex", width: "100%", boxSizing: "border-box", gap: 10, justifyContent: "space-between", marginTop: 8 }}
     >
       {Array.from({ length: 6 }, (_, index) => (
         <input
@@ -71,14 +71,15 @@ function SixDigitCodeInput({ value, onChange, disabled = false }: {
             }
           }}
           style={{
-            width: 46,
+            width: "100%",
             height: 52,
+            boxSizing: "border-box",
             padding: 0,
             textAlign: "center",
             fontSize: 22,
             fontWeight: 600,
             borderRadius: 10,
-            flex: "0 1 46px",
+            flex: "1 1 0",
             minWidth: 0,
           }}
         />
