@@ -103,7 +103,8 @@ Simulated deposits are labelled and retained for demonstration/history only. The
 ## Current deployment
 
 - **Frontend:** https://paysplit-finance.vercel.app/ (Vercel).
-- **Backend:** Spring Boot service installed and running under systemd on AWS EC2, listening internally on port 8080.
+- **Backend:** Spring Boot service installed and running under systemd on AWS EC2, public IP `13.61.215.62`, listening internally on port 8080.
+- **Intended API base URL:** `https://13.61.215.62/api/v1`. Treat this as the intended public endpoint; HTTPS certificate validity and browser CORS connectivity still need end-to-end verification.
 - **Database:** Neon PostgreSQL. On 15 December 2026 the deployed service connected successfully; Flyway validated 41 migrations and reported schema version 41 up to date.
 - **Runtime:** The executable JAR is deployed at `/opt/paysplit/paysplit.jar` and managed by the `paysplit` systemd service. The application listens on port 8080.
 - **Health:** The EC2-local `/actuator/health` endpoint returned HTTP 200 with status `UP`.
