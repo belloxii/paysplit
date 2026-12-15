@@ -18,9 +18,9 @@ Browser
   v
 Vercel-hosted Next.js frontend
   |
-  | HTTPS / JSON REST (public API hostname and TLS setup pending)
+  | HTTPS / JSON REST (public origin and CORS acceptance must be verified)
   v
-Nginx reverse proxy on AWS EC2
+AWS EC2 ingress / Spring Boot API
   |
   | localhost:8080
   v
@@ -104,11 +104,12 @@ Simulated deposits are labelled and retained for demonstration/history only. The
 
 - **Frontend:** https://paysplit-finance.vercel.app/ (Vercel).
 - **Backend:** Spring Boot service installed and running under systemd on AWS EC2, listening internally on port 8080.
-- **Database:** Neon PostgreSQL. The deployed application connected successfully; Flyway validated 40 migrations and applied migrations 39 and 40, bringing the schema to version 40.
-- **Reverse proxy and public API:** Nginx is installed on EC2, but the public reverse-proxy and HTTPS endpoint still need to be completed and verified.
-- **Frontend/API integration:** The Vercel API base URL and backend CORS allowlist must use the final HTTPS API hostname. The frontend must not call the backend using a relative path or plain HTTP from its HTTPS origin.
+- **Database:** Neon PostgreSQL. On 15 December 2026 the deployed service connected successfully; Flyway validated 41 migrations and reported schema version 41 up to date.
+- **Runtime:** The executable JAR is deployed at `/opt/paysplit/paysplit.jar` and managed by the `paysplit` systemd service. The application listens on port 8080.
+- **Health:** The EC2-local `/actuator/health` endpoint returned HTTP 200 with status `UP`.
+- **Frontend/API integration:** The Vercel frontend is deployed, but a previous browser preflight request failed CORS. Re-test the exact HTTPS API origin, CORS allowlist, registration, sign-in and authenticated requests from the live frontend.
 
-The backend process starting successfully does not, by itself, prove public reachability, TLS, CORS, webhook delivery or successful provider sandbox round trips. Those remain deployment acceptance checks.
+A successful local health check does not prove public browser connectivity, CORS, webhook delivery or successful provider sandbox round trips. Those remain deployment acceptance checks.
 
 ## Deployment and secrets
 
