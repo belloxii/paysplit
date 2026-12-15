@@ -63,7 +63,7 @@ An expected payday is informational/reminder data only. It must never trigger a 
 
 The shared Project Scope allows email/password or OTP sign-in and lists MFA as a bonus. The current implementation uses verified email/password with bearer-token sessions; OTP as an alternative sign-in method and MFA are not currently implemented. Email verification links/codes and provider-required KYC challenges are separate from sign-in OTP.
 
-The Scope requires in-app and email alerts for key events, including new-login/security alerts. The SMTP adapter and in-app notification system exist. The change to enable optional email notifications by default and send a separate alert after successful sign-in is tracked in the companion open PRs: [backend #30](https://github.com/belloxii/paysplit-api/pull/30) and [frontend #36](https://github.com/belloxii/paysplit/pull/36). Until those PRs are merged and SMTP delivery is configured and verified, do not describe those two changes as live on main.
+The application has in-app notifications and a configurable SMTP email transport for account verification, password reset and supported notification events. Actual email delivery depends on valid SMTP relay configuration and inbox testing. SMS and alternative OTP sign-in are not connected; MFA is not implemented.
 
 ## Acceptance baseline
 
