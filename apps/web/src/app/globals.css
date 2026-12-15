@@ -2299,3 +2299,77 @@ td .subline { font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
   width: 36px;
   padding: 7px;
 }
+
+
+/* Prevent administrator navigation and action labels from collapsing
+   into one-character columns on narrow mobile viewports. */
+.admin-header > *,
+.admin-nav,
+.admin-header-actions {
+  min-width: 0;
+}
+.admin-nav {
+  flex: 0 1 auto;
+}
+.admin-nav a {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.admin-header-actions {
+  flex: 0 0 auto;
+}
+.admin-header-actions button,
+.admin-main .actions > a,
+.admin-main .actions > button,
+.admin-main .sectiontitle > a,
+.admin-main .sectiontitle > button {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 100%;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.admin-main .actions,
+.admin-main .sectiontitle {
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .admin-header {
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 10px;
+  }
+  .admin-header .brand {
+    flex: 0 0 auto;
+  }
+  .admin-nav {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+  .admin-nav a {
+    flex: 0 0 auto;
+    min-width: max-content;
+    padding-inline: 14px;
+  }
+  .admin-header-actions {
+    margin-left: auto;
+  }
+}
+@media (max-width: 480px) {
+  .admin-main .actions > a,
+  .admin-main .actions > button,
+  .admin-main .sectiontitle > a,
+  .admin-main .sectiontitle > button {
+    min-width: 0;
+    max-width: 100%;
+    line-height: 1.35;
+    text-align: center;
+  }
+}
