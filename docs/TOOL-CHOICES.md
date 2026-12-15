@@ -3,6 +3,8 @@
 **Assessment submission hub:** https://github.com/belloxii/paysplit  
 **Backend repository:** https://github.com/belloxii/paysplit-api  
 **Live web application:** https://paysplit-finance.vercel.app/  
+**EC2 public IP:** `13.61.215.62`  
+**Intended API base URL:** `https://13.61.215.62/api/v1` (public HTTPS/CORS not yet confirmed end-to-end)  
 **Status updated:** 15 December 2026
 
 This document records the technology and platform choices actually used by PaySplit, why they were selected, and the distinction between implemented code, deployed infrastructure and integrations that still need end-to-end acceptance. It is intended to satisfy the assessment requirement to explain tools, sandboxes, platforms, languages and frameworks.
@@ -52,7 +54,7 @@ The two-repository arrangement keeps frontend and backend responsibilities clear
 | Platform / service | Actual use | Current state |
 |---|---|---|
 | Vercel | Hosts Next.js frontend | Deployed at https://paysplit-finance.vercel.app/. |
-| AWS EC2 (Ubuntu) | Hosts Spring Boot backend | Running as systemd service `paysplit`; executable JAR deployed at `/opt/paysplit/paysplit.jar`; application listens on port 8080. |
+| AWS EC2 (Ubuntu) | Hosts Spring Boot backend | Public IP `13.61.215.62`; running as systemd service `paysplit`; executable JAR deployed at `/opt/paysplit/paysplit.jar`; application listens internally on port 8080. |
 | Neon PostgreSQL | Managed database | Deployed backend connects successfully. |
 | Flutterwave Sandbox | Payment provider test environment | Backend integration exists for checkout, collection accounts, bank resolution, beneficiaries and transfers. Account-specific end-to-end acceptance remains required. |
 | Dojah Sandbox / EasyOnboard | Identity provider test environment | Widget/session/webhook integration exists. Published widget, credentials and signed webhook round-trip must be verified in the configured account. |
@@ -68,7 +70,8 @@ As of 15 December 2026:
 - The local EC2 health check returned HTTP 200 and `{"status":"UP","groups":["liveness","readiness"]}`.
 - The backend connected to Neon PostgreSQL.
 - Flyway validated 41 migrations and reported schema version 41 up to date.
-- The live Vercel-to-API browser path previously returned a CORS preflight error. Therefore, public browser connectivity and the complete deployed sign-in/dashboard journey must still be verified; local service health is not sufficient proof.
+- Intended frontend API base URL: `https://13.61.215.62/api/v1`. The API's versioned routes are appended to this base (for example, `/auth/register`).
+- The live Vercel-to-API browser path previously returned a CORS preflight error. Therefore, public HTTPS reachability, certificate validity and the complete deployed sign-in/dashboard journey must still be verified; local service health is not sufficient proof.
 
 Deployment uses an executable Spring Boot JAR built with Maven, copied to `/opt/paysplit/paysplit.jar`, and restarted through systemd. A source-code `git pull` alone does not deploy a new backend version.
 
