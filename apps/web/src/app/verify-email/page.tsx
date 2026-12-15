@@ -105,8 +105,8 @@ export default function VerifyEmailPage() {
     setResumed(params.get("resumed") === "1");
   }, []);
 
-  async function request(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function request(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
     setError("");
     setBusy(true);
     try {
@@ -193,18 +193,27 @@ export default function VerifyEmailPage() {
               <p>{sent ? "Enter the six-digit code below, or open the magic link in the same email. The code expires in 10 minutes; the link expires in 24 hours." : "Enter the email address you used to create your PaySplit account. We’ll send a code and a magic link; either method will verify your email."}</p>
               <form onSubmit={request}>
                 <label>Email address<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com"/></label>
-                <button className="primary full" disabled={busy || !email.trim()}>
-                  {busy ? "Sending…" : sent ? "Resend code and magic link" : "Send verification email"} <ArrowRight size={16}/>
-                </button>
+                {!sent && (
+                  <button className="primary full" disabled={busy || !email.trim()}>
+                    {busy ? "Sending…" : "Send verification email"} <ArrowRight size={16}/>
+                  </button>
+                )}
               </form>
               {sent && (
-                <form onSubmit={confirmWithCode} className="verification-code-form">
-                  <label>Six-digit verification code</label>
-                  <SixDigitCodeInput value={code} onChange={setCode} disabled={busy}/>
-                  <button className="primary full" disabled={busy || code.replace(/\s/g, "").length !== 6}>
-                    {busy ? "Verifying…" : "Verify email with code"} <ArrowRight size={16}/>
-                  </button>
-                </form>
+                <>
+                  <form onSubmit={confirmWithCode} className="verification-code-form">
+                    <label>Six-digit verification code</label>
+                    <SixDigitCodeInput value={code} onChange={setCode} disabled={busy}/>
+                    <button className="primary full" disabled={busy || code.replace(/\s/g, "").length !== 6}>
+                      {busy ? "Verifying…" : "Verify email with code"} <ArrowRight size={16}/>
+                    </button>
+                  </form>
+                  <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 18 }}>
+                    <button type="button" className="secondary" onClick={() => void request()} disabled={busy || !email.trim()} style={{ padding: "8px 12px", fontSize: 11 }}>
+                      {busy ? "Sending…" : "Resend code and magic link"}
+                    </button>
+                  </div>
+                </>
               )}
             </>
           )}
