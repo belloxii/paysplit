@@ -119,7 +119,6 @@ Ensure both Google Drive videos are shared so reviewers with the links can view 
 
 ### Remaining work
 
-- **Figma visual QA — in progress:** Compare the deployed landing page and authenticated user/admin screens against the approved Figma references. Record and resolve any remaining visual, responsive, accessibility or interaction discrepancies, then add the final QA report.
-- **Self-service account deletion — not implemented:** Settings currently supports personal-data export, not account deletion. Do not present account deletion as an available feature; implement and test it only if it is required for the product scope.
+No outstanding core assessment feature or deployment issue is currently identified. The deployed API, main user journey and provider integrations are reported working. Continue routine regression checks and keep all assessment payment activity in sandbox/test mode; no real-money transfers are required.
 
-The deployed API, main user journey and provider integrations are reported working. No outstanding core deployment or provider-connectivity issue is currently being claimed. Assessment walkthroughs should continue to use sandbox/test activity only; no real-money transfers are required.
+Self-service account deletion is not part of the stated assessment requirements. The implemented Settings capability includes personal-data export, as required by the project scope.
