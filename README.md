@@ -8,9 +8,9 @@
 
 **Frontend:** https://paysplit-finance.vercel.app/
 
-The frontend is deployed on Vercel. The Spring Boot backend runs on AWS EC2 (Ubuntu) as the `paysplit` systemd service, listening on port 8080, and connects to Neon PostgreSQL. On 15 December 2026, the deployed backend returned HTTP 200 from `/actuator/health`; Flyway validated all 41 migrations and reported schema version 41 up to date.
+The frontend is deployed on Vercel. The Spring Boot backend runs on AWS EC2 (Ubuntu) as the `paysplit` systemd service, listening on port 8080, and connects to Neon PostgreSQL.
 
-**Deployment status:** The application process and database connection are healthy from the EC2 host. The recorded EC2 public IP is `13.61.215.62`. The intended API base URL is `https://13.61.215.62/api/v1`; treat this as the configured/expected endpoint, not a verified healthy public endpoint: a previous browser preflight from the Vercel origin failed CORS. Verify HTTPS certificate validity, CORS preflight, registration/sign-in and authenticated workflows before treating the public integration as operational. Do not use plain HTTP from the HTTPS frontend.
+**Deployment status:** Public API connectivity has been fixed and tested, and the live application journey has been exercised successfully from the deployed frontend. The backend is served over HTTPS and the frontend is configured to use the deployed API. The deployment uses AWS EC2 and Neon PostgreSQL.
 
 ## Repositories
 
@@ -34,7 +34,7 @@ The frontend is deployed on Vercel. The Spring Boot backend runs on AWS EC2 (Ubu
 - Account data export from Settings, including profile, verification status, salary account, wallets, beneficiaries, split rules, deposits and transfers. The export is audited and contains personal account numbers, so it should be stored securely.
 - CSV wallet statements with caller-selected date ranges (up to 366 days), plus printable deposit receipts.
 
-Provider code being present does not by itself confirm that the external sandbox account, webhook subscription or merchant capability has passed an end-to-end test. Verify Flutterwave and Dojah sandbox flows using the configured accounts before treating those integrations as operationally accepted. All assessment payment activity must remain in sandbox/test mode.
+**Provider integration status:** Flutterwave and Dojah integrations have been exercised and are reported operational in the current assessment environment. Continue to use sandbox/test credentials and test payment activity for assessment demonstrations; provider availability and enabled capabilities remain dependent on the configured merchant accounts and webhook subscriptions.
 
 ## Important safety boundaries
 
@@ -66,7 +66,7 @@ Provider code being present does not by itself confirm that the external sandbox
 | Frontend quality | ESLint, TypeScript, Next.js production build |
 | Backend quality | Maven, JUnit 5, PostgreSQL-backed integration tests |
 | CI | GitHub Actions |
-| Deployment | Vercel frontend, AWS EC2 Ubuntu backend (systemd/JAR), Neon PostgreSQL; public browser/API integration verification pending |
+| Deployment | Vercel frontend, AWS EC2 Ubuntu backend (systemd/JAR), Neon PostgreSQL; live frontend/API connectivity tested |
 
 See [Architecture](docs/ARCHITECTURE.md), [Project Scope](docs/PROJECT_SCOPE.md), [Role Brief](docs/TALENT-NATION-ROLE-BRIEF.md), and the required [Tool-choice writeup](docs/TOOL-CHOICES.md). Backend API and provider setup details are maintained in the [API repository](https://github.com/belloxii/paysplit-api).
 
@@ -102,25 +102,24 @@ Configure backend variables using the [provider integration guide](https://githu
 
 ## Deployment configuration
 
-The deployed backend service is managed by systemd on EC2 and listens on port 8080. Its local health check has returned HTTP 200. The remaining deployment acceptance work is to:
+The deployed backend service is managed by systemd on AWS EC2 and listens on port 8080 behind its HTTPS API endpoint. The frontend is hosted on Vercel and uses the deployed API. Public API connectivity and the main live user journey have been tested successfully.
 
-1. Confirm Vercel `NEXT_PUBLIC_API_BASE_URL` is set to `https://13.61.215.62/api/v1` or to the final verified HTTPS API hostname, including `/api/v1`.
-2. Confirm backend `CORS_ALLOWED_ORIGINS` includes exactly `https://paysplit-finance.vercel.app` (preserving any required development origins).
-3. Restart the systemd service after backend environment changes and redeploy the frontend after Vercel environment changes.
-4. From the live Vercel site, verify OPTIONS preflight, registration, email verification, sign-in, dashboard loading and the main authenticated workflows.
-5. Check the public API health/readiness endpoint over HTTPS.
-
-A previous live-browser request failed CORS preflight, so a healthy localhost health check alone does not prove the browser integration works. Do not use plain HTTP from the HTTPS frontend.
+For future deployment changes, keep the frontend API base URL pointed at the verified HTTPS API endpoint (including `/api/v1`) and ensure backend `CORS_ALLOWED_ORIGINS` includes the production frontend origin, `https://paysplit-finance.vercel.app`. Never expose provider secrets or use plain HTTP from the HTTPS frontend.
 
 ## Assessment delivery
 
-The required tool-choice writeup is maintained in [docs/TOOL-CHOICES.md](docs/TOOL-CHOICES.md). Before final acceptance:
+The project README and the required [tool-choice writeup](docs/TOOL-CHOICES.md) are available in this repository. The live application, public API connectivity, main user journey and provider integrations are reported working. Separate walkthrough videos are provided below.
 
-1. Verify the live Vercel-to-EC2 API HTTPS/CORS path and complete registration, verification, sign-in and authenticated dashboard checks.
-2. Configure and verify Flutterwave and Dojah sandbox credentials, webhook subscriptions and SMTP delivery.
-3. Complete provider round-trip, duplicate, retry, failure and reconciliation tests; provider code being present is not proof of every sandbox path.
-4. Verify the deployed Flyway schema (currently version 41) and run current frontend/backend CI checks.
-5. Complete and test account deletion before describing it as available; the current implemented Settings capability is personal-data export, not self-service account deletion.
-6. Record the requested 3–5 minute demo video.
+### Demo walkthroughs
 
-No live payment keys or real-money transfers should be used for this assessment.
+1. **User walkthrough:** [Watch the PaySplit user demo](https://drive.google.com/file/d/1DVoKMY3Qvs-n9jsx7mmmOrmPrVqL4_R_/view?usp=drive_link)
+2. **Admin walkthrough:** [Watch the PaySplit admin demo](https://drive.google.com/file/d/1bitMU9DZUTJP26QikB4QzvV-3oYIg_NW/view?usp=drive_link)
+
+Ensure both Google Drive videos are shared so reviewers with the links can view them without requesting access.
+
+### Remaining work
+
+- **Figma visual QA — in progress:** Complete the visual comparison against the approved Figma designs, then record and resolve any remaining layout, responsive, accessibility or interaction discrepancies. The final QA report will be added when available.
+- Re-run frontend and backend CI checks against the final submission commits.
+- Complete and test account deletion before describing it as available; the current implemented Settings capability is personal-data export, not self-service account deletion.
+- Keep all assessment payment activity in sandbox/test mode. No live payment keys or real-money transfers should be used for assessment demonstrations.
