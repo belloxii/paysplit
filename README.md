@@ -120,5 +120,3 @@ Ensure both Google Drive videos are shared so reviewers with the links can view 
 ### Remaining work
 
 No outstanding core assessment feature or deployment issue is currently identified. The deployed API, main user journey and provider integrations are reported working. Continue routine regression checks and keep all assessment payment activity in sandbox/test mode; no real-money transfers are required.
-
-Self-service account deletion is not part of the stated assessment requirements. The implemented Settings capability includes personal-data export, as required by the project scope.
