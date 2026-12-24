@@ -119,7 +119,7 @@ Ensure both Google Drive videos are shared so reviewers with the links can view 
 
 ### Remaining work
 
-- **Figma visual QA — in progress:** Complete the visual comparison against the approved Figma designs, then record and resolve any remaining layout, responsive, accessibility or interaction discrepancies. The final QA report will be added when available.
-- Re-run frontend and backend CI checks against the final submission commits.
-- Complete and test account deletion before describing it as available; the current implemented Settings capability is personal-data export, not self-service account deletion.
-- Keep all assessment payment activity in sandbox/test mode. No live payment keys or real-money transfers should be used for assessment demonstrations.
+- **Figma visual QA — in progress:** Compare the deployed landing page and authenticated user/admin screens against the approved Figma references. Record and resolve any remaining visual, responsive, accessibility or interaction discrepancies, then add the final QA report.
+- **Self-service account deletion — not implemented:** Settings currently supports personal-data export, not account deletion. Do not present account deletion as an available feature; implement and test it only if it is required for the product scope.
+
+The deployed API, main user journey and provider integrations are reported working. No outstanding core deployment or provider-connectivity issue is currently being claimed. Assessment walkthroughs should continue to use sandbox/test activity only; no real-money transfers are required.
