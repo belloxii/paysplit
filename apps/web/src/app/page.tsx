@@ -35,7 +35,7 @@ function HeroVisual() {
           <div className="device-tools"><Search /><Bell /><span className="device-avatar">P</span></div>
         </div>
         <div className="device-dashboard-hero">
-          <div><small>WELCOME BACK</small><h3>Good Afternoon, Paul!</h3><p>Saturday, December 25th, 2026</p></div>
+          <div><small>WELCOME BACK</small><h3>Good Afternoon, Paul!</h3><p>{new Date().toLocaleDateString("en-NG", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p></div>
           <div className="device-notice"><small>Notification</small><b>Keep your financial goals on track.</b><span>View all notifications →</span></div>
           <span className="device-create">+ Create Wallet</span>
         </div>
@@ -44,7 +44,7 @@ function HeroVisual() {
             <div><small>UNALLOCATED BALANCE</small><b>₦850,000</b><em>Direct deposit · Available</em></div>
             <div><small>SPLIT ALLOCATION</small><b>₦612,500</b><em>72% of salary</em></div>
             <div><small>TOTAL IN VAULTS</small><b>₦1,610,000</b><em>4 target pockets</em></div>
-            <div><small>NEXT SPLIT RUN</small><b>Nov 25, 2026</b><em className="device-status">Unavailable</em></div>
+            <div><small>NEXT SPLIT RUN</small><b>Not scheduled</b><em className="device-status">Set up a split rule</em></div>
           </div>
           <div className="device-lower">
             <section>
