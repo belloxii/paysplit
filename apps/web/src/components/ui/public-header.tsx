@@ -13,7 +13,7 @@ export function PublicHeader() {
       </Link>
       <nav aria-label="Main navigation">
         <Link href="/#about">About PaySplit</Link>
-        <Link href="/#how-it-works">Blog</Link>
+        <Link href="/#how-it-works">How It Works</Link>
         <Link href="/#contact">Contact</Link>
       </nav>
       <div className="landing-actions">
