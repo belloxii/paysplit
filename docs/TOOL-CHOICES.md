@@ -135,10 +135,11 @@ These are not yet built, and are listed here so they are not mistaken for finish
 
 ## 9. Assessment submission
 
-Submit the frontend/project hub as the single GitHub link:
+Submitted repositories:
 
-**https://github.com/belloxii/paysplit**
+- **Frontend / project hub:** https://github.com/belloxii/paysplit
+- **Backend API:** https://github.com/belloxii/paysplit-api
 
-The repository links to the backend API repository and contains the project scope, architecture, setup and this tool-choice explanation. The deployed frontend is available at https://paysplit-finance.vercel.app/. Two walkthrough videos (user and admin) are linked from the repository README and included in the submission folder.
+The frontend repository is the main entry point. It links to the backend API repository and contains the project scope, architecture, setup and this tool-choice explanation. The deployed frontend is available at https://paysplit-finance.vercel.app/. Two walkthrough videos (user and admin) are linked from the repository README and included in the submission folder.
 
 All third-party payment and identity checks for assessment demonstration must use sandbox/test credentials.
