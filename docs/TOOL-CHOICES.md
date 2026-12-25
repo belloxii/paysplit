@@ -4,7 +4,7 @@
 **Backend repository:** https://github.com/belloxii/paysplit-api  
 **Live web application:** https://paysplit-finance.vercel.app/  
 **EC2 public IP:** `13.61.215.62`  
-**Intended API base URL:** `https://13.61.215.62/api/v1` (HTTPS behind Nginx; the value configured in Vercel as `NEXT_PUBLIC_API_BASE_URL`)  
+**API base URL:** `https://13.61.215.62/api/v1` (HTTPS behind Nginx; the value configured in Vercel as `NEXT_PUBLIC_API_BASE_URL`)  
 **Status updated:** 25 December 2026
 
 This document records the technology and platform choices actually used by PaySplit, why they were selected, and what is implemented and deployed, and the known limitations. It is intended to satisfy the assessment requirement to explain tools, sandboxes, platforms, languages and frameworks.
