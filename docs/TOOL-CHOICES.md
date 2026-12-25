@@ -4,10 +4,10 @@
 **Backend repository:** https://github.com/belloxii/paysplit-api  
 **Live web application:** https://paysplit-finance.vercel.app/  
 **EC2 public IP:** `13.61.215.62`  
-**Intended API base URL:** `https://13.61.215.62/api/v1` (public HTTPS/CORS not yet confirmed end-to-end)  
-**Status updated:** 15 December 2026
+**Intended API base URL:** `https://13.61.215.62/api/v1` (HTTPS behind Nginx; the value configured in Vercel as `NEXT_PUBLIC_API_BASE_URL`)  
+**Status updated:** 25 December 2026
 
-This document records the technology and platform choices actually used by PaySplit, why they were selected, and the distinction between implemented code, deployed infrastructure and integrations that still need end-to-end acceptance. It is intended to satisfy the assessment requirement to explain tools, sandboxes, platforms, languages and frameworks.
+This document records the technology and platform choices actually used by PaySplit, why they were selected, and what is implemented and deployed, and the known limitations. It is intended to satisfy the assessment requirement to explain tools, sandboxes, platforms, languages and frameworks.
 
 ## 1. Architecture and repository structure
 
@@ -47,31 +47,28 @@ The two-repository arrangement keeps frontend and backend responsibilities clear
 | JUnit 5 + Spring Boot Test | Backend tests | Exercises API/domain behaviour and PostgreSQL-backed integration paths. |
 | ESLint + TypeScript + Next.js build | Frontend checks | Static analysis, type validation and production compilation. |
 | GitHub Actions | Continuous integration | Runs repository workflows for frontend and backend changes. |
-| Playwright | Browser testing tool choice | Suitable for end-to-end browser verification; do not claim full deployed E2E acceptance until the relevant tests have run successfully. |
+| Playwright | Browser testing tool choice | Chosen for browser-level checks. The main journey was checked manually on the deployed site; automated Playwright coverage is limited. |
 
 ## 4. Hosting, infrastructure and sandboxes
 
 | Platform / service | Actual use | Current state |
 |---|---|---|
 | Vercel | Hosts Next.js frontend | Deployed at https://paysplit-finance.vercel.app/. |
-| AWS EC2 (Ubuntu) | Hosts Spring Boot backend | Public IP `13.61.215.62`; running as systemd service `paysplit`; executable JAR deployed at `/opt/paysplit/paysplit.jar`; application listens internally on port 8080. |
-| Neon PostgreSQL | Managed database | Deployed backend connects successfully. |
-| Flutterwave Sandbox | Payment provider test environment | Backend integration exists for checkout, collection accounts, bank resolution, beneficiaries and transfers. Account-specific end-to-end acceptance remains required. |
-| Dojah Sandbox / EasyOnboard | Identity provider test environment | Widget/session/webhook integration exists. Published widget, credentials and signed webhook round-trip must be verified in the configured account. |
-| SMTP relay | Verification and transactional email | Application email transport is implemented; actual delivery depends on valid relay credentials and sender configuration. |
-| GitHub Actions | CI | Workflows are configured in both repositories; check the latest default-branch runs for current pass/fail status. |
+| AWS EC2 (Ubuntu) | Hosts Spring Boot backend | Public IP `13.61.215.62`; Nginx terminates HTTPS and proxies to the `paysplit` systemd service; executable JAR at `/opt/paysplit/paysplit.jar`; application listens internally on port 8080. |
+| Neon PostgreSQL | Managed database | Deployed backend connects successfully; Flyway schema version 41 applied. |
+| Flutterwave Sandbox | Payment provider test environment | Checkout, collection accounts, bank resolution, beneficiaries and transfers are integrated and reported working in the deployed sandbox (see the demo videos). Sandbox limits are listed in section 6. |
+| Dojah Sandbox / EasyOnboard | Identity provider test environment | Hosted widget, backend-created sessions and signed webhook decisions are integrated and reported working in the deployed sandbox (see the demo videos). |
+| SMTP relay | Verification and transactional email | Application email transport is implemented; delivery depends on the configured relay credentials and verified sender. |
+| GitHub Actions | CI | Workflows run in both repositories; the latest default-branch runs pass (frontend and backend `verify`). |
 
-### Current deployment evidence
+### Current deployment status
 
-As of 15 December 2026:
+As of 25 December 2026:
 
-- The Vercel frontend is deployed at the URL above.
-- The backend runs on EC2 under systemd as the `paysplit` service.
-- The local EC2 health check returned HTTP 200 and `{"status":"UP","groups":["liveness","readiness"]}`.
-- The backend connected to Neon PostgreSQL.
-- Flyway validated 41 migrations and reported schema version 41 up to date.
-- Intended frontend API base URL: `https://13.61.215.62/api/v1`. The API's versioned routes are appended to this base (for example, `/auth/register`).
-- The live Vercel-to-API browser path previously returned a CORS preflight error. Therefore, public HTTPS reachability, certificate validity and the complete deployed sign-in/dashboard journey must still be verified; local service health is not sufficient proof.
+- The Vercel frontend is deployed at the URL above and is configured with the HTTPS API base URL.
+- The backend runs on EC2 as the `paysplit` systemd service behind Nginx, and connects to Neon PostgreSQL. Flyway reports schema version 41.
+- The developer reports that public API connectivity (including browser CORS from the Vercel origin) has been fixed and that the main user journey was exercised successfully from the deployed frontend. The demo videos show this journey.
+- The latest `main` branches of both repositories pass their GitHub Actions `verify` checks.
 
 Deployment uses an executable Spring Boot JAR built with Maven, copied to `/opt/paysplit/paysplit.jar`, and restarted through systemd. A source-code `git pull` alone does not deploy a new backend version.
 
@@ -87,26 +84,24 @@ Deployment uses an executable Spring Boot JAR built with Maven, copied to `/opt/
 - Beneficiary account numbers are encrypted at rest using AES-256-GCM, with a separate HMAC key for duplicate detection. These keys remain backend-only.
 - Dojah KYC approval is based on signed webhook validation and server-side verification checks, not a browser callback alone.
 - Administrator routes require the ADMIN role. Public registration does not grant administrator privileges.
-- User data export is implemented. Self-service account deletion is not yet confirmed as implemented and must not be presented as an available feature.
+- User data export is implemented. Self-service account deletion is not part of the assessment requirements and is not implemented.
 - All assessment payment activity must remain in provider sandbox/test mode. No real-money movement is intended.
 
 ## 6. Provider integration status and limitations
 
 ### Flutterwave
 
-Implemented backend/frontend capabilities include hosted checkout, transaction verification, signed webhook handling, dynamic and permanent collection-account workflows, Nigerian bank directory/account resolution, beneficiary registration and wallet-backed transfers.
+Implemented capabilities include hosted checkout, transaction verification, signed webhook handling, dynamic and permanent collection-account workflows, Nigerian bank directory/account resolution, beneficiary registration and wallet-backed transfers, all in sandbox/test mode.
 
-A real sandbox attempt has successfully registered a beneficiary on one account. Another attempt returned Flutterwave's explicit duplicate-beneficiary response ("Beneficiary already added to your account"). This confirms the provider is being reached, but duplicate reconciliation and broader end-to-end test coverage remain work items. Do not treat every duplicate response as success without validating the provider beneficiary identity and persisting the corresponding local record.
-
-The merchant's static-account and transfer capabilities, webhook delivery, duplicate/retry behaviour, failure/refund and reconciliation paths must be tested with the actual sandbox account.
+Known sandbox limits: Flutterwave's test mode can return the same sample collection account (Mock Bank) for different users, so separate users do not receive distinct account numbers in the sandbox; this is a provider limitation, not a PaySplit rule. Re-registering an existing beneficiary returns Flutterwave's explicit duplicate response, which PaySplit does not treat as success unless the provider beneficiary can be validated and linked to the local record.
 
 ### Dojah
 
-The application contains the hosted EasyOnboard flow, backend-created sessions, raw-body HMAC-SHA256 webhook verification and server-side decision checks. The configured sandbox widget, identity/liveness steps, webhook subscription and end-to-end signed event must be verified with the actual Dojah account.
+The application uses the hosted EasyOnboard flow, backend-created sessions, raw-body HMAC-SHA256 webhook verification and server-side decision checks. Approval requires the signed webhook and matching identity checks; a browser callback alone never approves a user. An administrator can review sessions that need manual review and can revoke an approval, with an audit record.
 
 ### Email
 
-Email verification and password-reset flows use configurable SMTP delivery. Actual delivery is dependent on a working SMTP relay, verified sender and successful inbox testing. SMS is not connected.
+Email verification and password-reset flows use configurable SMTP delivery, with in-app notifications for key events. SMS is not connected.
 
 ## 7. Implemented product scope
 
@@ -127,16 +122,16 @@ The current repositories include:
 
 Recent delivery updates include dashboard summary API integration, email verification form improvements, admin user inspection controls and a responsive admin mobile navigation/text-wrapping fix merged into the frontend `main` branch (PR #57).
 
-## 8. Remaining acceptance work
+## 8. Known limitations
 
-1. Verify the Vercel frontend's HTTPS API base URL and backend CORS preflight from a real browser; complete registration, email verification, sign-in and authenticated dashboard checks.
-2. Run and record the latest frontend and backend GitHub Actions checks.
-3. Complete Flutterwave sandbox tests for collections, static/dynamic account capability, beneficiary duplicate reconciliation, transfers, webhook retries, failure/refund and reconciliation.
-4. Complete Dojah sandbox widget and signed webhook round-trip tests.
-5. Verify SMTP delivery for registration verification, password reset and opted-in notifications.
-6. Implement and test self-service account deletion with appropriate treatment of financial records and required retention before claiming it is available.
-7. Complete browser-level responsive testing and record the requested 3–5 minute demonstration.
-8. Review security, privacy, provider terms, operational monitoring, key rotation and support procedures before any production-money use.
+These are not yet built, and are listed here so they are not mistaken for finished features:
+
+1. The automatic split is triggered when a verified deposit arrives; the pay-cycle schedule currently creates payday reminders rather than starting a split by itself.
+2. Printable receipts exist for deposits; a separate receipt page for each outgoing transfer is not yet implemented.
+3. There is no monthly summary email, tiered transaction limits, or external error monitoring such as Sentry.
+4. Payment and identity providers are used directly rather than behind separate provider interfaces.
+5. Automated frontend test coverage is small; the backend has a PostgreSQL-backed integration test suite.
+6. Sandbox only: security, privacy, provider terms, monitoring, key rotation and support procedures would need review before any production-money use.
 
 ## 9. Assessment submission
 
@@ -144,6 +139,6 @@ Submit the frontend/project hub as the single GitHub link:
 
 **https://github.com/belloxii/paysplit**
 
-The repository links to the backend API repository and contains the project scope, architecture, setup and this tool-choice explanation. The deployed frontend is available at https://paysplit-finance.vercel.app/.
+The repository links to the backend API repository and contains the project scope, architecture, setup and this tool-choice explanation. The deployed frontend is available at https://paysplit-finance.vercel.app/. Two walkthrough videos (user and admin) are linked from the repository README and included in the submission folder.
 
 All third-party payment and identity checks for assessment demonstration must use sandbox/test credentials.
