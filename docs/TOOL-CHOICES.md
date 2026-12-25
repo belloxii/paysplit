@@ -84,7 +84,7 @@ Deployment uses an executable Spring Boot JAR built with Maven, copied to `/opt/
 - Beneficiary account numbers are encrypted at rest using AES-256-GCM, with a separate HMAC key for duplicate detection. These keys remain backend-only.
 - Dojah KYC approval is based on signed webhook validation and server-side verification checks, not a browser callback alone.
 - Administrator routes require the ADMIN role. Public registration does not grant administrator privileges.
-- User data export is implemented. Self-service account deletion is not part of the assessment requirements and is not implemented.
+- User data export is implemented.
 - All assessment payment activity must remain in provider sandbox/test mode. No real-money movement is intended.
 
 ## 6. Provider integration status and limitations
@@ -126,7 +126,7 @@ Recent delivery updates include dashboard summary API integration, email verific
 
 These are not yet built, and are listed here so they are not mistaken for finished features:
 
-1. The automatic split is triggered when a verified deposit arrives; the pay-cycle schedule currently creates payday reminders rather than starting a split by itself.
+1. Salary-cycle allocation is triggered by a verified salary deposit. The system does not allocate against funds that have not yet arrived; the pay-cycle schedule supports payday reminders.
 2. Printable receipts exist for deposits; a separate receipt page for each outgoing transfer is not yet implemented.
 3. There is no monthly summary email, tiered transaction limits, or external error monitoring such as Sentry.
 4. Payment and identity providers are used directly rather than behind separate provider interfaces.
