@@ -24,7 +24,7 @@ The frontend is deployed on Vercel. The Spring Boot backend runs on AWS EC2 (Ubu
 - Dojah EasyOnboard identity/liveness sessions with signed, server-authoritative webhook decisions.
 - Permanent static NGN salary collection-account provisioning through Flutterwave, plus temporary dynamic collection accounts.
 - Flutterwave hosted checkout, server-side transaction verification and signed webhooks.
-- Fixed-amount and percentage allocation rules, manual allocation and deposit-triggered salary-cycle allocation.
+- Fixed-amount and percentage allocation rules, manual allocation and automatic deposit-triggered salary-cycle allocation.
 - Nigerian bank directory, account-name resolution and KYC-gated beneficiaries with encrypted account numbers.
 - Available, Savings and Pending payouts wallet buckets backed by an auditable double-entry ledger.
 - Wallet-backed bank payouts, idempotent transfer references, provider verification, failure refunds and reconciliation support.
@@ -108,7 +108,7 @@ For future deployment changes, keep the frontend API base URL pointed at the ver
 
 ## Assessment delivery
 
-The project README and the required [tool-choice writeup](docs/TOOL-CHOICES.md) are available in this repository. The live application, public API connectivity, main user journey and provider integrations are reported working. Separate walkthrough videos are provided below.
+The project README and the required [tool-choice writeup](docs/TOOL-CHOICES.md) are available in this repository. The live application, public API connectivity, main user journey, automatic deposit-triggered salary allocation and provider integrations have been tested by the project owner and are reported working. Separate walkthrough videos are provided below.
 
 ### Demo walkthroughs
 
@@ -119,4 +119,4 @@ Ensure both Google Drive videos are shared so reviewers with the links can view 
 
 ### Remaining work
 
-No outstanding core assessment feature or deployment issue is currently identified. The deployed API, main user journey and provider integrations are reported working. Continue routine regression checks and keep all assessment payment activity in sandbox/test mode; no real-money transfers are required.
+No outstanding core assessment feature or deployment issue has been identified from the completed project-owner tests. The tested automatic allocation flow is triggered by a verified salary deposit; it does not run a payday-only allocation against funds that have not been received. Continue routine regression checks and keep all assessment payment activity in sandbox/test mode. No real-money transfers are required.
